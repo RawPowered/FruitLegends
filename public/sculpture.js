@@ -1,7 +1,7 @@
 // Original smooth parametric sculpture library. Geometry is built once per visual archetype;
 // instances share immutable buffers. All dimensions are in match-world units.
 const TAU=Math.PI*2,clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
-export const ART_REVISION='fruit-fable-v2';
+export const ART_REVISION='fruit-fable-v3';
 export const ART_QUALITY=Object.freeze({low:12,high:20,ultra:28});
 const mix=(a,b,t)=>a+(b-a)*t;
 const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
@@ -42,7 +42,14 @@ export function buildSculpture(kind,quality='high',team=0){
  const leaf=(j,x,y,z,a,l,w,b=.14,tilt=.55)=>{put(j,'leaf',leafShape(l,w,b),[x,y,z],[1,1,1],[tilt,a,0]);const v=rotate([0,l*.88,b*.78],[tilt,a,0]);tube(j,'leafTip',[[x,y,z],[x+v[0]*.5,y+v[1]*.5,z+v[2]*.5],[x+v[0],y+v[1],z+v[2]]],[.015,.012,.004],6);};
  const fruit=(j,k,x,y,z,sx,sy,sz)=>put(j,'fruit',sculptFruit(k,detail),[x,y,z],[sx,sy,sz]);
  const badge=(j,x,y,z,s)=>{orb(j,'brass',x,y,z,s,s,.065);orb(j,cloth,x,y,z+.035,s*.66,s*.66,.035);};
- function face(j,y,z,w,mood=1){for(const sign of [-1,1]){const x=sign*w*.27;orb(j,'eye',x,y,z,w*.39,w*.36,w*.18,[0,0,sign*.22*mood]);orb(j,'white',x-.034,y+.045,z+.080,w*.10,w*.115,w*.042);orb(j,'ivory',x+.042,y-.045,z+.086,w*.034,w*.038,w*.024);if(!small)orb(j,'berry',sign*w*.43,y-w*.19,z-.035,w*.15,w*.075,w*.040);}tube(j,'leather',[[-w*.10,y-w*.22,z],[0,y-w*.25,z+.028],[w*.10,y-w*.22,z]],[.009,.013,.009]);}
+ function face(j,y,z,w,mood=1){for(const sign of [-1,1]){const x=sign*w*.25,tilt=sign*.11*mood;
+ // Inset warm rim, ivory eye, large coherent dark pupil and one catchlight. Keep cheeks on the fruit.
+ orb(j,'leather',x,y,z-.018,w*.37,w*.30,w*.13,[0,sign*.18,tilt]);
+ orb(j,'white',x,y,z+.018,w*.32,w*.26,w*.11,[0,sign*.18,tilt]);
+ orb(j,'eye',x-sign*w*.017,y+.004,z+.067,w*.20,w*.23,w*.075,[0,sign*.18,tilt]);
+ orb(j,'white',x-.028,y+.038,z+.105,w*.075,w*.080,w*.027);
+ if(!small)tube(j,'leather',[[x-sign*w*.13,y+w*.17,z+.015],[x,y+w*.20,z+.035],[x+sign*w*.14,y+w*.19,z+.010]],[.016,.025,.012],8);
+ }tube(j,'leather',[[-w*.10,y-w*.20,z+.014],[0,y-w*.23,z+.04],[w*.10,y-w*.19,z+.014]],[.011,.016,.009],8);}
  function sword(j,style='sun'){const wide=style==='thorn'?.085:.145,outline=[[-wide,.10],[-wide*.76,.76],[-wide*.36,1.05],[.06,1.20],[wide,.90],[wide,.13],[0,.04]];put(j,'steel',beveled(outline,.10,.24));put(j,'brass',beveled([[-.028,.16],[-.023,.86],[.045,1.10],[.025,.19]],.026),[0,0,.065]);orb(j,'brass',0,.09,0,.42,.095,.18);tube(j,'leather',[[0,-.28,0],[0,.08,0]],.065);orb(j,'amber',0,-.29,0,.16,.17,.15);}
  function shield(j,heavy=false){const outline=heavy?[[-.38,.47],[.38,.47],[.47,.13],[.38,-.35],[0,-.62],[-.38,-.35],[-.47,.13]]:[[-.35,.35],[0,.45],[.35,.35],[.33,-.24],[0,-.48],[-.33,-.24]];put(j,'brass',beveled(outline,.16,.09));put(j,cloth,beveled(outline.map(v=>v.map(x=>x*.83)),.08,.12),[0,0,.087]);put(j,'leafTip',leafShape(.48,.12,.03),[0,-.24,.15]);for(const [x,y] of outline)orb(j,'ivory',x*.88,y*.88,.14,.06,.06,.04);}
  if(kind==='dragon'){
@@ -68,7 +75,7 @@ export function buildSculpture(kind,quality='high',team=0){
  // All parts are local to an articulated body, independent of the gameplay radius.
  joints.body.scale=scale;const head=joint('head',0,isPear?.48:.78,0,'body'),torso=joint('torso',0,isPear?.40:.62,0,'body');
  const flesh=fruit(head,fk,0,0,0,isPear?1.18:1.10,isPear?1.02:1.08,1.13);
- const fy=isPear?.92:isMango?.78:.61,fz=isPear?.43:isMango?.51:.42;
+ const fy=isPear?.88:isMango?.73:.57,fz=isPear?.39:isMango?.45:.39;
  face(head,fy,fz,isPear?.79:.83,1);
  tube(head,'wood',[[0,isPear?1.25:isMango?1.10:.92,0],[.03,isPear?1.40:isMango?1.26:1.06,-.03],[.17,isPear?1.48:isMango?1.32:1.13,-.05]],[.065,.055,.028]);
  if(fk==='strawberry'||fk==='blueberry')for(let i=0;i<5;i++)leaf(head,0,fk==='blueberry'?.76:.92,0,i*TAU/5,.29,.09,.13,1.25);else{leaf(head,.13,isPear?1.40:isMango?1.23:1.04,-.04,1.10,.48,.16,.16,.95);leaf(head,.02,isPear?1.36:isMango?1.18:.99,0,-1.0,.34,.12,.11,.9);}
@@ -93,7 +100,7 @@ export function buildSculpture(kind,quality='high',team=0){
  else for(const g of batches)if(g.material==='fruit')for(let i=0;i<g.c.length;i+=4)for(let c=0;c<3;c++)g.c[i+c]=Math.pow(g.c[i+c],2.2);
  return {kind,joints,batches,height:kind==='dragon'?3.25:kind==='cherry'?1.7:small?1.35:kind.endsWith('-warden')?1.95:kind==='pear'?2.48:2.38};
 }
-export function poseSculpture(kind,t,moving,attack=0,cast=0,guard=false,hit=0){const phase=t*(moving?10:2.7),swing=Math.sin(Math.PI*clamp(Math.max(attack,cast),0,1)),stride=moving?Math.sin(phase):0;return {bob:moving&&kind!=='cherry'?.045*Math.abs(stride):.012*Math.sin(phase),stride,swing,guard:guard?1:0,hit:hit>0?.055*Math.sin(hit*55):0,wing:.20+Math.sin(t*2.8)*.24+swing*.23,tail:Math.sin(t*3),jaw:swing*.32,roll:moving?stride*.025:0};}
+export function poseSculpture(kind,t,moving,attack=0,cast=0,guard=false,hit=0){const phase=t*(moving?(kind==='pear'?7:kind==='strawberry'?14:10):2.7),swing=Math.sin(Math.PI*clamp(Math.max(attack,cast),0,1)),stride=moving?Math.sin(phase):0;return {bob:moving&&kind!=='cherry'?.045*Math.abs(stride):.012*Math.sin(phase),stride,swing,guard:guard?1:0,hit:hit>0?.055*Math.sin(hit*55):0,wing:.20+Math.sin(t*2.8)*.24+swing*.23,tail:Math.sin(t*3),jaw:swing*.32,roll:moving?stride*.035:0,anticipation:Math.sin(Math.PI*clamp(Math.max(attack,cast)*2,0,1)),follow:Math.sin(Math.PI*clamp((Math.max(attack,cast)-.45)/.55,0,1))};}
 const cache=new WeakMap();
 export function createSculptedArt(B,scene,{u,root,mat,shadows,qualityName='high'}){
  let state=cache.get(scene);if(!state){state={materials:new Map(),templates:new Map()};cache.set(scene,state);}
@@ -103,9 +110,9 @@ export function createSculptedArt(B,scene,{u,root,mat,shadows,qualityName='high'
  const rig=new B.TransformNode('sculpture '+kind,scene);rig.parent=root;const nodes={rig};
  for(const [id,j] of Object.entries(entry.model.joints)){const o=new B.TransformNode(id,scene);o.parent=nodes[j.parent];o.position.set(...j.at);if(j.scale)o.scaling.setAll(j.scale);nodes[id]=o;}
  for(const template of entry.meshes){const m=template.mesh.clone('actor '+u.id+' '+template.mesh.name,nodes[template.joint],true);m.setEnabled(true);m.isPickable=false;m.receiveShadows=true;shadows.addShadowCaster(m);}
- let elapsed=0,locomotion=0;return {height:entry.model.height,body:nodes.body,tick(dt,moving,u,v){elapsed+=dt;locomotion+=dt*(moving?1:.25);const attack=u.wind?.type==='attack'?1-u.wind.left/Math.max(.05,u.attackWind):v.attack>0?1-Math.min(1,v.attack/.4):0,cast=u.wind?.type==='skill'?1-u.wind.left/Math.max(.05,u.wind.ability?.wind||.3):(u.wind?.type==='acid'||u.wind?.type==='wildSkill')?.7:0,pose=poseSculpture(kind,elapsed,moving,attack,cast,u.guard>0,v.hit);rig.position.y=pose.bob;rig.rotation.z=pose.hit+pose.roll;
+ let elapsed=0,locomotion=0;return {height:entry.model.height,body:nodes.body,tick(dt,moving,u,v){elapsed+=dt;locomotion+=dt*(moving?1:.25);const attack=u.wind?.type==='attack'?1-u.wind.left/Math.max(.05,u.attackWind):v.attack>0?1-Math.min(1,v.attack/.4):0,cast=u.wind?.type==='skill'?1-u.wind.left/Math.max(.05,u.wind.ability?.wind||.3):(u.wind?.type==='acid'||u.wind?.type==='wildSkill')?.7:0,pose=poseSculpture(kind,elapsed,moving,attack,cast,u.guard>0,v.hit);rig.position.y=pose.bob;rig.rotation.z=pose.hit+pose.roll;rig.rotation.y=-.16*pose.anticipation+.24*pose.follow;
  if(nodes.head)nodes.head.rotation.x=-.045*pose.swing+.025*Math.sin(elapsed*2);
- if(nodes['leg-1']){nodes['leg-1'].rotation.x=.50*pose.stride;nodes.leg1.rotation.x=-.50*pose.stride;nodes['arm-1'].rotation.x=-1.1*pose.swing-.24*pose.stride;nodes.arm1.rotation.x=-.40*pose.guard+.20*pose.stride;if(nodes.weapon)nodes.weapon.rotation.z=-.70*pose.swing; if(nodes.cape)nodes.cape.rotation.x=-.13*(moving?1:0)+.08*Math.sin(elapsed*4);}
+ if(nodes['leg-1']){nodes['leg-1'].rotation.x=.50*pose.stride;nodes.leg1.rotation.x=-.50*pose.stride;nodes['arm-1'].rotation.x=-1.18*pose.swing-.24*pose.stride;nodes['arm-1'].rotation.y=-.65*pose.anticipation+.95*pose.follow;nodes.arm1.rotation.x=-.40*pose.guard+.20*pose.stride;if(nodes.weapon)nodes.weapon.rotation.z=-.70*pose.swing; if(nodes.cape)nodes.cape.rotation.x=-.13*(moving?1:0)+.08*Math.sin(elapsed*4);}
  if(kind==='cherry'){nodes.weapon.position.z=.49-.18*pose.swing;for(const [k,w] of Object.entries(nodes))if(k.startsWith('wheel')&&moving)w.rotation.x+=dt*7;}
  if(kind==='dragon'){nodes['wing-1'].rotation.z=-pose.wing;nodes.wing1.rotation.z=pose.wing;nodes.neck.rotation.x=-.15*pose.swing;nodes.jaw.rotation.x=pose.jaw;for(let i=0;i<6;i++)nodes['tail'+i].rotation.y=Math.sin(elapsed*2.7-i*.5)*.16;for(const [k,j] of Object.entries(nodes))if(k.startsWith('dragonLeg'))j.rotation.x=.04*Math.sin(elapsed*2);}}
  };

@@ -81,3 +81,6 @@
 
 # Genesis 0.23 — Fruit Fable
 - User rejected uniform knight silhouettes; new direction is soft, cute, colorful fruit fantasy. Reworked hero face proportions, fruit shape, compact torso and warm materials as transitional art. Added glTF loader, pinned CC0 installer for four textured nature models and three animated creature candidates, in-match imported garden, Foundry candidate preview and concept portraits. External assets are downloaded locally; not bundled, downloaded or visually validated here. Original user GLBs not loaded or deleted. No visual approval implied.
+
+# Genesis 0.24 — Fruit Unleashed
+- Refined transitional face layers and silhouette readability, class-dependent movement cadence, weapon anticipation/follow-through, real fruit ammunition with miniature pineapple/citrus/cherry/berry shapes, curved slash ribbons, colored shockwaves and directional juice. Exposed Orange Heart defends with 45 physical damage, 4.2 range, 1.8s period; protected Heart remains passive. Online projectile snapshot carries visual identity. Changed modules parsed, pure slash geometry checked; native GPU/browser and balance verification pending. No new assets bundled in this pass.
