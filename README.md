@@ -21,3 +21,6 @@ Download Asset Pack 02 and run `powershell -NoProfile -STA -ExecutionPolicy Bypa
 
 ## Genesis 0.5 — Orchard Siege
 Default map is three-lane Orchard. Use the mode selector or ?mode=duel for the old single lane. Destroy all three enemy towers to expose the Fruit Heart. Dragonfruit Dragon appears at 65 seconds, respawns 90 seconds after defeat, grants gold/XP and 45-second attack bonus. Use existing Asset Pack 02. This is a small-scale local match, not full 5v5 yet.
+
+## Genesis 0.6 — Team Battle
+Default is 5v5 bots; select Orchard for 1v1 across three lanes or Duel for one lane. Dragon acid is telegraphed and leaves a temporary damaging pool. Sound toggle controls synthesized hit and skill cues. Existing Asset Pack 02 remains compatible. Local simulation only.

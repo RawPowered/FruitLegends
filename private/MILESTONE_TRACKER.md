@@ -21,3 +21,6 @@
 
 # Genesis 0.5 — Orchard Siege
 - User screenshot confirmed Pack 02 loaded. Added optional 3-lane map as browser default, 6 towers, lane-specific minions, all towers protect core, neutral Dragonfruit objective with asset-pack model and timed gold/XP/attack buff, retained duel mode. Added varied tree geometry, foliage instancing, minion armor and staves, lighting, combat sparks and HUD size refinements. 24/24 simulation checks passed and renderer syntax parsed in JS execution environment. Browser runtime, frame rate, balance and boss orientation not verified; no new asset ZIP required. Models still rigid; full PBR/rigging and PvP pending.
+
+# Genesis 0.6 — Team Battle
+- Added 5v5 local bot mode as browser default, side-lane bots, team-aware target selection, dragon acid warnings and persistent damaging pools, synthesized combat audio and mute control. 26/26 simulation assertions passed in JS harness; renderer syntax parsed. Actual browser performance and team balance unverified. Server-authoritative multiplayer, production rigs and full texture pipeline remain pending; existing Pack 02 unchanged.
