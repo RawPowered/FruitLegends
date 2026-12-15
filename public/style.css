@@ -6,3 +6,5 @@
 #objective{margin-left:auto;font-size:11px;letter-spacing:.6px;color:#eed195}#score{margin-left:0;white-space:nowrap}#modeSelect{background:#20352b;color:#f6eedc;border:1px solid #a98b53;padding:7px;font:inherit}.gear{max-width:370px}.gear div{flex-wrap:wrap}footer{padding-bottom:12px;gap:16px;align-items:center;min-height:110px}#mapFrame{bottom:128px}.unit.boss{width:125px;color:#f2c46f}.unit.boss b{background:#e6ad50}@media(max-height:760px){footer{padding:8px 12px;min-height:85px}.ability{height:65px}.heroInfo{width:190px}#mapFrame{bottom:100px;width:145px}#state{bottom:110px}}@media(max-width:850px){#objective{display:none}#score{margin-left:auto}footer{gap:7px}#mapFrame{width:110px;bottom:165px}}
 
 #teamStatus{position:fixed;top:118px;left:30px;font-size:10px;letter-spacing:.7px;color:#d5c69d;text-shadow:0 1px 2px #000}.gear{max-width:340px}.gear button,.gear select{padding:6px 8px;font-size:11px}@media(max-width:700px){#teamStatus{left:10px;top:121px}}
+
+#roomCode{width:85px;background:#17251f;color:#f1e7ca;border:1px solid #776b4a;padding:6px;font:11px system-ui}.gear{max-width:380px}

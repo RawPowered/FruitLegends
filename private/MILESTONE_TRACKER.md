@@ -24,3 +24,6 @@
 
 # Genesis 0.6 — Team Battle
 - Added 5v5 local bot mode as browser default, side-lane bots, team-aware target selection, dragon acid warnings and persistent damaging pools, synthesized combat audio and mute control. 26/26 simulation assertions passed in JS harness; renderer syntax parsed. Actual browser performance and team balance unverified. Server-authoritative multiplayer, production rigs and full texture pipeline remain pending; existing Pack 02 unchanged.
+
+# Genesis 0.6.1 — local multiplayer
+- Server-owned 30 Hz 5v5 rooms with bots filling unoccupied slots, bearer-scoped command validation, bounded sessions, snapshots at nominal 10 Hz, 90-second join window and disconnect cleanup. Browser online mode does not simulate combat locally. 7/7 room assertions passed in JS harness, module bodies syntax parsed. Actual Node HTTP integration and two-browser gameplay unverified. Loopback only; no public auth, persistent accounts, fog filtering, prediction or competitive ranking.

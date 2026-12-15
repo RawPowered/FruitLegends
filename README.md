@@ -24,3 +24,6 @@ Default map is three-lane Orchard. Use the mode selector or ?mode=duel for the o
 
 ## Genesis 0.6 — Team Battle
 Default is 5v5 bots; select Orchard for 1v1 across three lanes or Duel for one lane. Dragon acid is telegraphed and leaves a temporary damaging pool. Sound toggle controls synthesized hit and skill cues. Existing Asset Pack 02 remains compatible. Local simulation only.
+
+## Genesis 0.6.1 — local multiplayer
+Launch once. Open two separate browser windows within 90 seconds: http://127.0.0.1:8090/?mode=online&room=orchard&hero=Mango and http://127.0.0.1:8090/?mode=online&room=orchard&hero=Pear. First joins use opposite teams; bots fill other slots. A requested hero is assigned if available. Choose another room code for a fresh match. Local loopback test only; no accounts or public deployment.
