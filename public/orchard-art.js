@@ -1,0 +1,21 @@
+// Seeded art kit. Static geometry does not alter simulation collision.
+export function dressOrchard(B,scene,{V,mat,grass,stone,wood,leaf,gold,ground,lanes,forest,shadows,mode}){
+ let seed=49317;const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+ const texture=(name,size,paint)=>{const t=new B.DynamicTexture(name,{width:size,height:size},scene,true);paint(t.getContext(),size);t.update();return t;};
+ grass.albedoColor=B.Color3.White();grass.albedoTexture=texture('forest floor',1024,(c,n)=>{c.fillStyle='#344b32';c.fillRect(0,0,n,n);for(let i=0;i<850;i++){const x=random()*n,y=random()*n,r=8+random()*44,g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,['#69704466','#253d2b88','#74654b50','#45623d77'][i%4]);g.addColorStop(1,'#00000000');c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2);}for(let i=0;i<25000;i++){c.fillStyle=['#182f2560','#8a89503b','#536a4080','#a59a5d25'][i%4];c.fillRect(random()*n,random()*n,1+random()*4,1+random()*3);}});
+ const road=mat('aged orchard cobblestone','#ffffff',0,.96);
+ road.albedoTexture=texture('hand laid masonry',1024,(c,n)=>{c.fillStyle='#45483c';c.fillRect(0,0,n,n);for(let row=0;row<8;row++)for(let col=-1;col<9;col++){const x=col*128+(row%2)*64,y=row*128,dx=3+random()*5,dy=4+random()*4,w=119-random()*5,h=116-random()*5;c.beginPath();c.moveTo(x+dx+7,y+dy);c.lineTo(x+dx+w-8,y+dy+2);c.lineTo(x+dx+w,y+dy+9);c.lineTo(x+dx+w-3,y+dy+h-8);c.lineTo(x+dx+w-10,y+dy+h);c.lineTo(x+dx+5,y+dy+h-3);c.lineTo(x+dx,y+dy+h-12);c.lineTo(x+dx,y+dy+10);c.closePath();const k=104+Math.floor(random()*37);c.fillStyle='rgb('+k+','+(k-5)+','+(k-17)+')';c.fill();c.save();c.clip();for(let j=0;j<140;j++){c.fillStyle=j%2?'#d6cdb619':'#302f281e';c.fillRect(x+random()*128,y+random()*128,1+random()*9,1+random()*3);}c.restore();c.strokeStyle='#c4baa144';c.lineWidth=2;c.stroke();}});
+ road.albedoTexture.uScale=5;road.albedoTexture.vScale=.5;
+ const earth=mat('road verge','#544b38',0,1),bark=mat('oak bark','#574336'),leafMats=['#294831','#3c6036','#52713b','#657d42'].map((v,i)=>mat('crown '+i,v,0,.95)),rock=mat('weathered basalt','#62665b',0,.93),moss=mat('moss stones','#48523c',0,.95);
+ function place(m,material,x,y,z,shadow=false){m.material=material;m.position=V(x,y,z);m.isPickable=false;m.receiveShadows=true;if(shadow)shadows.addShadowCaster(m);return m;}
+ function strip(name,w,d,x,z,material,y){return place(B.MeshBuilder.CreateGround(name,{width:w,height:d},scene),material,x,y,z);}
+ for(const lane of lanes){strip('earthen shoulder',49,5.35,0,lane,earth,.018);strip('cobblestone avenue',49,4.45,0,lane,road,.028);}
+ // Use irregular, overlapping smooth canopy clusters with branching trunks.
+ for(const {x,z} of forest){const h=1.5+random()*.8;place(B.MeshBuilder.CreateCylinder('trunk',{height:h,diameterTop:.18,diameterBottom:.55,tessellation:9},scene),bark,x,h/2,z,true);
+ for(let k=0;k<3;k++){const a=k*2.094+random()*.5,m=place(B.MeshBuilder.CreateCylinder('branch',{height:.9,diameterTop:.06,diameterBottom:.19,tessellation:7},scene),bark,x+Math.cos(a)*.24,h*.78,z+Math.sin(a)*.24,true);m.rotation.x=Math.sin(a)*.67;m.rotation.z=-Math.cos(a)*.67;}
+ for(let k=0;k<6;k++){const a=k*2.399,r=k===0?0:.52+random()*.3,m=place(B.MeshBuilder.CreateSphere('oak leaves',{diameter:1,segments:9},scene),leafMats[k%4],x+Math.cos(a)*r,h+.25+(k===0?.58:random()*.42),z+Math.sin(a)*r,true);m.scaling=V(1.4+random()*.65,1.0+random()*.65,1.3+random()*.55);}
+ for(let j=0;j<3;j++){const a=j*2.1,m=place(B.MeshBuilder.CreateIcoSphere('root rock',{radius:.18+random()*.25,subdivisions:1},scene),j%2?moss:rock,x+Math.sin(a)*.6,.13,z+Math.cos(a)*.6);m.scaling.y=.55;}}
+ // Dragon's ground is a weathered stone court rather than a white platform.
+ if(mode!=='duel'){const floor=place(B.MeshBuilder.CreateCylinder('dragon court',{height:.06,diameter:6.8,tessellation:48},scene),road,0,.04,5);floor.receiveShadows=true;for(let i=0;i<18;i++){const a=i*Math.PI*2/18,m=place(B.MeshBuilder.CreateBox('sanctuary stone',{width:.7,height:.22+random()*.15,depth:.55},scene),i%3?rock:moss,Math.sin(a)*3.1,.13,5+Math.cos(a)*3.1,true);m.rotation.y=a;}}
+ for(const x of [-22,22]){place(B.MeshBuilder.CreateCylinder('base dais',{height:.1,diameter:6.1,tessellation:48},scene),road,x,.055,1.4);}
+}

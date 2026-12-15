@@ -30,3 +30,7 @@ test('dragon is neutral and does not attract minion aggro',()=>{let m=new Match(
 
 test('team mode creates five heroes per side and a single human',()=>{const m=new Match('Mango','team');for(const t of [0,1])assert.equal(m.units.filter(u=>u.kind==='hero'&&u.team===t).length,5);assert.equal(m.units.filter(u=>u.human).length,1);});
 test('dragon acid damages both teams in the pool and expires',()=>{const m=new Match('Mango','orchard'),b=m.spawnBoss(),p=m.player,e=m.bot;p.x=e.x=0;p.z=e.z=5;const hp=p.hp,ehp=e.hp;m.resolve(b,{type:'acid',x:0,z:5});m.advanceHazards(.1);assert(p.hp<hp);assert(e.hp<ehp);m.advanceHazards(5);assert.equal(m.hazards.length,0);});
+
+test('repeat attack does not reset its windup',()=>{let m=new Match(),p=m.player,e=m.bot;p.x=0;e.x=1.4;e.decision=999;m.order(p.id,{type:'attack',target:e.id});m.step();const w=p.wind;assert(w);m.order(p.id,{type:'attack',target:e.id});assert.equal(p.wind,w);});
+test('hero contributors receive assists and kills are counted',()=>{let m=new Match('Mango','team'),p=m.player,e=m.bot,a=m.units.find(u=>u.kind==='hero'&&u.team===0&&u!==p);m.damage(e,10,a);m.damage(e,99999,p);assert.equal(p.kills,1);assert.equal(e.deaths,1);assert.equal(a.assists,1);assert.equal(m.kills[0],1);});
+test('tower kill credit goes to recent hostile hero',()=>{let m=new Match(),p=m.player,e=m.bot,t=m.units.find(u=>u.kind==='tower'&&u.team===0);m.damage(e,20,p);m.damage(e,99999,t);assert.equal(p.kills,1);assert.equal(m.kills[0],1);});

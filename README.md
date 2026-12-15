@@ -27,3 +27,6 @@ Default is 5v5 bots; select Orchard for 1v1 across three lanes or Duel for one l
 
 ## Genesis 0.6.1 — local multiplayer
 Launch once. Open two separate browser windows within 90 seconds: http://127.0.0.1:8090/?mode=online&room=orchard&hero=Mango and http://127.0.0.1:8090/?mode=online&room=orchard&hero=Pear. First joins use opposite teams; bots fill other slots. A requested hero is assigned if available. Choose another room code for a fresh match. Local loopback test only; no accounts or public deployment.
+
+## Genesis 0.7 — Dragonfall
+Install Asset Pack 03 using install-assets.ps1. Dragon and Cherry have repaired provisional coloring and source normals; no rigs. Hold Tab to view standings, use Match controls for mode/room selection. Dragon enrages below 35% HP; assists reward 75 gold. The environment art kit uses seeded local textures and geometry. Existing Pack 02 is supported but older dragon and siege materials are flagged.
