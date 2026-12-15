@@ -18,3 +18,6 @@ Download Asset Pack 01 separately and run `powershell -NoProfile -STA -Execution
 
 ## Genesis 0.4.1 — material repair
 Download Asset Pack 02 and run `powershell -NoProfile -STA -ExecutionPolicy Bypass -File .\install-assets.ps1`. It replaces the earlier projected Mango and Pear colors with geometry-based color regions and source normals. The HUD should read HERO MATERIAL PASS 02 LOADED. Cherry, Grape, Dragon unchanged. This is a stylized material blockout, not final textures or rigs.
+
+## Genesis 0.5 — Orchard Siege
+Default map is three-lane Orchard. Use the mode selector or ?mode=duel for the old single lane. Destroy all three enemy towers to expose the Fruit Heart. Dragonfruit Dragon appears at 65 seconds, respawns 90 seconds after defeat, grants gold/XP and 45-second attack bonus. Use existing Asset Pack 02. This is a small-scale local match, not full 5v5 yet.
