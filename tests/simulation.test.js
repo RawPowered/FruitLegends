@@ -20,7 +20,7 @@ test('invalid skill slot rejected',()=>{let m=new Match();assert(!m.order(m.play
 
 test('Pear selection changes role not team',()=>{let m=new Match('Pear');assert.equal(m.player.name,'Pear');assert.equal(m.player.team,0);assert.equal(m.player.hp,440);assert.equal(m.bot.name,'Mango');});
 test('Pear guard lasts longer and mitigates more',()=>{let m=new Match('Pear'),p=m.player;assert(m.order(p.id,{type:'cast',slot:1,x:0,z:0}));assert.equal(p.guard,4);const hp=p.hp;m.damage(p,100,m.bot);assert(hp-p.hp<=20);});
-test('Pear ultimate stuns while Mango empowers',()=>{let m=new Match('Pear'),p=m.player,e=m.bot;p.x=0;e.x=2;p.level=3;assert(m.order(p.id,{type:'cast',slot:3,x:2,z:0}));m.resolve(p,p.wind);assert.equal(e.stun,1.2);assert.equal(p.empower,0);});
+test('Pear ultimate stuns while Mango empowers',()=>{let m=new Match('Pear'),p=m.player,e=m.bot;p.x=0;e.x=2;p.level=3;p.skillPoints=1;assert(m.order(p.id,{type:'rank',slot:3}));assert(m.order(p.id,{type:'cast',slot:3,x:2,z:0}));m.resolve(p,p.wind);assert.equal(e.stun,1.2);assert.equal(p.empower,0);});
 test('protected heart cannot be targeted directly',()=>{let m=new Match();const c=m.units.find(u=>u.kind==='core'&&u.team===1);assert(!m.order(m.player.id,{type:'attack',target:c.id}));});
 
 test('orchard spawns three symmetrical lanes with six towers',()=>{let m=new Match('Mango','orchard');assert.equal(m.units.filter(u=>u.kind==='tower').length,6);ticks(m,100);const minions=m.units.filter(u=>u.kind==='minion');assert.equal(minions.length,30);assert.equal(new Set(minions.map(u=>u.lane)).size,3);});

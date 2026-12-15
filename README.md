@@ -54,3 +54,6 @@ Update and launch normally. Brighter fantasy terrain, sandstone lanes, botanical
 
 ## Genesis 0.15 — Nectar Kingdom
 Update and launch normally. Balanced sunlight, contact shadows, banana bridges, nectar lanterns and enchanted camp details. Optional `powershell -NoProfile -ExecutionPolicy Bypass -File .\install-nature-detail.ps1` installs Poly Haven Bark Brown 02 diffuse/normal maps. Existing Meadow HDR uses reduced intensity. Experimental `&ao=1` enables SSAO on compatible High/Ultra hardware; omit for standard rendering. No new character pack.
+
+## Genesis 0.16 — Harvest Ascension
+Q/W/E start at rank 1. Each level earns a point; click + or Ctrl+Q/W/E/R to rank up. Basic ranks max 5, ultimate unlock/ranks require levels 3/7/11 and points. Level cap 16. P opens the 15-item shop; components credit upgrades, sell at base for 65%, six inventory slots, use consumables by keys 1–6. Grape, strawberry and blueberry camp clears grant 45s damage, health regen and energy regen buffs respectively. Existing map and asset pack unchanged.

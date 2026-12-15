@@ -1,6 +1,6 @@
 import {Match,RULES} from './public/simulation.js';
 export const ROOM_LIMIT=8, GRACE_MS=20000, JOIN_SECONDS=90;
-const commands=new Set(['move','attack','attackMove','stop','cast','buy','recall']);
+const commands=new Set(['move','attack','attackMove','stop','cast','buy','recall','rank','sell','useItem']);
 export function snapshot(m){return {time:m.time,winner:m.winner,kills:m.kills.slice(),deaths:m.deaths.slice(),bossAt:m.bossAt,bossId:m.boss?.id??null,camps:m.camps.map(c=>({...c})),units:m.units.map(({route,routeGoal,...u})=>({...u})),projectiles:m.projectiles.map(q=>({...q,source:{kind:q.source.kind,id:q.source.id}})),hazards:m.hazards.map(({source,...h})=>h)};}
 export class Rooms{
  constructor(token,clock=()=>Date.now()){this.token=token;this.clock=clock;this.rooms=new Map();this.sessions=new Map();}

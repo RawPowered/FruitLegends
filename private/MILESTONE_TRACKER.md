@@ -54,3 +54,6 @@
 
 # Genesis 0.15 — Nectar Kingdom
 - Responds to 0.14 screenshot with active Meadow HDR and washed-out palette. Rebalanced direct/indirect lighting and PBR color space, reduced fog, soft actor contact shadows, opt-in SSAO. Banana fiber bridge decks and peel rails, nectar lanterns, hanging camp fruit, seed inlays, river fireflies, refined pineapple crowns, authored bark texture and optional Poly Haven CC0 bark map import. Simulation and Pack 03 unchanged. Four new pure assertions passed, module bodies parsed. Browser rendering, optional AO, external download and performance unverified.
+
+# Genesis 0.16 — Harvest Ascension
+- 16 levels, QWE start at rank 1, 1 point per level, basic ranks 1–5 gated by level, ultimate ranks 1–3 at levels 3/7/11, authoritative manual allocation and bot allocation. Rank changes damage, range, cooldown, costs and applicable guard/control/empower effects. 15 items, component credit, six slots, unique boots, base-only sales at 65%, timed consumables, attack-speed and melee basic lifesteal, 45s fruit-specific jungle buffs. Shop categories, rank buttons/Ctrl+QWER, 1–6 consumables, buff display. Room command validation and snapshots reuse simulation. 44/44 simulation/rooms/progression assertions in JS harness, syntax parsed; native npm test, browser UI, live online and competitive balance not verified. Environment assets unchanged.
