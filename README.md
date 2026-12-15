@@ -42,3 +42,6 @@ Update and launch as usual. The map now has curved side lanes converging at fort
 
 ## Genesis 0.11 — Fruit Earth
 Apple Juice River, fruit-bearing vegetation and four wild camps. At 12s, Raisin Hollow, Vineguard Grove, Strawberry Thicket and Blueberry Basin populate with three neutral enemies each. Attack a camp to aggro the pack. Enemies return and heal if pulled too far. Clear the camp for gold, XP and a small heal/energy reward. Grape camps respawn after 48s; berry camps after 42s. Hit/death events produce bounded cosmetic fruit juice splashes and fading stains. No new asset pack required.
+
+## Genesis 0.12 — Amber Wonderland
+Update normally, no new asset pack. Fruit-skin textures, giant fruit groves and geography, sliced watermelon terraces, apple juice cascade and floating slices, ambient pollen and movement wakes. Match controls > graphics chooses Low, High (default), Ultra; changing preset reloads match. You can launch with ?quality=ultra. Waterfall is at the far river end; unlock camera with Y and pan via minimap. Cosmetic changes only, not fluid simulation.

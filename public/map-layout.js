@@ -14,3 +14,6 @@ export const CAMPS=Object.freeze([
  Object.freeze({id:'east-berry',name:'Blueberry Basin',x:14,z:-5,fruit:'blueberry',respawn:42})
 ]);
 export function inCamp(x,z,margin=0){return CAMPS.some(c=>Math.hypot(x-c.x,z-c.z)<2.25+margin);}
+
+export function onJuice(x,z,lanes=[-10,0,10],mode='orchard'){return mode!=='duel'&&Math.abs(x-riverX(z))<MAP.riverHalfWidth&&!corridor(x,z,lanes,.25)&&Math.hypot(x,z-MAP.dragonZ)>3.5;}
+export function surfaceHeight(x,z,lanes=[-10,0,10],mode='orchard'){if(mode!=='duel'&&Math.hypot(x,z-MAP.dragonZ)<2.95)return .17;if(Math.hypot(Math.abs(x)-22,z-2)<1.7)return .083;if(Math.hypot(Math.abs(x)-22,z-.5)<3.75)return .048;if(mode!=='duel'&&Math.abs(x-riverX(z))<3.3&&corridor(x,z,lanes))return .071;if(onJuice(x,z,lanes,mode))return .046;if(corridor(x,z,lanes))return .028;return .007;}
