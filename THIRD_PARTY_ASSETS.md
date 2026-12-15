@@ -4,3 +4,5 @@ Optional, not redistributed in this commit. Downloaded locally by install-enviro
 - ambientCG PavingStones149, mossy stone: https://ambientcg.com/view?id=PavingStones149 — CC0 1.0.
 - Quaternius Stylized Nature MegaKit: https://quaternius.com/packs/stylizednaturemegakit — CC0; reviewed as a future source, not imported.
 Original procedural art and user supplied hero models are separate. No proprietary game assets imported.
+
+- Poly Haven Meadow 2 — https://polyhaven.com/a/meadow_2 — CC0 1.0. Optional 1K Radiance HDR imported locally by install-lighting.ps1 via the Poly Haven files API; no bundled HDR binary. Used as indirect environment lighting when present and ready.

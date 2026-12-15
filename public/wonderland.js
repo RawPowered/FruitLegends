@@ -1,6 +1,6 @@
 import {seeded,fruitShape} from './world-quality.js';
 import {MAP,CAMPS,riverX,corridor,onJuice} from './map-layout.js';
-const PALETTES={strawberry:['#b91935','#75102d','#ff7470',.32],blueberry:['#42568f','#242f58','#9aaccb',.48],grape:['#763c91','#3b1b54','#ba86cf',.29],apple:['#c94226','#85261d','#ffc54c',.30],watermelon:['#54863b','#264b2c','#9bb94e',.43]};
+const PALETTES={strawberry:['#e73e52','#ac2445','#ffab8b',.36],blueberry:['#607cc5','#3c4e99','#b4c8ee',.45],grape:['#a065b6','#633d8b','#dfb7ee',.34],apple:['#ed6440','#b73829','#ffd77b',.34],watermelon:['#71a74b','#427c3e','#c3db79',.43]};
 export function fruitSkin(B,scene,kind){
  const [base,dark,light,rough]=PALETTES[kind]||PALETTES.grape,rand=seeded(2901+kind.length*313);
  const tex=new B.DynamicTexture(kind+' color skin',{width:512,height:512},scene,true),c=tex.getContext(),n=512;c.fillStyle=base;c.fillRect(0,0,n,n);
@@ -16,7 +16,7 @@ export function fruitSkin(B,scene,kind){
 export function shapeMesh(B,m,kind){const p=m.getVerticesData(B.VertexBuffer.PositionKind),ix=m.getIndices();for(let i=0;i<p.length;i+=3){const q=fruitShape(kind,p[i],p[i+1],p[i+2]);p[i]=q[0];p[i+1]=q[1];p[i+2]=q[2];}const n=[];B.VertexData.ComputeNormals(p,ix,n);m.setVerticesData(B.VertexBuffer.PositionKind,p);m.setVerticesData(B.VertexBuffer.NormalKind,n);m.refreshBoundingInfo();return m;}
 export function createWonderland(B,scene,{quality,mode,lanes,forest,shadows,mat,skins}){
  const rand=seeded(81229),V=(x,y,z)=>new B.Vector3(x,y,z),groups=new Map(),floats=[],motes=[],wakes=[],last=new Map();
- const melon=fruitSkin(B,scene,'watermelon'),flesh=mat('watermelon flesh','#dc5267',0,.48),white=mat('white rind','#cbd9a1',0,.65),seed=mat('fruit seed','#4a2727',0,.42),leaf=mat('leaf satin','#537b35',0,.62),stem=mat('woody vine','#705133',0,.91),rock=mat('deep orchard rock','#4a5749',0,.95),moss=mat('orchard moss','#526b3e',0,.93),appleFlesh=mat('apple flesh','#eed39a',0,.46),appleRind=mat('apple peel','#b74224',0,.34);
+ const melon=fruitSkin(B,scene,'watermelon'),flesh=mat('watermelon flesh','#dc5267',0,.48),white=mat('white rind','#cbd9a1',0,.65),seed=mat('fruit seed','#4a2727',0,.42),leaf=mat('leaf satin','#76aa43',0,.62),stem=mat('woody vine','#705133',0,.91),rock=mat('deep orchard rock','#4a5749',0,.95),moss=mat('orchard moss','#526b3e',0,.93),appleFlesh=mat('apple flesh','#eed39a',0,.46),appleRind=mat('apple peel','#b74224',0,.34);
  const fruitM={...skins,watermelon:melon};
  function put(m,material,x,y,z,sx=1,sy=sx,sz=sx,cast=true){m.material=material;m.position.set(x,y,z);m.scaling.set(sx,sy,sz);m.isPickable=false;m.receiveShadows=true;const k=material.name+':'+cast;if(!groups.has(k))groups.set(k,{meshes:[],cast});groups.get(k).meshes.push(m);return m;}
  function fruit(kind,x,y,z,s){return put(shapeMesh(B,B.MeshBuilder.CreateSphere('giant '+kind,{diameter:1,segments:24},scene),kind),fruitM[kind],x,y,z,s);}
@@ -26,9 +26,9 @@ export function createWonderland(B,scene,{quality,mode,lanes,forest,shadows,mat,
  function berry(kind,x,y,z,s){fruit(kind,x,y,z,s);crown(kind,x,y,z,s);}
  function tube(points,r,material){return put(B.MeshBuilder.CreateTube('twisting vine',{path:points.map(p=>V(...p)),radius:r,tessellation:9,cap:B.Mesh.CAP_ALL},scene),material,0,0,0);}
  // Replace ordinary orchard trees with oversized fruit growing from their existing obstacle anchors.
- for(const o of forest){const kind=o.z<0?(o.x<0?'strawberry':'grape'):(o.x>0?'blueberry':'apple'),size=1.05+rand()*.55;
+ for(const o of forest){const kind=o.z<0?(o.x<0?'strawberry':'grape'):(o.x>0?'blueberry':'apple'),size=1.25+rand()*.60;
  if(kind==='grape'){for(let i=0;i<7;i++){const a=i*2.399;berry(kind,o.x+Math.cos(a)*.43,1.46+(i%3)*.32,o.z+Math.sin(a)*.43,.63+rand()*.20);}petal(o.x,2.25,o.z,1.05,rand()*6);}
- else{berry(kind,o.x,1.48+size*.15,o.z,size);for(let j=0;j<3;j++)petal(o.x,1.6,o.z,1.02,j*2.1);}
+ else{berry(kind,o.x,1.13+size*.15,o.z,size);for(let j=0;j<3;j++)petal(o.x,1.32,o.z,1.02,j*2.1);}
  }
  // Giant fruit geology: rear scenery is tall; front scenery is low so it won't hide the fight.
  for(const side of [-1,1])for(let i=0;i<quality.landmarks/2;i++){const x=-28+i*56/(quality.landmarks/2-1),z=side*(19.6+rand()*2);if(mode!=='duel'&&Math.abs(x-riverX(z))<4)continue;const s=2.7+rand()*2,kind=side>0?['strawberry','blueberry','apple'][i%3]:['watermelon','strawberry','blueberry'][i%3],h=side>0?1.45:.38;

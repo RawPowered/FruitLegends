@@ -3,7 +3,7 @@ import {seeded} from './world-quality.js';
 // Art-directed macro terrain, continuous microdetail and physically based surfaces.
 export function paintLandscape(B,scene,ground,grass,lanes,mode,quality){
  const n=quality.scale>1?1024:2048,tex=new B.DynamicTexture('Fruit Earth biome atlas',{width:n,height:n},scene,true),c=tex.getContext(),rand=seeded(371889);
- const palettes=[[56,90,43],[74,95,43],[46,77,60],[59,74,65]];
+ const palettes=[[111,151,66],[125,162,74],[82,139,91],[101,143,99]];
  const low=document.createElement('canvas');low.width=192;low.height=146;const lc=low.getContext('2d'),im=lc.createImageData(low.width,low.height);
  for(let j=0;j<low.height;j++)for(let i=0;i<low.width;i++){
  const x=i/(low.width-1)*50-25,z=19-j/(low.height-1)*38,k=(j*low.width+i)*4;
@@ -11,11 +11,11 @@ export function paintLandscape(B,scene,ground,grass,lanes,mode,quality){
  const w=palettes.map((_,q)=>{const cx=q%2?12:-12,cz=q<2?6:-6;return Math.exp(-((x-cx)**2+(z-cz)**2)/120);});const sum=w.reduce((a,b)=>a+b);
  const edge=Math.min(...lanes.map(v=>Math.abs(z-laneZ(v,x))));const dirt=Math.max(0,1-Math.abs(edge-2.35)/1.05)*.42;
  const bank=mode==='duel'?0:Math.max(0,1-Math.abs(Math.abs(x-riverX(z))-2.45)/1.1)*.48;
- for(let q=0;q<3;q++){const a=palettes.reduce((v,p,k)=>v+p[q]*w[k]/sum,0)+noise;im.data[k+q]=Math.round(a*(1-dirt-bank*.5)+[113,98,59][q]*dirt+[123,110,57][q]*bank*.5);}im.data[k+3]=255;}
+ const camp=mode==='duel'?null:CAMPS.find(c=>Math.hypot(x-c.x,z-c.z)<2.9);const tint=camp?Math.max(0,1-Math.hypot(x-camp.x,z-camp.z)/2.9)*.55:0;const soil=camp?.fruit==='strawberry'?[194,140,105]:camp?.fruit==='blueberry'?[125,147,174]:[160,139,169];for(let q=0;q<3;q++){const a=palettes.reduce((v,p,k)=>v+p[q]*w[k]/sum,0)+noise;im.data[k+q]=Math.round((a*(1-dirt-bank*.5)+[174,157,104][q]*dirt+[191,174,105][q]*bank*.5)*(1-tint)+soil[q]*tint);}im.data[k+3]=255;}
  lc.putImageData(im,0,0);c.drawImage(low,0,0,n,n);
- for(let i=0;i<Math.round(130000*(n/2048));i++){const x=rand()*n,y=rand()*n;const size=.5+rand()*2.7;c.fillStyle=['#263d255c','#9ba26036','#ccd17e18','#182e2450','#80764a30'][i%5];c.fillRect(x,y,size,.6+rand()*2.7);}
+ for(let i=0;i<Math.round(130000*(n/2048));i++){const x=rand()*n,y=rand()*n;const size=.5+rand()*2.7;c.fillStyle=['#42723130','#d1df8236','#f3e4ae18','#52723825','#a49e6130'][i%5];c.fillRect(x,y,size,.6+rand()*2.7);}
  // Small clusters of actual grass blades painted as a detailed ground cover, not isolated white triangles.
- for(let i=0;i<Math.round(14500*quality.flora);i++){const x=rand()*n,y=rand()*n,wx=x/n*50-25,wz=19-y/n*38;if(corridor(wx,wz,lanes,.45)||mode!=='duel'&&Math.abs(wx-riverX(wz))<2.9)continue;const h=2+rand()*5;c.strokeStyle=i%3?'#93ac5b38':'#223c2755';c.lineWidth=.65;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x-1,y-h*.7,x-2,y-h);c.moveTo(x,y);c.quadraticCurveTo(x+1,y-h*.7,x+2,y-h*.9);c.stroke();}
+ for(let i=0;i<Math.round(14500*quality.flora);i++){const x=rand()*n,y=rand()*n,wx=x/n*50-25,wz=19-y/n*38;if(corridor(wx,wz,lanes,.45)||mode!=='duel'&&Math.abs(wx-riverX(wz))<2.9)continue;const h=2+rand()*5;c.strokeStyle=i%3?'#cadc8b42':'#4f883b38';c.lineWidth=.65;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x-1,y-h*.7,x-2,y-h);c.moveTo(x,y);c.quadraticCurveTo(x+1,y-h*.7,x+2,y-h*.9);c.stroke();}
  tex.wrapU=tex.wrapV=B.Texture.CLAMP_ADDRESSMODE;tex.update();grass.albedoColor=B.Color3.White();grass.albedoTexture=tex;grass.metallic=0;grass.roughness=.96;
  const pos=ground.getVerticesData(B.VertexBuffer.PositionKind),ix=ground.getIndices();for(let i=0;i<pos.length;i+=3)pos[i+1]=terrainHeight(pos[i],pos[i+2],lanes,mode);const normals=[];B.VertexData.ComputeNormals(pos,ix,normals);ground.setVerticesData(B.VertexBuffer.PositionKind,pos);ground.setVerticesData(B.VertexBuffer.NormalKind,normals);ground.refreshBoundingInfo();
  return tex;
@@ -45,15 +45,15 @@ void main(){
  float edge=smoothstep(.70,1.,abs(vUV.x-.5)*2.);
  float bank=smoothstep(.84,.99,abs(vUV.x-.5)*2.);
  float height=wave(p),dx=wave(p+vec2(.025,0.))-height,dz=wave(p+vec2(0.,.025))-height;
- vec3 n=normalize(vec3(-dx*1.55,1.,-dz*1.55));
+ vec3 n=normalize(vec3(-dx*3.4,1.,-dz*3.4));
  vec3 view=normalize(eye-vWorld),sun=normalize(vec3(.52,.86,-.40));
  float fres=pow(1.-max(0.,dot(n,view)),3.);
- float spec=pow(max(0.,dot(n,normalize(sun+view))),65.);
+ float spec=pow(max(0.,dot(n,normalize(sun+view))),40.);
  float glint=pow(max(0.,dot(n,normalize(vec3(-.7,.7,.2)+view))),100.);
  float streak=smoothstep(.76,.94,noise(vec2(p.x*7.,p.y*1.3+seconds*.9)));
- vec3 deep=vec3(.51,.22,.035),gold=vec3(.90,.48,.08),pale=vec3(.99,.78,.35);
+ vec3 deep=vec3(.66,.31,.035),gold=vec3(.96,.62,.12),pale=vec3(1.,.86,.48);
  vec3 col=mix(deep,gold,.36+broad*.64);col=mix(col,pale,edge*.58);col+=streak*.09+fine*.025;
- col=mix(col,vec3(.91,.83,.59),fres*.32);col+=vec3(1.,.85,.55)*(spec*.56+glint*.30);
+ col=mix(col,vec3(.91,.83,.59),fres*.32);col+=vec3(1.,.85,.55)*(spec*.67+glint*.37);
  float foam=bank*smoothstep(.47,.73,noise(vec2(p.x*11.,p.y*9.+seconds*.8))+height*.12);
  col=mix(col,vec3(.96,.87,.64),foam*.83);
  gl_FragColor=vec4(clamp(col,0.,1.),1.);

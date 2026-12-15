@@ -22,3 +22,5 @@
 #qualitySelect{max-width:125px}#mapFrame{background:linear-gradient(155deg,#1c3021,#102019);border-color:#bca46f}#campStatus{color:#f4d6a0}#objective{color:#f1cf8a}
 
 #regionName{position:fixed;left:30px;top:157px;color:#f6dc9c;font:italic 17px Georgia;text-shadow:0 2px 5px #000;pointer-events:none}#riverStatus{position:fixed;right:30px;top:82px;font-size:9px;color:#c9b88a;text-shadow:0 1px 3px #000;pointer-events:none}#killFeed{top:109px}@media(max-width:700px){#regionName{left:10px;font-size:13px}#riverStatus{right:10px}}
+
+#regionName{color:#fff0b7;font-size:18px;letter-spacing:.3px}#mapFrame{border-color:#d5b775;box-shadow:0 4px 24px #352e1d66}#campStatus{color:#ffe4ae}

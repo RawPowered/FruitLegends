@@ -48,3 +48,6 @@ Update normally, no new asset pack. Fruit-skin textures, giant fruit groves and 
 
 ## Genesis 0.13 — Verdant Reverie
 Update and launch normally. Default environment uses painted green biomes instead of imported gray ground. High/Ultra attempt custom apple juice shading, with standard material fallback. `?quality=ultra` enables maximum art budget; `&surfaces=scan` restores optional scanned stone materials only. Low relief terrain is visual and does not change navigation. Region name and shader status appear on HUD. No new asset ZIP.
+
+## Genesis 0.14 — Orchard of Wonders
+Update and launch normally. Brighter fantasy terrain, sandstone lanes, botanical meadows, butterflies, pineapple towers, citrus cores and dragonfruit mosaic. Optional `powershell -NoProfile -ExecutionPolicy Bypass -File .\install-lighting.ps1` downloads Poly Haven Meadow 2 HDRI for indirect lighting in High and Ultra. No new character pack. See THIRD_PARTY_ASSETS.md.
