@@ -10,3 +10,6 @@ Original procedural art and user supplied hero models are separate. No proprieta
 - Poly Haven Bark Brown 02, Rob Tuytel — https://polyhaven.com/a/bark_brown_02 — CC0. Optional 1K diffuse and normal maps downloaded locally by install-nature-detail.ps1; no binary bundled.
 
 - Quaternius Ultimate Monsters — https://quaternius.com/packs/ultimatemonsters.html — CC0, 50 animated monsters. Reviewed as a possible replacement resource; not imported in 0.22. New sculpture geometry is original project code, not a third-party asset or the original GLB pack.
+
+- Quaternius Stylized Nature MegaKit (Standard): https://quaternius.com/packs/stylizednaturemegakit.html — CC0. CommonTree_1, Bush_Common_Flowers, Fern_1 and Flower_3_Group.
+- Quaternius Cute Animated Monsters: https://quaternius.com/packs/cutemonsters — CC0. YellowDragon, Mushroom, Bee (Foundry candidates only). Both sourced from https://github.com/agentkaerf/FreeModels at db3df04d1e4714298a09510b26fb6de6645138a2; installer verifies model Git blob hashes and resolves local dependencies. No binary redistributed in repo.

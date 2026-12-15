@@ -1,7 +1,7 @@
 // Original smooth parametric sculpture library. Geometry is built once per visual archetype;
 // instances share immutable buffers. All dimensions are in match-world units.
 const TAU=Math.PI*2,clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
-export const ART_REVISION='orchard-forged-v1';
+export const ART_REVISION='fruit-fable-v2';
 export const ART_QUALITY=Object.freeze({low:12,high:20,ultra:28});
 const mix=(a,b,t)=>a+(b-a)*t;
 const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
@@ -16,7 +16,7 @@ const FRUIT={
  blueberry:[[0,.01,0],[.10,.32,0],[.25,.49,0],[.51,.50,0],[.74,.34,0],[.79,.02,0]],
  cherry:[[0,.02,0],[.12,.31,0],[.37,.45,0],[.62,.39,0],[.78,.025,0]]
 };
-export const PALETTES=Object.freeze({mango:['#ee982b','#ffdb68','#d65b31'],pear:['#8ba43b','#d5dd78','#a9a83a'],grape:['#65942d','#bedf69','#46742a'],strawberry:['#b92549','#fb8582','#e13e5e'],blueberry:['#38477e','#99add9','#5b6db2'],cherry:['#9e193c','#ef6872','#cf2449'],dragon:['#b92260','#f17b9d','#e44582']});
+export const PALETTES=Object.freeze({mango:['#f3a329','#ffdb53','#e75c38'],pear:['#a8b545','#e0df7a','#a9ba49'],grape:['#65942d','#bedf69','#46742a'],strawberry:['#b92549','#fb8582','#e13e5e'],blueberry:['#38477e','#99add9','#5b6db2'],cherry:['#9e193c','#ef6872','#cf2449'],dragon:['#b92260','#f17b9d','#e44582']});
 const palette=(kind,t,a)=>{const p=PALETTES[kind];return color(t<.65?p[0]:p[1],t<.65?p[1]:p[2],t<.65?t/.65:(t-.65)/.35).map((v,i)=>clamp(v*(.92+.08*Math.cos(a+.4))+(i===0&&kind==='mango'?.035*Math.sin(a):0),0,1));};
 export function sculptFruit(kind,segments=20){
  const profile=FRUIT[kind]||FRUIT.grape,rows=Math.max(12,segments),p=[],ix=[],c=[];
@@ -42,7 +42,7 @@ export function buildSculpture(kind,quality='high',team=0){
  const leaf=(j,x,y,z,a,l,w,b=.14,tilt=.55)=>{put(j,'leaf',leafShape(l,w,b),[x,y,z],[1,1,1],[tilt,a,0]);const v=rotate([0,l*.88,b*.78],[tilt,a,0]);tube(j,'leafTip',[[x,y,z],[x+v[0]*.5,y+v[1]*.5,z+v[2]*.5],[x+v[0],y+v[1],z+v[2]]],[.015,.012,.004],6);};
  const fruit=(j,k,x,y,z,sx,sy,sz)=>put(j,'fruit',sculptFruit(k,detail),[x,y,z],[sx,sy,sz]);
  const badge=(j,x,y,z,s)=>{orb(j,'brass',x,y,z,s,s,.065);orb(j,cloth,x,y,z+.035,s*.66,s*.66,.035);};
- function face(j,y,z,w,mood=1){for(const sign of [-1,1]){const x=sign*w*.25;orb(j,'leather',x,y,z-.02,w*.40,w*.43,w*.17,[0,0,sign*.16*mood]);orb(j,'white',x,y,z,w*.31,w*.32,w*.16,[0,0,sign*.20*mood]);orb(j,'iris',x+sign*.018,y-.015,z+.066,w*.17,w*.23,w*.07);orb(j,'eye',x+sign*.018,y-.015,z+.095,w*.10,w*.15,w*.04);orb(j,'white',x-.018,y+.036,z+.117,w*.055,w*.064,w*.025);tube(j,'leather',[[x-sign*w*.17,y+w*.18,z+.035],[x,y+w*.23,z+.05],[x+sign*w*.17,y+w*.13,z+.03]],[.026,.032,.014]);}tube(j,'leather',[[-w*.14,y-w*.24,z],[0,y-w*.27,z+.022],[w*.14,y-w*.22,z]],[.014,.018,.010]);}
+ function face(j,y,z,w,mood=1){for(const sign of [-1,1]){const x=sign*w*.27;orb(j,'eye',x,y,z,w*.39,w*.36,w*.18,[0,0,sign*.22*mood]);orb(j,'white',x-.034,y+.045,z+.080,w*.10,w*.115,w*.042);orb(j,'ivory',x+.042,y-.045,z+.086,w*.034,w*.038,w*.024);if(!small)orb(j,'berry',sign*w*.43,y-w*.19,z-.035,w*.15,w*.075,w*.040);}tube(j,'leather',[[-w*.10,y-w*.22,z],[0,y-w*.25,z+.028],[w*.10,y-w*.22,z]],[.009,.013,.009]);}
  function sword(j,style='sun'){const wide=style==='thorn'?.085:.145,outline=[[-wide,.10],[-wide*.76,.76],[-wide*.36,1.05],[.06,1.20],[wide,.90],[wide,.13],[0,.04]];put(j,'steel',beveled(outline,.10,.24));put(j,'brass',beveled([[-.028,.16],[-.023,.86],[.045,1.10],[.025,.19]],.026),[0,0,.065]);orb(j,'brass',0,.09,0,.42,.095,.18);tube(j,'leather',[[0,-.28,0],[0,.08,0]],.065);orb(j,'amber',0,-.29,0,.16,.17,.15);}
  function shield(j,heavy=false){const outline=heavy?[[-.38,.47],[.38,.47],[.47,.13],[.38,-.35],[0,-.62],[-.38,-.35],[-.47,.13]]:[[-.35,.35],[0,.45],[.35,.35],[.33,-.24],[0,-.48],[-.33,-.24]];put(j,'brass',beveled(outline,.16,.09));put(j,cloth,beveled(outline.map(v=>v.map(x=>x*.83)),.08,.12),[0,0,.087]);put(j,'leafTip',leafShape(.48,.12,.03),[0,-.24,.15]);for(const [x,y] of outline)orb(j,'ivory',x*.88,y*.88,.14,.06,.06,.04);}
  if(kind==='dragon'){
@@ -64,16 +64,16 @@ export function buildSculpture(kind,quality='high',team=0){
  }else{
  const isPear=kind==='pear',isMango=kind==='mango',isGrape=kind==='grape',isStraw=kind==='strawberry',caster=kind==='caster'||kind.startsWith('blueberry'),minion=kind==='soldier'||kind==='caster',wild=kind.includes('-'),scout=kind==='scout',leader=kind.endsWith('-warden');
  const fk=isMango?'mango':isPear?'pear':isGrape||scout||kind.startsWith('grape')?'grape':isStraw||kind.startsWith('strawberry')?'strawberry':caster?'blueberry':'cherry';
- const scale=small?.55:leader?.78:isPear?1.12:1;
+ const scale=small?.55:leader?.83:isPear?1.15:1;
  // All parts are local to an articulated body, independent of the gameplay radius.
- joints.body.scale=scale;const head=joint('head',0,isPear?.76:1.01,0,'body'),torso=joint('torso',0,isPear?.55:.77,0,'body');
- const flesh=fruit(head,fk,0,0,0,isPear?1.04:1,isPear?.91:1,1);
- const fy=isPear?.87:isMango?.72:.56,fz=isPear?.32:isMango?.42:.34;
- face(head,fy,fz,isPear?.64:.76,1);
+ joints.body.scale=scale;const head=joint('head',0,isPear?.48:.78,0,'body'),torso=joint('torso',0,isPear?.40:.62,0,'body');
+ const flesh=fruit(head,fk,0,0,0,isPear?1.18:1.10,isPear?1.02:1.08,1.13);
+ const fy=isPear?.92:isMango?.78:.61,fz=isPear?.43:isMango?.51:.42;
+ face(head,fy,fz,isPear?.79:.83,1);
  tube(head,'wood',[[0,isPear?1.25:isMango?1.10:.92,0],[.03,isPear?1.40:isMango?1.26:1.06,-.03],[.17,isPear?1.48:isMango?1.32:1.13,-.05]],[.065,.055,.028]);
  if(fk==='strawberry'||fk==='blueberry')for(let i=0;i<5;i++)leaf(head,0,fk==='blueberry'?.76:.92,0,i*TAU/5,.29,.09,.13,1.25);else{leaf(head,.13,isPear?1.40:isMango?1.23:1.04,-.04,1.10,.48,.16,.16,.95);leaf(head,.02,isPear?1.36:isMango?1.18:.99,0,-1.0,.34,.12,.11,.9);}
  if(fk==='strawberry'||isPear){for(let i=0;i<(small?14:28);i++){const t=.16+(i%7)*.095,a=i*2.399,[y,r,shift]=profileSample(FRUIT[fk],t);if(Math.cos(a)>.78&&y>fy-.16&&y<fy+.22)continue;orb(head,fk==='strawberry'?'seed':'wood',Math.sin(a)*r+shift,y*(isPear?.91:1),Math.cos(a)*r*.84,.035,.062,.028,[0,a,0]);}}
- const width=isPear?1.23:isMango?.93:.86;orb(torso,isGrape?'raisin':'leather',0,-.03,0,width,.62,.74,[0,0,0],true);orb(torso,isPear?'darksteel':isGrape?'raisin':'steel',0,.04,.19,width*.88,.52,.42,[0,0,0],true);
+ const width=isPear?1.23:isMango?.93:.86;orb(torso,isGrape?'raisin':'leather',0,-.03,0,width,.62,.74,[0,0,0],true);orb(torso,isPear?'leather':isGrape?'raisin':isStraw?'redcloth':'brass',0,.04,.19,width*.88,.52,.42,[0,0,0],true);
  // Articulated layered cuirass, edging, heraldry, rivets and belt.
  for(let i=0;i<3;i++){orb(torso,i===2?'brass':'darksteel',0,-.20+i*.09,.32,width*(.83-i*.06),.13,.15);for(const sign of [-1,1])orb(torso,'brass',sign*width*.31,-.20+i*.09,.40,.045,.045,.036);}
  badge(torso,0,.09,.45,isPear?.23:.21);
@@ -98,7 +98,7 @@ const cache=new WeakMap();
 export function createSculptedArt(B,scene,{u,root,mat,shadows,qualityName='high'}){
  let state=cache.get(scene);if(!state){state={materials:new Map(),templates:new Map()};cache.set(scene,state);}
  const kind=archetype(u),key=[kind,qualityName,u.team].join('|');let entry=state.templates.get(key);
- if(!entry){const model=buildSculpture(kind,qualityName,u.team);const meshes=model.batches.map(g=>{let m=state.materials.get(g.material);if(!m){const [hex,metal,rough]=MATERIALS[g.material];m=mat('sculpt '+g.material,hex,metal,rough);m.backFaceCulling=false;if(g.material==='glow')m.emissiveColor=B.Color3.FromHexString('#91d754').scale(.37);if(g.material==='fruit'){m.clearCoat.isEnabled=true;m.clearCoat.intensity=.25;m.clearCoat.roughness=.35;}state.materials.set(g.material,m);}
+ if(!entry){const model=buildSculpture(kind,qualityName,u.team);const meshes=model.batches.map(g=>{let m=state.materials.get(g.material);if(!m){const [hex,metal,rough]=MATERIALS[g.material];m=mat('sculpt '+g.material,hex,metal,rough);m.backFaceCulling=false;if(g.material==='glow')m.emissiveColor=B.Color3.FromHexString('#91d754').scale(.37);if(g.material==='fruit'){m.clearCoat.isEnabled=true;m.clearCoat.intensity=.36;m.clearCoat.roughness=.32;}state.materials.set(g.material,m);}
  const mesh=new B.Mesh('shared '+key+' '+g.joint+' '+g.material,scene),vd=new B.VertexData(),normals=[];B.VertexData.ComputeNormals(g.p,g.ix,normals);vd.positions=g.p;vd.indices=g.ix;vd.normals=normals;vd.colors=g.c;vd.applyToMesh(mesh);mesh.material=m;mesh.isPickable=false;mesh.setEnabled(false);return {mesh,joint:g.joint};});entry={model,meshes};state.templates.set(key,entry);}
  const rig=new B.TransformNode('sculpture '+kind,scene);rig.parent=root;const nodes={rig};
  for(const [id,j] of Object.entries(entry.model.joints)){const o=new B.TransformNode(id,scene);o.parent=nodes[j.parent];o.position.set(...j.at);if(j.scale)o.scaling.setAll(j.scale);nodes[id]=o;}

@@ -78,3 +78,6 @@
 
 # Genesis 0.22.1 — Sculpture optimization
 - Compact frequent troop archetypes to a single vertex-tinted material per articulated joint; reduced segment density, gamma-to-linear fruit and troop vertex colors. All eight sculpture tests pass in JS harness, including 9-batch and 9000-triangle caps for frequent troop variants at each quality tier. No measured browser frame rate yet.
+
+# Genesis 0.23 — Fruit Fable
+- User rejected uniform knight silhouettes; new direction is soft, cute, colorful fruit fantasy. Reworked hero face proportions, fruit shape, compact torso and warm materials as transitional art. Added glTF loader, pinned CC0 installer for four textured nature models and three animated creature candidates, in-match imported garden, Foundry candidate preview and concept portraits. External assets are downloaded locally; not bundled, downloaded or visually validated here. Original user GLBs not loaded or deleted. No visual approval implied.

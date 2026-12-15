@@ -78,3 +78,6 @@ All active combat creatures now use the built-in sculpture library. No previous 
 
 ### 0.22.1 sculpture optimization
 Frequent minions, scouts and sprout enemies use compact vertex-tinted joint batches and reduced tessellation. No action beyond normal update needed.
+
+## Genesis 0.23 — Fruit Fable
+After updating, run `powershell -NoProfile -ExecutionPolicy Bypass -File .\install-art-pack.ps1` before launch. This installs four Quaternius textured nature models and three animated creature candidates. Nature assets appear in the battlefield; creatures appear in Foundry, not as replacement champions. Original concept portraits may be extracted into `public/art/portraits/`; game uses them if present. Without the art pack, transitional built-in models remain. Cute fruit-first fantasy, not uniform medieval armor. Download and browser verification required.

@@ -10,3 +10,6 @@ assets/references/
 public/models/
 
 public/environment/
+
+# Curated local art pack and user-supplied portraits
+public/art/
