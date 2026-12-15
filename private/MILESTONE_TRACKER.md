@@ -33,3 +33,6 @@
 
 # Genesis 0.8 — Living Legends
 - Added geometry-region weights using original Pack 03 coordinate ranges, GPU skeletal data, independent instance skeletons, blended movement, weapon/shield/cape/head/leaf and dragon wing/head/tail poses. This is a provisional fused-mesh rig, not hand-painted production skin weights or a full articulated skeleton. Cherry/Grape not rigged. Added rig status, integer damage text, team-colored impact rings. 6/6 pure rig math assertions passed; JS module bodies parsed. Babylon rendering, shadow skinning, deformation quality and performance are not verified in browser. Existing Pack 03 retained.
+
+# Genesis 0.9 — The Foundry
+- Added standalone character workshop for all five local models, orbit and framing, material/clay/wireframe review, geometry counts, skeleton markers, per-bone heatmaps, clip scrubbing and playback, local animation amplitude calibration and JSON export. Game reads saved calibration at startup; simulation unchanged. Grape and Cherry are static previews, not playable or rigged. Added GLB header/geometry sanity checks. 4/4 calibration assertions passed in JS harness; browser module bodies parsed. Actual Babylon rendering, heatmap, skin deformation and user UI unverified. No new asset pack required.

@@ -33,3 +33,6 @@ Install Asset Pack 03 using install-assets.ps1. Dragon and Cherry have repaired 
 
 ## Genesis 0.8 — Living Legends
 Pack 03 remains compatible. Runtime provisional skeletal animation is generated for Mango, Pear and Dragon from their existing meshes. Active rig count is displayed in HUD. No new asset download. Hand-refined weights, UV textures, and independent production limbs remain future work. `npm test` includes rig math checks.
+
+## Genesis 0.9 — The Foundry
+Open http://127.0.0.1:8090/studio.html after launching. Inspect all five Pack 03 models, view animation clips for Mango, Pear and Dragon, inspect bone markers and weight heatmaps, adjust a bone's animation strength and save to the same browser's local storage. Reload the battlefield to apply cosmetic calibration. Export JSON for review; profiles do not change combat. Grape and Cherry remain static previews. No new ZIP needed.

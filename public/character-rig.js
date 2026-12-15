@@ -54,6 +54,6 @@ export function animateRig(B,actor,name,u,v,dt,time){
  const wind=u.wind,attack=wind?.type==='attack'? .15+.55*(1-clamp(wind.left/u.attackWind)):v.attack>0?.7+.3*(1-clamp(v.attack/.18)):0;
  const skill=wind?.type==='skill'?wind.slot:v.skillSlot??-1,skillAmount=wind?.type==='skill'? .3+.7*(1-clamp(wind.left/(v.skillDuration||.5))):Math.min(1,(v.skillFX||0)/.25);
  const desired=poseFor(name,{phase:actor.phase,motion:actor.motion,attack,skill,skillAmount,guard:u.guard>0?1:0,hit:v.hit/.13,time,acid:wind?.type==='acid'?1:0,enrage:u.hp/u.maxHp<.35});
- const blend=1-Math.exp(-18*dt);for(const [key,angles] of Object.entries(desired)){const bone=actor.bones[key];if(!bone)continue;const last=actor.pose[key]??=[0,0,0];for(let i=0;i<3;i++)last[i]+=(angles[i]-last[i])*blend;bone.setRotation(new B.Vector3(...last),B.Space.LOCAL);}
+ const blend=1-Math.exp(-18*dt);for(const [key,angles] of Object.entries(desired)){const bone=actor.bones[key];if(!bone)continue;const last=actor.pose[key]??=[0,0,0];for(let i=0;i<3;i++)last[i]+=(angles[i]*(actor.profile?.[key]??1)-last[i])*blend;bone.setRotation(new B.Vector3(...last),B.Space.LOCAL);}
  return actor.motion;
 }
