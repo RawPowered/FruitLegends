@@ -21,7 +21,7 @@ export class Match{
  get(id){return this.units.find(u=>u.id===id);}
  emit(type,data={}){this.events.push({type,...data});}
  drain(){return this.events.splice(0);}
- base(u){return {x:u.team?22:-22,z:0};}
+ base(u){return {x:u.team?22:-22,z:2};}
  inBase(u){return distance(u,this.base(u))<RULES.baseRange;}
  xpNeeded(u){return 90+u.level*55;}
  grantXP(u,amount){if(u.level>=RULES.levels)return;u.xp+=amount;while(u.level<RULES.levels&&u.xp>=this.xpNeeded(u)){u.xp-=this.xpNeeded(u);u.level++;u.maxHp+=45;u.hp=Math.min(u.maxHp,u.hp+45);u.maxMana+=15;u.mana=Math.min(u.maxMana,u.mana+15);u.damage+=5;u.armor+=2;this.emit('level',{id:u.id,level:u.level});}}

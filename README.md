@@ -6,3 +6,6 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\launch.ps1
 ```
 Open http://127.0.0.1:8090. Right-click move/attack; A then click attack-move; S stop; Q/W/E/R abilities (R at level 3); B recall; P shop; wheel zoom. Destroy tower then enemy Fruit Heart. Earn gold by last hitting minions and buy at base. `npm.cmd test` runs simulation regression tests.
 Update with `powershell -NoProfile -ExecutionPolicy Bypass -File .\update.ps1`. This is local only; multiplayer and production assets pending. Original source assets remain outside this public repository.
+
+## Optional Asset Pack 01
+Extract the provided asset ZIP into the repository root (contains `public/models/`). Reload the browser. Mango, Pear and siege Cherry use the provided geometry instead of primitives. Grape and Dragon included for future gameplay. The models are locally stored and not committed to this public repository; reference-projected vertex colors and rigid poses are provisional.

@@ -1,3 +1,4 @@
+import {loadFruitModel} from './model-loader.js';
 import {Match,RULES,SKILLS,ITEMS,distance} from './simulation.js';
 const B=window.BABYLON, canvas=document.querySelector('#game');
 const engine=new B.Engine(canvas,true,{stencil:true});
@@ -19,6 +20,7 @@ const match=new Match(), views=new Map(), effects=[], labels=document.querySelec
 let aim={x:p.x,z:0}, attackMode=false, zoom=15, locked=true, lastHUD=0, accum=0, shopOpen=false;
 const $=id=>document.getElementById(id);
 const teamMat=u=>u.team?red:blue;
+const modelCache=new Map();function asset(name,height){if(!modelCache.has(name))modelCache.set(name,loadFruitModel(B,scene,name,height).catch(e=>{console.info(e.message);return null;}));return modelCache.get(name);}
 function makeView(u){
  const root=new B.TransformNode('unit'+u.id,scene);let weapon=null,body=null;const s=u.team?1.24:1;
  if(u.kind==='hero'){
@@ -31,7 +33,7 @@ function makeView(u){
  else{const core=u.kind==='core';box('plinth',2,.4,2,stone,0,.2,0,root);box('column',1.2,core?1.3:2.8,1.2,steel,0,core?.9:1.7,0,root);ball('crystal',core?1.7:1,core?2.1:1.3,1,teamMat(u),0,core?2:3.2,0,root);}
  const ring=B.MeshBuilder.CreateTorus('ring',{diameter:(u.radius+.16)*2,thickness:.045,tessellation:24},scene);ring.parent=root;ring.position.y=.12;ring.material=teamMat(u);ring.isPickable=false;
  const label=document.createElement('div');label.className='unit '+(u.team?'enemy':'ally')+' '+u.kind;const title=document.createElement('span');const track=document.createElement('i');const fill=document.createElement('b');track.append(fill);label.append(title,track);labels.append(label);
- const v={root,body,weapon,ring,label,title,fill,x:u.x,z:u.z,attack:0,hit:0};root.position=V(u.x,0,u.z);views.set(u.id,v);return v;
+ const v={root,body,weapon,ring,label,title,fill,x:u.x,z:u.z,attack:0,hit:0};root.position=V(u.x,0,u.z);views.set(u.id,v);const model=u.kind==='hero'?(u.team?'pear':'mango'):u.siege?'cherry':null;if(model){const placeholders=root.getChildren().filter(n=>n!==ring);asset(model,u.kind==='hero'?(u.team?2.6:2.25):1.25).then(template=>{if(!template||views.get(u.id)!==v)return;for(const n of placeholders)n.setEnabled(false);const imported=template.clone('asset '+u.id,root);imported.setEnabled(true);imported.isPickable=false;if(model==='cherry')imported.rotation.y=Math.PI/2;shadows.addShadowCaster(imported);v.imported=imported;v.weapon=null;});}return v;
 }
 function worldScreen(x,y,z){const r=engine.getRenderWidth(),h=engine.getRenderHeight();const out=B.Vector3.Project(V(x,y,z),B.Matrix.Identity(),scene.getTransformMatrix(),camera.viewport.toGlobal(r,h));const rect=canvas.getBoundingClientRect();return {x:out.x/r*rect.width,y:out.y/h*rect.height,ok:out.z>=0&&out.z<=1};}
 function ring(x,z,r,material,ttl=.35){const mesh=B.MeshBuilder.CreateTorus('fx',{diameter:r*2,thickness:.065,tessellation:32},scene);mesh.position=V(x,.18,z);mesh.material=material;mesh.isPickable=false;effects.push({mesh,ttl,max:ttl});}
@@ -66,7 +68,7 @@ function hud(){const t=Math.floor(match.time);$('score').textContent=match.kills
 }
 engine.runRenderLoop(()=>{const dt=Math.min(.1,engine.getDeltaTime()/1000);accum+=dt;while(accum>=1/RULES.hz){match.step();accum-=1/RULES.hz;}for(const e of match.drain())event(e);
  const ids=new Set(match.units.map(u=>u.id));for(const [id,v] of views)if(!ids.has(id)){v.root.dispose();v.label.remove();views.delete(id);}
- for(const u of match.units){const v=views.get(u.id)||makeView(u);v.root.setEnabled(u.hp>0);v.label.hidden=u.hp<=0;if(u.hp<=0){v.x=u.x;v.z=u.z;continue;}const blend=1-Math.exp(-22*dt);if(Math.hypot(v.x-u.x,v.z-u.z)>5){v.x=u.x;v.z=u.z;}else{v.x+=(u.x-v.x)*blend;v.z+=(u.z-v.z)*blend;}v.root.position.set(v.x,0,v.z);v.root.rotation.y+=Math.atan2(Math.sin(u.facing-v.root.rotation.y),Math.cos(u.facing-v.root.rotation.y))*blend;v.attack=Math.max(0,v.attack-dt);v.hit=Math.max(0,v.hit-dt);if(v.weapon)v.weapon.rotation.x=v.attack>0?-Math.sin(Math.min(1,v.attack/.5)*Math.PI)*1.5:0;v.title.textContent=u.kind==='hero'?u.name+' '+u.level:u.kind==='core'&&match.protected(u)?'PROTECTED':'';v.fill.style.width=(100*u.hp/u.maxHp)+'%';}
+ for(const u of match.units){const v=views.get(u.id)||makeView(u);v.root.setEnabled(u.hp>0);v.label.hidden=u.hp<=0;if(u.hp<=0){v.x=u.x;v.z=u.z;continue;}const blend=1-Math.exp(-22*dt);if(Math.hypot(v.x-u.x,v.z-u.z)>5){v.x=u.x;v.z=u.z;}else{v.x+=(u.x-v.x)*blend;v.z+=(u.z-v.z)*blend;}v.root.position.set(v.x,0,v.z);v.root.rotation.y+=Math.atan2(Math.sin(u.facing-v.root.rotation.y),Math.cos(u.facing-v.root.rotation.y))*blend;v.attack=Math.max(0,v.attack-dt);v.hit=Math.max(0,v.hit-dt);if(v.weapon)v.weapon.rotation.x=v.attack>0?-Math.sin(Math.min(1,v.attack/.5)*Math.PI)*1.5:0;if(v.imported){v.imported.rotation.x=v.attack>0?-.12*Math.sin(Math.min(1,v.attack/.5)*Math.PI):0;v.imported.position.y=v.hit>0?.04:0;}v.title.textContent=u.kind==='hero'?u.name+' '+u.level:u.kind==='core'&&match.protected(u)?'PROTECTED':'';v.fill.style.width=(100*u.hp/u.maxHp)+'%';}
  const focus=views.get(p.id);const fx=focus?.x??p.x,fz=focus?.z??p.z;const blend=1-Math.exp(-7*dt);camera.position.x+=(fx-camera.position.x)*blend;camera.position.y+=(zoom-camera.position.y)*blend;camera.position.z+=(fz-zoom-camera.position.z)*blend;camera.setTarget(V(camera.position.x,0,camera.position.z+camera.position.y));
  scene.render();
  for(const u of match.units){const v=views.get(u.id);if(u.hp<=0)continue;const h=u.kind==='hero'?(u.team?2.85:2.45):u.kind==='minion'?1.2:3.9;const q=worldScreen(v.x,h,v.z);v.label.hidden=!q.ok;v.label.style.transform='translate('+q.x+'px,'+q.y+'px) translate(-50%,-100%)';}

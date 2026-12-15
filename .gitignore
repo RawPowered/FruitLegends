@@ -5,3 +5,6 @@ assets/source/
 assets/references/
 .local/
 *.log
+
+# Local user-owned asset pack; public repository does not publish these models.
+public/models/
