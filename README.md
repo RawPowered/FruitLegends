@@ -60,3 +60,6 @@ Q/W/E start at rank 1. Each level earns a point; click + or Ctrl+Q/W/E/R to rank
 
 ## Genesis 0.17 — Rise of the Legends
 Choose Mango, Pear, Grape, Cherry or Strawberry in Match Controls. Both 5v5 teams include each champion. Grape summons two scouts; Cherry has ranged basic attacks and targeted artillery; Strawberry has healing guard and swift thorn attacks. Jungle leaders telegraph distinct attacks; blueberry scouts fire ranged projectiles. Online selection requires a free slot for the selected champion on the assigned team. No new asset download.
+
+## Genesis 0.18 — Tactics of the Orchard
+Physical damage is reduced by armor, nectar damage by nectar resistance. Cherry Q/R and Grape R use nectar damage; other champion abilities and basic attacks remain physical. Six new counter items: Pineapple Piercer, Coconut Ward, Sour Lemon Blade, Kiwi Resolve, Harvest Scythe, Lemon Prism. Counters tab in shop recommends tools based on enemy roster and stats. Wounded status reduces health recovery by 35% for 4 seconds. Role-specific level growth, target scoring, hazard avoidance and bot build priorities. No new assets.
