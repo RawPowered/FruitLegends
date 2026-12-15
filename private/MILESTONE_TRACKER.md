@@ -84,3 +84,6 @@
 
 # Genesis 0.24 — Fruit Unleashed
 - Refined transitional face layers and silhouette readability, class-dependent movement cadence, weapon anticipation/follow-through, real fruit ammunition with miniature pineapple/citrus/cherry/berry shapes, curved slash ribbons, colored shockwaves and directional juice. Exposed Orange Heart defends with 45 physical damage, 4.2 range, 1.8s period; protected Heart remains passive. Online projectile snapshot carries visual identity. Changed modules parsed, pure slash geometry checked; native GPU/browser and balance verification pending. No new assets bundled in this pass.
+
+# Genesis 0.24.1 — Pitaya Drake
+- Replaced upright round dragon and staring eyes with low quadrupedal silhouette, lofted snout/torso/neck, narrow amber reptilian eyes, heavy brows, swept horns, closed tapered jaw, seeded underside, layered botanical crest, curved scalloped wing membranes and coordinated attack/acid jaw animation. Boss gameplay stats and collision unchanged. 9/9 sculpture tests passed in JS harness; browser visual approval and performance remain pending. Transitional procedural mesh, not a final hand-sculpted asset.

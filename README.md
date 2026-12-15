@@ -84,3 +84,6 @@ After updating, run `powershell -NoProfile -ExecutionPolicy Bypass -File .\insta
 
 ## Genesis 0.24 — Fruit Unleashed
 Pineapple towers fire miniature pineapples; exposed Orange Hearts fire citrus ammunition. Cherry, Dragonfruit and berry attacks have distinct projectile art. Melee impacts produce colored slash ribbons, stronger hits throw directional juice, and large abilities produce champion-colored shockwaves. Protected hearts remain passive. No additional pack beyond 0.23 needed. Browser visual validation pending.
+
+### 0.24.1 — Pitaya Drake
+Dragonfruit boss has a redesigned four-legged silhouette, narrowed eyes, botanical horns, curved wings and acid windup animation. Inspect it in `/studio.html`. Combat rules unchanged; no new download. Visual approval pending.
