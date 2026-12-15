@@ -75,3 +75,6 @@ P opens the Orchard Forge, including while dead anywhere on the map. Living play
 
 ## Genesis 0.22 — Orchard Forged
 All active combat creatures now use the built-in sculpture library. No previous character asset pack is required or loaded by the match. The old local model files are not deleted. Open `/studio.html` to orbit and inspect new characters and preview idle, walk, attack, cast and guard. High and Ultra use denser geometry. Combat rules unchanged. Actual visual and GPU validation remains a local task.
+
+### 0.22.1 sculpture optimization
+Frequent minions, scouts and sprout enemies use compact vertex-tinted joint batches and reduced tessellation. No action beyond normal update needed.

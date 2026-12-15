@@ -75,3 +75,6 @@
 
 # Genesis 0.22 — Orchard Forged
 - Replaced all active combat models (Mango, Pear, Grape, Cherry, Strawberry, Dragonfruit Dragon, summoned scouts, jungle leaders/scouts, lane minions and siege) with original smooth profile-based fruit sculptures, layered armor, blades, shields, capes, articulated limbs, detailed faces, dragon wings/tail/jaw, shared immutable mesh buffers and quality tiers. New Sculpture Foundry for orbit and motion inspection. Legacy GLBs no longer loaded by match or foundry; local files left untouched. Combat simulation unchanged. 7/7 new geometry, pose and mocked renderer-cache tests passed; module bodies parsed. Actual Babylon GPU rendering, shadows, visual quality and frame performance unverified. Quaternius Ultimate Monsters CC0 researched but not imported; all new geometry authored in code.
+
+# Genesis 0.22.1 — Sculpture optimization
+- Compact frequent troop archetypes to a single vertex-tinted material per articulated joint; reduced segment density, gamma-to-linear fruit and troop vertex colors. All eight sculpture tests pass in JS harness, including 9-batch and 9000-triangle caps for frequent troop variants at each quality tier. No measured browser frame rate yet.
