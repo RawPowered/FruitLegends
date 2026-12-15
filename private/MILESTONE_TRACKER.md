@@ -63,3 +63,6 @@
 
 # Genesis 0.18 — Tactics of the Orchard
 - Typed physical/nectar damage, hero nectar resistance, distinct role growth, revised non-tank guards, six counter items, bounded penetration/tenacity/antiheal/anti-summon effects, item scaling for new champion kits, shop counter recommendations. Bots score vulnerable targets, avoid wasting attacks on guard, dodge telegraphed ground effects, use role-specific builds and retreat logic; ranged wild scouts reposition, summon lifetime ticks during attacks. 10/10 new tests passed in JS harness; 30-second all-bot finite-state smoke run passed; changed modules parsed. Native npm/browser/live PvP and balance telemetry not verified. No asset changes.
+
+# Genesis 0.19 — Five Paths
+- Five distinct resources, champion-specific recovery/spending and passives, role-adjusted resource growth and item conversion, precision artillery falloff, Strawberry mark combo, confirmed attack rewards, scout neutral targeting, contextual mobility reserve and removal of explicit named matchup bias from target scoring. HUD shows actual resource, recovery, passive and current ability names; shop lists adjusted resource item effects. Existing roster and map retained. 10/10 new pure tests and 60-second bot resource smoke run passed; changed modules parsed. Browser, native npm and live multiplayer remain unverified; no competitive win-rate claims.

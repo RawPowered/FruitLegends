@@ -32,7 +32,7 @@ export function counterItems(enemies){
 }
 export function targetScore(u,e,all){
  const dist=Math.hypot(u.x-e.x,u.z-e.z),hp=e.hp/e.maxHp,near=all.filter(a=>a.kind==='hero'&&a.team===e.team&&a.id!==e.id&&a.hp>0&&Math.hypot(a.x-e.x,a.z-e.z)<3.6).length;
- return 5-dist*.55+(1-hp)*3+(u.name==='Strawberry'&&e.name==='Cherry'?1.3:0)+(u.name==='Pear'&&['Strawberry','Mango'].includes(e.name)?1:0)-(e.guard>0?2.1:0)-(u.name==='Cherry'?0:near*.70);
+ return 5-dist*.55+(1-hp)*3+(u.range<2.1&&e.range>3&&Math.hypot(u.x-e.x,u.z-e.z)<4?1.0:0)+(u.armor>=24&&e.range<2.1&&e.wind?0.6:0)-(e.guard>0?2.1:0)-(u.name==='Cherry'?0:near*.70);
 }
 export function combatTarget(u,units,range=7){return units.filter(e=>e.kind==='hero'&&e.team!==u.team&&e.hp>0&&Math.hypot(u.x-e.x,u.z-e.z)<=range).sort((a,b)=>targetScore(u,b,units)-targetScore(u,a,units)||a.id-b.id)[0]||null;}
 export function threatenedBy(u,units,hazards){

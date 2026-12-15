@@ -30,3 +30,5 @@
 #heroSelect{max-width:190px}.unit.summon{width:37px;font-size:9px}.unit.summon i{height:4px}.unit.summon span{color:#dfc2fa}
 
 #shopAdvice{font-size:12px;color:#dbd7c1;line-height:1.5;margin:8px 0 12px}#shopItems .counterItem{border-color:#a69a5e}#shopItems .counterReason{color:#edd38d;font-weight:600}#heroTitle{cursor:help}
+
+#resourceName{font-size:9px;text-transform:uppercase;letter-spacing:1px;color:#d9d3ae;cursor:help;margin:2px 0}#passiveInfo{display:block;max-width:240px;font-size:10px;line-height:1.25;color:#c9c8b5;margin-top:4px}.resourceItem{color:#a9d8a8!important}@media(max-width:900px){#passiveInfo{display:none}}

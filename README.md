@@ -63,3 +63,6 @@ Choose Mango, Pear, Grape, Cherry or Strawberry in Match Controls. Both 5v5 team
 
 ## Genesis 0.18 — Tactics of the Orchard
 Physical damage is reduced by armor, nectar damage by nectar resistance. Cherry Q/R and Grape R use nectar damage; other champion abilities and basic attacks remain physical. Six new counter items: Pineapple Piercer, Coconut Ward, Sour Lemon Blade, Kiwi Resolve, Harvest Scythe, Lemon Prism. Counters tab in shop recommends tools based on enemy roster and stats. Wounded status reduces health recovery by 35% for 4 seconds. Role-specific level growth, target scoring, hazard avoidance and bot build priorities. No new assets.
+
+## Genesis 0.19 — Five Paths
+Mango uses Energy and gains 8 on every third successful basic attack. Pear uses Resolve and gains it when taking damage. Grape uses Sap and gains 3 per successful scout hit. Cherry uses Pressure, pauses recovery for 1.3s after spending or firing, and deals more artillery damage at the center. Strawberry uses Stamina, recovers after .85s and marks a surviving Q target for a single follow-up basic attack. Resource capacity and regen equipment are scaled by champion, with adjusted effects shown in the shop. No hard champion matchup multipliers. No new assets.
