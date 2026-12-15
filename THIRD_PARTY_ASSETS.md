@@ -8,3 +8,5 @@ Original procedural art and user supplied hero models are separate. No proprieta
 - Poly Haven Meadow 2 — https://polyhaven.com/a/meadow_2 — CC0 1.0. Optional 1K Radiance HDR imported locally by install-lighting.ps1 via the Poly Haven files API; no bundled HDR binary. Used as indirect environment lighting when present and ready.
 
 - Poly Haven Bark Brown 02, Rob Tuytel — https://polyhaven.com/a/bark_brown_02 — CC0. Optional 1K diffuse and normal maps downloaded locally by install-nature-detail.ps1; no binary bundled.
+
+- Quaternius Ultimate Monsters — https://quaternius.com/packs/ultimatemonsters.html — CC0, 50 animated monsters. Reviewed as a possible replacement resource; not imported in 0.22. New sculpture geometry is original project code, not a third-party asset or the original GLB pack.

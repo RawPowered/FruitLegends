@@ -72,3 +72,6 @@ Click the battlefield to activate match shortcuts. QWER cast, Shift+QWER rank sa
 
 ## Genesis 0.21 — Gilded Interface
 P opens the Orchard Forge, including while dead anywhere on the map. Living players still trade only at their Fruit Heart. Dead purchases/sales never revive the champion; combat commands remain disabled until respawn. Select an item to inspect stats/recipe and purchase, or double-click an item. Diagnostics and match controls are behind the top-right gear; ability and item details are available via hover. No new asset download.
+
+## Genesis 0.22 — Orchard Forged
+All active combat creatures now use the built-in sculpture library. No previous character asset pack is required or loaded by the match. The old local model files are not deleted. Open `/studio.html` to orbit and inspect new characters and preview idle, walk, attack, cast and guard. High and Ultra use denser geometry. Combat rules unchanged. Actual visual and GPU validation remains a local task.
