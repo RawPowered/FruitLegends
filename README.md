@@ -36,3 +36,6 @@ Pack 03 remains compatible. Runtime provisional skeletal animation is generated 
 
 ## Genesis 0.9 — The Foundry
 Open http://127.0.0.1:8090/studio.html after launching. Inspect all five Pack 03 models, view animation clips for Mango, Pear and Dragon, inspect bone markers and weight heatmaps, adjust a bone's animation strength and save to the same browser's local storage. Reload the battlefield to apply cosmetic calibration. Export JSON for review; profiles do not change combat. Grape and Cherry remain static previews. No new ZIP needed.
+
+## Genesis 0.10 — Verdant Kingdom
+Update and launch as usual. The map now has curved side lanes converging at fortresses, shallow walkable river and bridges, authored vegetation, masonry and improved structures. Optional: run `powershell -NoProfile -ExecutionPolicy Bypass -File .\install-environment.ps1` to install CC0 ambientCG PBR surface maps (internet required). The game works without them. No new hero pack. See THIRD_PARTY_ASSETS.md.

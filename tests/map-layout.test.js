@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {laneZ,laneStep,forestLayout,corridor,MAP} from '../public/map-layout.js';
+test('lane layout mirrored and tower anchors preserved',()=>{for(let x=-23;x<=23;x++){assert.equal(laneZ(10,x),-laneZ(-10,x));assert.equal(laneZ(10,x),laneZ(10,-x));assert.equal(laneZ(0,x),0);}assert(Math.abs(laneZ(10,12)-10)<1e-8);assert(laneZ(10,22)<3);});
+test('wave path advances and converges to heart',()=>{for(const t of [0,1]){let x=t?19:-19;for(let i=0;i<20;i++){const n=laneStep(10,x,t);assert(t?n.x<=x:n.x>=x);x=n.x;}const final=laneStep(10,x,t);assert.equal(final.z,0);assert.equal(Math.abs(final.x),21);}});
+test('forest excludes lanes and dragon court',()=>{const lanes=[-10,0,10],a=forestLayout(lanes,'orchard');assert(a.length>5);assert.deepEqual(a,forestLayout(lanes,'orchard'));for(const p of a){assert(!corridor(p.x,p.z,lanes,.85));assert(Math.hypot(p.x,p.z-5)>=4.1);}});

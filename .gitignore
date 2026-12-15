@@ -8,3 +8,5 @@ assets/references/
 
 # Local user-owned asset pack; public repository does not publish these models.
 public/models/
+
+public/environment/

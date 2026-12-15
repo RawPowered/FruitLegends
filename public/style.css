@@ -14,3 +14,5 @@
 #rigStatus{position:fixed;right:30px;top:70px;font-size:9px;color:#c4d5bd;pointer-events:none;text-shadow:0 1px 3px black}#killFeed{top:94px}
 
 .studioLink{font:11px system-ui;color:#e5c482;padding:6px 8px;border:1px solid #a98b53;text-decoration:none}.studioLink:hover{background:#394c31}
+
+#mapFrame{border-color:#baa477;background:#101c18;box-shadow:0 5px 24px #0008}#minimap{border-color:#626b4e}#notice{text-shadow:0 2px 4px #000,0 0 5px #000}

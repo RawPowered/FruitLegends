@@ -1,0 +1,8 @@
+// Shared coordinates for visual road geometry, map navigation, spawns and minimap.
+export const MAP=Object.freeze({width:50,depth:38,limitX:23,limitZ:15,roadHalfWidth:1.95,riverHalfWidth:2.15,dragonX:0,dragonZ:5});
+const smooth=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t);};
+export function laneZ(lane,x){if(lane===0)return 0;const a=Math.abs(x);return Math.sign(lane)*(10+1.15*Math.sin(Math.PI*Math.min(a,12)/12)-7.6*smooth((a-13)/9));}
+export function laneStep(lane,x,team){const goal=team?-21:21,nx=team?Math.max(goal,x-2.6):Math.min(goal,x+2.6);return {x:nx,z:Math.abs(nx)>20.9?0:laneZ(lane,nx)};}
+export function riverX(z){return 1.35*Math.sin(z*.22);}
+export function corridor(x,z,lanes,margin=0){return lanes.some(l=>Math.abs(z-laneZ(l,x))<MAP.roadHalfWidth+margin);}
+export function forestLayout(lanes,mode){const points=[];for(let i=0;i<76;i++){const x=i*17%45-22,z=((i*11%29)-14);if(Math.abs(x)>17||Math.abs(z)>13.8||corridor(x,z,lanes,.85)||(mode!=='duel'&&(Math.hypot(x,z-5)<4.1||Math.abs(x-riverX(z))<3.0)))continue;if(points.some(o=>Math.hypot(o.x-x,o.z-z)<1.85))continue;points.push({x,z,r:.58});}return points;}

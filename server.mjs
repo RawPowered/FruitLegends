@@ -6,7 +6,7 @@ import {resolve,extname,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 const root=fileURLToPath(new URL('./public/',import.meta.url));
 const vendor=fileURLToPath(new URL('./node_modules/babylonjs/babylon.js',import.meta.url));
-const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.glb':'model/gltf-binary','.json':'application/json'};
+const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.glb':'model/gltf-binary','.json':'application/json','.jpg':'image/jpeg','.png':'image/png'};
 const port=Number(process.env.PORT||8090);
 const rooms=new Rooms(()=>randomBytes(24).toString('hex'));setInterval(()=>rooms.tick(),1000/30).unref();
 const send=(res,status,data)=>{res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(JSON.stringify(data));};
