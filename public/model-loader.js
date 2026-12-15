@@ -15,9 +15,9 @@ export async function loadFruitModel(B,scene,name,height){
  const scale=height/(hi-lo);
  for(let i=0;i<positions.length;i+=3){positions[i]*=scale;positions[i+1]=(positions[i+1]-lo)*scale;positions[i+2]*=scale;}
  for(let i=0;i<idx.length;i+=3){const v=idx[i+1];idx[i+1]=idx[i+2];idx[i+2]=v;}
- const normals=new Float32Array(positions.length);B.VertexData.ComputeNormals(positions,idx,normals);
+ const hasSourceNormals=Number.isInteger(prim.attributes.NORMAL);const normals=hasSourceNormals?Float32Array.from(data(prim.attributes.NORMAL,Float32Array,3)):new Float32Array(positions.length);if(!hasSourceNormals)B.VertexData.ComputeNormals(positions,idx,normals);
  const mesh=new B.Mesh(name+' asset template',scene),vd=new B.VertexData();vd.positions=positions;vd.indices=idx;vd.normals=normals;vd.colors=colors;vd.applyToMesh(mesh);
- const mat=new B.StandardMaterial(name+' vertex material',scene);mat.diffuseColor=B.Color3.White();mat.specularColor=new B.Color3(.18,.18,.18);mat.specularPower=35;mat.backFaceCulling=false;
- mesh.material=mat;mesh.useVertexColors=true;mesh.isPickable=false;mesh.setEnabled(false);
+ const mat=new B.StandardMaterial(name+' vertex material',scene);mat.diffuseColor=B.Color3.White();mat.specularColor=new B.Color3(.055,.055,.055);mat.specularPower=48;mat.backFaceCulling=false;
+ mesh.metadata={sourceNormals:hasSourceNormals};mesh.material=mat;mesh.receiveShadows=true;mesh.useVertexColors=true;mesh.isPickable=false;mesh.setEnabled(false);
  return mesh;
 }

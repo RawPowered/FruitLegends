@@ -15,3 +15,6 @@ Y toggles camera lock, Space recenters, minimap left-click pans and right-click 
 
 ## Genesis 0.4 — Hero Trials
 Download Asset Pack 01 separately and run `powershell -NoProfile -STA -ExecutionPolicy Bypass -File .\install-assets.ps1`. The installer finds it in Windows Downloads or opens a file picker. Choose the ZIP itself. The status in the game reports missing meshes; doctor checks all five. Choose Mango or Pear in the HUD to restart a training match with that hero. Both have distinct kits. The original geometry remains unrigged.
+
+## Genesis 0.4.1 — material repair
+Download Asset Pack 02 and run `powershell -NoProfile -STA -ExecutionPolicy Bypass -File .\install-assets.ps1`. It replaces the earlier projected Mango and Pear colors with geometry-based color regions and source normals. The HUD should read HERO MATERIAL PASS 02 LOADED. Cherry, Grape, Dragon unchanged. This is a stylized material blockout, not final textures or rigs.

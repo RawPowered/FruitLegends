@@ -14,3 +14,7 @@
 # Genesis 0.4 — Hero trials
 - Added validated local asset installer, file picker, visible loader status and doctor model checks; original ZIP remains outside public Git. Verified ZIP structure externally, not Windows installer or browser.
 - Added Mango/Pear selection, distinct Pear costs and cooldowns, longer guard, slam slow, charge displacement and stun, quake stun; Mango retains empowered ultimate. New tiered towers and heart geometry. Protected core cannot be ordered as target. 20/20 JS simulation assertions passed; renderer syntax parsed. Full rigs and texture maps still pending; local simulation only.
+
+# Genesis 0.4.1 — material repair
+- User screenshot confirms Pack 01 loaded; projection colors visibly misregistered. Pack 02 replaces Mango/Pear projection with hand-defined 3D color regions and transfers original source normals to reduced geometry, adjusts triangle orientation against source normals, and preserves source silhouettes. Other three meshes unchanged. Pack 02 ZIP integrity and GLB accessor formats checked offline; three-angle color previews inspected. No live Babylon/Windows verification. No UV maps, separate PBR materials, or skeletal rig yet.
+- Loader supports source normals with fallback for older GLBs; matte shading, quieter rigid motion, asset version status, Pack 02 installer default. Gameplay simulation unchanged. Rule 0 files updated.

@@ -4,13 +4,13 @@ Set-Location $PSScriptRoot
 if (-not $Archive) {
   $download = (New-Object -ComObject Shell.Application).Namespace('shell:Downloads')
   $folder = if ($download) { $download.Self.Path } else { Join-Path $HOME 'Downloads' }
-  $candidate = Get-ChildItem -LiteralPath $folder -File -Filter 'FruitLegends-AssetPack-01*.zip' -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+  $candidate = Get-ChildItem -LiteralPath $folder -File -Filter 'FruitLegends-AssetPack-02*.zip' -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -First 1
   if ($candidate) { $Archive = $candidate.FullName }
 }
 if (-not $Archive) {
   Add-Type -AssemblyName System.Windows.Forms
   $picker = New-Object System.Windows.Forms.OpenFileDialog
-  $picker.Title = 'Select the downloaded FruitLegends asset pack'
+  $picker.Title = 'Select FruitLegends Asset Pack 02'
   $picker.Filter = 'ZIP archive (*.zip)|*.zip'
   if ($picker.ShowDialog() -ne [System.Windows.Forms.DialogResult]::OK) { throw 'No asset archive selected. Download the asset pack first.' }
   $Archive = $picker.FileName
@@ -33,5 +33,5 @@ try {
   $destination = Join-Path $PSScriptRoot 'public/models'
   New-Item -ItemType Directory -Path $destination -Force | Out-Null
   foreach ($name in $names) { Copy-Item -LiteralPath (Join-Path $stage "$name.glb") -Destination $destination -Force; Write-Host "$name.glb installed" -ForegroundColor Green }
-  Write-Host '5/5 original mesh assets installed. Refresh your browser.' -ForegroundColor Green
+  Write-Host '5/5 mesh assets installed. Refresh your browser. Verify the HERO MATERIAL PASS 02 status.' -ForegroundColor Green
 } finally { $zip.Dispose(); if (Test-Path $stage) { Remove-Item -LiteralPath $stage -Recurse -Force } }
