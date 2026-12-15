@@ -1,5 +1,5 @@
-# Genesis 0.1
-- Implemented: Windows setup, launch, safe update and diagnostics; loopback static server; procedural 3D arena; Mango and Pear stand-ins; click movement, attacks, four abilities, AI, waves, towers, core win/loss, respawn.
-- Unverified: npm install, Windows execution, browser rendering, balance and performance. npm test checks syntax only.
-- Pending: source asset conversion, original materials and rigs, authoritative multiplayer, navigation obstacles, accounts, progression, full match modes and cross-device verification.
-- Public repository: these maps are public, despite the directory name. No secrets or original assets committed.
+# Genesis 0.2 — combat lab
+- 0.1 local build: user screenshot confirmed game runtime.
+- Implemented 0.2: pure local fixed-step simulation; command validation, attack windup/cancel, directional cone, energy, cooldowns, charge, guard, ultimate unlock, levels, last hit gold, shop, recall, respawn, melee/ranged/siege waves, tower prioritization and hero aggro, protected core, bot retreat and farming, basic obstacle steering, health bars, camera zoom, attack-move, damage text, match results.
+- Added Node regression tests; no claim that Windows or browser execution has been verified for 0.2. Full pathfinding, ranged projectile travel, accurate animation, champion roster, multiplayer authority and persistence remain pending. Original character models not yet integrated.
+- Public repository: no confidential assets or secrets committed.

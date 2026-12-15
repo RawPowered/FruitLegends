@@ -1,0 +1,12 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {Match,RULES} from '../public/simulation.js';
+const ticks=(m,n)=>{for(let i=0;i<n;i++)m.step()};
+test('fixed steps spawn symmetric waves',()=>{let m=new Match();ticks(m,100);assert.equal(m.units.filter(u=>u.kind==='minion').length,10)});
+test('movement and stop',()=>{let m=new Match(),p=m.player;assert(m.order(p.id,{type:'move',x:-15,z:2}));ticks(m,12);assert(p.x>-17);m.order(p.id,{type:'stop'});let x=p.x;ticks(m,10);assert.equal(p.x,x)});
+test('attack windup can cancel without damage',()=>{let m=new Match(),p=m.player,e=m.bot;e.x=p.x+1.4;e.decision=999;m.order(p.id,{type:'attack',target:e.id});m.step();assert(p.wind);m.order(p.id,{type:'stop'});ticks(m,12);assert.equal(e.hp,e.maxHp)});
+test('core protected until tower falls',()=>{let m=new Match(),p=m.player,c=m.units.find(u=>u.kind==='core'&&u.team===1),t=m.units.find(u=>u.kind==='tower'&&u.team===1);m.damage(c,9999,p);assert.equal(c.hp,c.maxHp);m.damage(t,9999,p);m.damage(c,9999,p);assert.equal(m.winner,0)});
+test('last hit awards gold and CS only once',()=>{let m=new Match(),p=m.player,e=m.minion(1,p.x+1,0);let gold=p.gold;m.damage(e,999,p);m.damage(e,999,p);assert.equal(p.cs,1);assert.equal(p.gold,gold+22)});
+test('mana, cooldown, ultimate level lock',()=>{let m=new Match(),p=m.player;assert(!m.order(p.id,{type:'cast',slot:3,x:0,z:0}));assert(m.order(p.id,{type:'cast',slot:0,x:0,z:0}));assert.equal(p.mana,190);assert(!m.order(p.id,{type:'cast',slot:0,x:0,z:0}));});
+test('shop restricted to base and cost',()=>{let m=new Match(),p=m.player;assert(!m.order(p.id,{type:'buy',item:'blade'}));p.x=-22;assert(m.order(p.id,{type:'buy',item:'blade'}));assert.equal(p.damage,54);assert(!m.order(p.id,{type:'buy',item:'plate'}));});
+test('recall interrupted by damage',()=>{let m=new Match(),p=m.player;assert(m.order(p.id,{type:'recall'}));m.damage(p,1,m.bot);assert.equal(p.recall,0);});
+test('death respawns at base',()=>{let m=new Match(),p=m.player;m.damage(p,99999,m.bot);assert.equal(p.hp,0);ticks(m,Math.ceil((RULES.respawn+1)*RULES.hz));assert(p.hp>0);assert(p.x<=-19)});
+test('invalid coordinates ignored',()=>{let m=new Match();assert(!m.order(m.player.id,{type:'move',x:NaN,z:0}));});
