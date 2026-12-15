@@ -1,0 +1,2 @@
+# FruitLegends engineering rules
+Maintain SYSTEM_MAP.xml, SYSTEM_VARIABLES_MAP.xml and MILESTONE_TRACKER.md with every iteration. Do not claim tests were run unless actually executed. Prefer polished, game-native interfaces, original licensed assets and reproducible local builds. Keep confidential assets and credentials outside this public repo. Competitive simulation must ultimately be server-authoritative; the initial local prototype is not a competitive release.
