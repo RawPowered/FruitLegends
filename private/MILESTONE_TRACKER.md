@@ -10,3 +10,7 @@
 # Genesis 0.3 — Orchard combat
 - Implemented grid A-star routing around static obstacles, soft unit separation, dash obstruction, ranged and tower projectile travel, bot retreat hysteresis, directional cast telegraphs, rigid model motion, minimap with camera and move commands, procedural ground texture and varied flagstones/canopies.
 - 16/16 simulation assertions passed in JS execution environment; renderer syntax parsed; Windows/browser runtime unverified. Existing local asset pack preserved. No skeletal rigs, full 3-lane map, multiplayer or production materials yet.
+
+# Genesis 0.4 — Hero trials
+- Added validated local asset installer, file picker, visible loader status and doctor model checks; original ZIP remains outside public Git. Verified ZIP structure externally, not Windows installer or browser.
+- Added Mango/Pear selection, distinct Pear costs and cooldowns, longer guard, slam slow, charge displacement and stun, quake stun; Mango retains empowered ultimate. New tiered towers and heart geometry. Protected core cannot be ordered as target. 20/20 JS simulation assertions passed; renderer syntax parsed. Full rigs and texture maps still pending; local simulation only.

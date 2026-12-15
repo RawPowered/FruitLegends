@@ -6,16 +6,23 @@ export const SKILLS=Object.freeze([
  {key:'e',name:'Charge',cost:40,cd:9,range:5,wind:.12},
  {key:'r',name:'Ascension',cost:75,cd:36,range:4,wind:.35}
 ]);
+export const PEAR_SKILLS=Object.freeze([
+ {key:'q',name:'Pulp Crusher',cost:35,cd:5,range:2.5,wind:.48},
+ {key:'w',name:'Unmovable',cost:30,cd:12,range:0,wind:0},
+ {key:'e',name:'Belly Charge',cost:45,cd:11,range:3.5,wind:.28},
+ {key:'r',name:'Orchard Quake',cost:80,cd:42,range:4.6,wind:.65}
+]);
+export const kitFor=u=>u.name==='Pear'?PEAR_SKILLS:SKILLS;
 export const ITEMS=Object.freeze([{id:'blade',name:'Ironblade',cost:300,desc:'+12 attack damage'},{id:'plate',name:'Barkplate',cost:300,desc:'+80 maximum health, +10 armor'},{id:'boots',name:'Swiftleaf',cost:250,desc:'+0.55 move speed'}]);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const direction=(a,b)=>{const d=distance(a,b);return d>1e-6?{x:(b.x-a.x)/d,z:(b.z-a.z)/d}:{x:0,z:1}};
 const alive=u=>u&&u.hp>0;
 export class Match{
- constructor(){this.time=0;this.nextWave=RULES.firstWave;this.units=[];this.projectiles=[];this.shotSerial=0;this.events=[];this.serial=0;this.winner=null;this.kills=[0,0];this.deaths=[0,0];this.obstacles=[];for(let i=0;i<44;i++){const x=i*13%47-23,z=((i*17%15)+5)*(i%2?1:-1);if(Math.abs(z)<14)this.obstacles.push({x,z,r:.55});}
- this.player=this.hero(0,-17,0);this.bot=this.hero(1,17,0);for(let t=0;t<2;t++){const s=t?1:-1;this.structure(t,s*21,true);this.structure(t,s*12,false);} }
+ constructor(selection='Mango'){this.time=0;this.nextWave=RULES.firstWave;this.units=[];this.projectiles=[];this.shotSerial=0;this.events=[];this.serial=0;this.winner=null;this.kills=[0,0];this.deaths=[0,0];this.obstacles=[];for(let i=0;i<44;i++){const x=i*13%47-23,z=((i*17%15)+5)*(i%2?1:-1);if(Math.abs(z)<14)this.obstacles.push({x,z,r:.55});}
+ this.player=this.hero(0,-17,0,selection==='Pear'?'Pear':'Mango');this.bot=this.hero(1,17,0,selection==='Pear'?'Mango':'Pear');for(let t=0;t<2;t++){const s=t?1:-1;this.structure(t,s*21,true);this.structure(t,s*12,false);} }
  add(u){u.id=++this.serial;u.cd=0;u.wind=null;u.facing=u.team? -Math.PI/2:Math.PI/2;u.goal=null;u.target=null;u.moveAttack=false;u.slow=0;u.stun=0;u.radius??=.4;this.units.push(u);return u;}
- hero(team,x,z){const heavy=team===1;return this.add({kind:'hero',name:heavy?'Pear':'Mango',team,x,z,hp:heavy?440:350,maxHp:heavy?440:350,mana:220,maxMana:220,armor:heavy?25:14,damage:heavy?36:42,speed:heavy?3.35:4.6,range:heavy?1.65:1.85,period:heavy?1.25:.92,attackWind:heavy?.46:.28,radius:heavy?.68:.52,level:1,xp:0,gold:RULES.startingGold,cs:0,skills:SKILLS.map(()=>0),guard:0,empower:0,recall:0,respawn:0,items:[],decision:0,streak:0});}
+ hero(team,x,z,name=team===1?'Pear':'Mango'){const heavy=name==='Pear';return this.add({kind:'hero',name:heavy?'Pear':'Mango',team,x,z,hp:heavy?440:350,maxHp:heavy?440:350,mana:220,maxMana:220,armor:heavy?25:14,damage:heavy?36:42,speed:heavy?3.35:4.6,range:heavy?1.65:1.85,period:heavy?1.25:.92,attackWind:heavy?.46:.28,radius:heavy?.68:.52,level:1,xp:0,gold:RULES.startingGold,cs:0,skills:SKILLS.map(()=>0),guard:0,empower:0,recall:0,respawn:0,items:[],decision:0,streak:0});}
  structure(team,x,core){return this.add({kind:core?'core':'tower',name:core?'Fruit Heart':'Watchtower',team,x,z:0,hp:core?1200:750,maxHp:core?1200:750,armor:25,damage:70,speed:0,range:5.5,period:1.25,attackWind:.3,radius:1.05});}
  minion(team,x,z,ranged=false,siege=false){const hp=siege?155:ranged?68:95;return this.add({kind:'minion',name:siege?'Siege':ranged?'Caster':'Melee',team,x,z,hp,maxHp:hp,armor:0,damage:siege?28:ranged?14:15,speed:siege?1.9:2.5,range:siege?4:ranged?3.6:1.05,period:ranged?1.45:1.05,attackWind:.3,radius:siege?.48:.27,lane:z,ranged:ranged||siege,siege});}
  get(id){return this.units.find(u=>u.id===id);}
@@ -31,11 +38,11 @@ export class Match{
  if(cmd.type==='stop'){u.goal=null;u.target=null;u.moveAttack=false;u.recall=0;if(u.wind?.type==='attack'){u.wind=null;u.cd=Math.min(u.cd,.12);}return true;}
  if(cmd.type==='cast')return this.cast(u,cmd.slot,cmd.x,cmd.z);
  if(!['move','attack','attackMove'].includes(cmd.type))return false;
- if(cmd.type==='attack'){const e=this.get(cmd.target);if(!alive(e)||e.team===u.team)return false;u.target=e.id;u.goal=null;u.moveAttack=false;}
+ if(cmd.type==='attack'){const e=this.get(cmd.target);if(!alive(e)||e.team===u.team||this.protected(e))return false;u.target=e.id;u.goal=null;u.moveAttack=false;}
  else{if(!Number.isFinite(cmd.x)||!Number.isFinite(cmd.z))return false;u.goal={x:clamp(cmd.x,-23,23),z:clamp(cmd.z,-15,15)};u.target=null;u.moveAttack=cmd.type==='attackMove';}
  u.recall=0;if(u.wind?.type==='attack')u.wind=null;return true;}
- cast(u,slot,x,z){const k=SKILLS[slot];if(!Number.isInteger(slot)||!k||u.skills[slot]>0||u.mana<k.cost||u.wind?.type==='skill'||(slot===3&&u.level<3))return false;if(!Number.isFinite(x)||!Number.isFinite(z))return false;u.recall=0;u.wind=null;u.mana-=k.cost;u.skills[slot]=k.cd;const d=direction(u,{x,z});u.facing=Math.atan2(d.x,d.z);
- if(slot===1){u.guard=2.8;this.emit('guard',{id:u.id});return true;}
+ cast(u,slot,x,z){const k=kitFor(u)[slot];if(!Number.isInteger(slot)||!k||u.skills[slot]>0||u.mana<k.cost||u.wind?.type==='skill'||(slot===3&&u.level<3))return false;if(!Number.isFinite(x)||!Number.isFinite(z))return false;u.recall=0;u.wind=null;u.mana-=k.cost;u.skills[slot]=k.cd;const d=direction(u,{x,z});u.facing=Math.atan2(d.x,d.z);
+ if(slot===1){u.guard=u.name==='Pear'?4:2.8;if(u.name==='Pear'){u.slow=0;u.stun=0;}this.emit('guard',{id:u.id});return true;}
  u.wind={type:'skill',slot,left:k.wind,dx:d.x,dz:d.z};this.emit('cast',{id:u.id,slot,x:u.x,z:u.z,dx:d.x,dz:d.z,range:k.range,duration:k.wind});return true;}
  blocked(x,z,r,ignore){return this.obstacles.some(o=>Math.hypot(x-o.x,z-o.z)<o.r+r)||this.units.some(o=>o!==ignore&&alive(o)&&(o.kind==='tower'||o.kind==='core')&&Math.hypot(x-o.x,z-o.z)<o.radius+r);}
  travel(u,d,amount){if(amount<=0)return;const a=Math.atan2(d.z,d.x);for(const off of [0,.48,-.48,.95,-.95,1.5,-1.5]){const x=clamp(u.x+Math.cos(a+off)*amount,-23,23),z=clamp(u.z+Math.sin(a+off)*amount,-15,15);if(!this.blocked(x,z,u.radius,u)){u.x=x;u.z=z;return;}}}
@@ -58,7 +65,7 @@ export class Match{
  nearest(u,r,filter=()=>true){let best=null;for(const e of this.units){if(e.team===u.team||!alive(e)||!filter(e))continue;const d=distance(u,e);if(d<r){best=e;r=d;}}return best;}
  startAttack(u,e){if(u.cd>0||u.wind||!alive(e))return;u.cd=u.period;u.wind={type:'attack',target:e.id,left:u.attackWind};const d=direction(u,e);u.facing=Math.atan2(d.x,d.z);this.emit('attack',{id:u.id,target:e.id,duration:u.attackWind});}
  protected(e){return e.kind==='core'&&this.units.some(u=>u.team===e.team&&u.kind==='tower'&&alive(u));}
- damage(e,raw,u){if(!alive(e)||this.protected(e)||this.winner!==null)return;let amount=Math.max(1,Math.round(raw*100/(100+e.armor)*(e.guard>0?.35:1)));amount=Math.min(e.hp,amount);e.hp-=amount;e.recall=0;this.emit('hit',{id:e.id,source:u.id,amount,x:e.x,z:e.z});
+ damage(e,raw,u){if(!alive(e)||this.protected(e)||this.winner!==null)return;let amount=Math.max(1,Math.round(raw*100/(100+e.armor)*(e.guard>0?(e.name==='Pear'?.25:.35):1)));amount=Math.min(e.hp,amount);e.hp-=amount;e.recall=0;this.emit('hit',{id:e.id,source:u.id,amount,x:e.x,z:e.z});
  if(e.kind==='hero'&&u.kind==='hero')for(const t of this.units)if(t.kind==='tower'&&t.team===e.team&&alive(t)&&distance(t,u)<=t.range){t.aggro=u.id;t.aggroTime=3;}
  if(e.hp>0)return;e.wind=null;e.target=null;e.goal=null;e.guard=0;e.empower=0;this.emit('death',{id:e.id});
  if(e.kind==='core'){this.winner=u.team;this.emit('end',{winner:u.team});return;}
@@ -67,16 +74,16 @@ export class Match{
  if(e.kind==='tower'){for(const h of this.units.filter(h=>h.kind==='hero'&&h.team===u.team))h.gold+=150;}
  for(const h of this.units)if(h.kind==='hero'&&h.team!==e.team&&alive(h)&&distance(h,e)<8)this.grantXP(h,e.kind==='hero'?120:e.kind==='tower'?150:e.siege?55:35);
  }
- resolve(u,w){if(w.type==='attack'){const e=this.get(w.target);if(alive(e)&&distance(u,e)<=this.reach(u,e)+.4){const raw=u.damage*(u.empower>0?1.3:1)*(u.kind==='hero'&&u.streak===2?1.2:1);if(u.ranged||u.kind==='tower')this.fire(u,e,raw);else this.damage(e,raw,u);if(u.kind==='hero')u.streak=(u.streak+1)%3;}return;}
- const slot=w.slot,d={x:w.dx,z:w.dz};if(slot===2){u.goal=null;u.target=null;for(let i=0;i<20;i++){const x=clamp(u.x+d.x*.25,-23,23),z=clamp(u.z+d.z*.25,-15,15);if(this.blocked(x,z,u.radius,u))break;u.x=x;u.z=z;}}
- if(slot===3)u.empower=7;
- for(const e of this.units){if(e.team===u.team||!alive(e))continue;const len=distance(u,e),v=direction(u,e);const cone=v.x*d.x+v.z*d.z;if(slot===0&&len<=2.8+e.radius&&cone>=.35)this.damage(e,65+u.level*5,u);
- if(slot===2&&len<=1.8+e.radius){this.damage(e,48+u.level*4,u);if(e.kind==='hero'||e.kind==='minion')e.slow=1.5;}
- if(slot===3&&len<=4+e.radius){this.damage(e,95+u.level*9,u);if(e.kind==='hero'||e.kind==='minion')e.slow=2;}}
- this.emit('impact',{id:u.id,slot,x:u.x,z:u.z});}
+ resolve(u,w){if(w.type==='attack'){const e=this.get(w.target);if(alive(e)&&distance(u,e)<=this.reach(u,e)+.4){const raw=u.damage*(u.empower>0?1.3:1)*(u.kind==='hero'&&u.name==='Mango'&&u.streak===2?1.2:1);if(u.ranged||u.kind==='tower')this.fire(u,e,raw);else this.damage(e,raw,u);if(u.kind==='hero')u.streak=(u.streak+1)%3;}return;}
+ const slot=w.slot,d={x:w.dx,z:w.dz},heavy=u.name==='Pear',kit=kitFor(u);if(slot===2){u.goal=null;u.target=null;for(let i=0;i<Math.round(kit[2].range/.25);i++){const x=clamp(u.x+d.x*.25,-23,23),z=clamp(u.z+d.z*.25,-15,15);if(this.blocked(x,z,u.radius,u))break;u.x=x;u.z=z;}}
+ if(slot===3&&!heavy)u.empower=7;
+ for(const e of this.units){if(e.team===u.team||!alive(e))continue;const len=distance(u,e),v=direction(u,e);const cone=v.x*d.x+v.z*d.z;if(slot===0&&len<=kit[0].range+e.radius&&(heavy?cone>=-.1:cone>=.35)){this.damage(e,(heavy?76:65)+u.level*5,u);if(heavy&&e.speed>0)e.slow=Math.max(e.slow,1.8);}
+ if(slot===2&&len<=1.8+e.radius){this.damage(e,(heavy?55:48)+u.level*4,u);if(e.speed>0){e.slow=1.5;if(heavy){e.stun=.65;e.wind=null;const v=direction(u,e);for(let j=0;j<6;j++)this.travel(e,v,.15);}}}
+ if(slot===3&&len<=kit[3].range+e.radius){this.damage(e,(heavy?85:95)+u.level*9,u);if(e.speed>0){e.slow=2;if(heavy){e.stun=1.2;e.wind=null;}}}}
+ this.emit('impact',{id:u.id,slot,x:u.x,z:u.z,range:slot===2?1.8:kit[slot].range});}
  botThink(u,dt){u.decision-=dt;if(u.decision>0||u.wind)return;u.decision=.22;const enemy=this.player;const tower=this.units.find(t=>t.team!==u.team&&t.kind==='tower'&&alive(t));
  if(u.hp/u.maxHp<.28||u.retreating&&u.hp/u.maxHp<.85){u.retreating=true;if(this.inBase(u)){u.goal=null;u.target=null;if(u.gold>=300&&u.items.length<6)this.order(u.id,{type:'buy',item:'plate'});}else this.order(u.id,{type:'move',...this.base(u)});return;}
- u.retreating=false;if(alive(enemy)&&distance(u,enemy)<2.4){if(u.hp/u.maxHp<.55&&this.cast(u,1,enemy.x,enemy.z))return;if(this.cast(u,0,enemy.x,enemy.z))return;this.order(u.id,{type:'attack',target:enemy.id});return;}
+ u.retreating=false;if(alive(enemy)&&distance(u,enemy)<2.4){if(u.level>=3&&this.cast(u,3,enemy.x,enemy.z))return;if(u.hp/u.maxHp<.55&&this.cast(u,1,enemy.x,enemy.z))return;if(this.cast(u,0,enemy.x,enemy.z))return;this.order(u.id,{type:'attack',target:enemy.id});return;}
  if(tower&&distance(u,tower)<tower.range+1&&!this.units.some(m=>m.team===u.team&&m.kind==='minion'&&alive(m)&&distance(m,tower)<tower.range)){this.order(u.id,{type:'move',x:tower.x+7,z:0});return;}
  const farm=this.nearest(u,6,e=>e.kind==='minion'&&e.hp<=u.damage);const e=farm||this.nearest(u,6,e=>e.kind!=='core'||!this.protected(e));if(e)this.order(u.id,{type:'attack',target:e.id});else this.order(u.id,{type:'attackMove',x:-19,z:0});}
  step(dt=1/RULES.hz){if(this.winner!==null)return;this.time+=dt;if(this.time>=this.nextWave){this.nextWave+=RULES.wave;const siege=Math.round((this.nextWave-RULES.firstWave)/RULES.wave)%3===0;for(let t=0;t<2;t++){let x=t?19:-19;for(let j=0;j<3;j++)this.minion(t,x,(j-1)*.75);for(let j=0;j<2;j++)this.minion(t,x+(t?-.2:.2),(j-.5)*2.8,true);if(siege)this.minion(t,x+(t?-.5:.5),2.2,false,true);}this.emit('wave');}

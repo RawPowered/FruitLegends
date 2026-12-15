@@ -17,3 +17,8 @@ test('projectiles expire harmlessly if target dies',()=>{let m=new Match(),p=m.p
 test('overlapping units separate',()=>{let m=new Match(),a=m.minion(0,0,0),b=m.minion(0,0,0);for(let i=0;i<10;i++)m.separate(1/30);assert(Math.hypot(a.x-b.x,a.z-b.z)>.3);});
 test('dash cannot tunnel through a tower',()=>{let m=new Match(),p=m.player;p.x=-15;p.z=0;m.resolve(p,{type:'skill',slot:2,dx:1,dz:0});assert(p.x<-13);assert(!m.blocked(p.x,p.z,p.radius,p));});
 test('invalid skill slot rejected',()=>{let m=new Match();assert(!m.order(m.player.id,{type:'cast',slot:'length',x:0,z:0}));});
+
+test('Pear selection changes role not team',()=>{let m=new Match('Pear');assert.equal(m.player.name,'Pear');assert.equal(m.player.team,0);assert.equal(m.player.hp,440);assert.equal(m.bot.name,'Mango');});
+test('Pear guard lasts longer and mitigates more',()=>{let m=new Match('Pear'),p=m.player;assert(m.order(p.id,{type:'cast',slot:1,x:0,z:0}));assert.equal(p.guard,4);const hp=p.hp;m.damage(p,100,m.bot);assert(hp-p.hp<=20);});
+test('Pear ultimate stuns while Mango empowers',()=>{let m=new Match('Pear'),p=m.player,e=m.bot;p.x=0;e.x=2;p.level=3;assert(m.order(p.id,{type:'cast',slot:3,x:2,z:0}));m.resolve(p,p.wind);assert.equal(e.stun,1.2);assert.equal(p.empower,0);});
+test('protected heart cannot be targeted directly',()=>{let m=new Match();const c=m.units.find(u=>u.kind==='core'&&u.team===1);assert(!m.order(m.player.id,{type:'attack',target:c.id}));});

@@ -12,3 +12,6 @@ Extract the provided asset ZIP into the repository root (contains `public/models
 
 ## Genesis 0.3
 Y toggles camera lock, Space recenters, minimap left-click pans and right-click moves. Ranged attacks and tower shots now travel before dealing damage; movement routes around static obstacles. Existing local asset pack remains compatible. Browser performance and graphics require local verification.
+
+## Genesis 0.4 — Hero Trials
+Download Asset Pack 01 separately and run `powershell -NoProfile -STA -ExecutionPolicy Bypass -File .\install-assets.ps1`. The installer finds it in Windows Downloads or opens a file picker. Choose the ZIP itself. The status in the game reports missing meshes; doctor checks all five. Choose Mango or Pear in the HUD to restart a training match with that hero. Both have distinct kits. The original geometry remains unrigged.
