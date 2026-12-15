@@ -6,3 +6,5 @@ Optional, not redistributed in this commit. Downloaded locally by install-enviro
 Original procedural art and user supplied hero models are separate. No proprietary game assets imported.
 
 - Poly Haven Meadow 2 — https://polyhaven.com/a/meadow_2 — CC0 1.0. Optional 1K Radiance HDR imported locally by install-lighting.ps1 via the Poly Haven files API; no bundled HDR binary. Used as indirect environment lighting when present and ready.
+
+- Poly Haven Bark Brown 02, Rob Tuytel — https://polyhaven.com/a/bark_brown_02 — CC0. Optional 1K diffuse and normal maps downloaded locally by install-nature-detail.ps1; no binary bundled.

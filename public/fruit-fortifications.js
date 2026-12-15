@@ -3,7 +3,7 @@
 const cache=new WeakMap();
 export function pineappleRows(rows=7,columns=10){return Array.from({length:rows*columns},(_,i)=>{const row=Math.floor(i/columns),t=(row+.5)/rows;return {t,a:(i%columns+.5*(row%2))*Math.PI*2/columns,r:.53+.19*Math.sin(t*Math.PI)};});}
 export function buildFruitFortification(B,scene,{root,u,mat,shadows,art}){
- let kit=cache.get(scene);if(!kit){kit={skin:mat('pineapple golden rind','#d9a341',0,.48),scale:mat('pineapple raised scales','#ebbf60',0,.50),groove:mat('pineapple scale seams','#a77735',0,.72),leaf:mat('pineapple crown emerald','#489b54',0,.48),leafTip:mat('pineapple crown lime','#90bd58',0,.55),pith:mat('citrus ivory pith','#f4e4b4',0,.69),pulp:mat('citrus golden pulp','#f6b34c',0,.32),brass:mat('fruit kingdom brass','#d9ad59',.45,.36),stone:mat('honey limestone','#e3cc94',0,.8),blue:mat('azure faction enamel','#3c9bbb',.12,.35),red:mat('ruby faction enamel','#dc6573',.12,.35)};cache.set(scene,kit);}
+ let kit=cache.get(scene);if(!kit){kit={skin:mat('pineapple golden rind','#bf7c28',0,.48),scale:mat('pineapple raised scales','#e7ac42',0,.50),groove:mat('pineapple scale seams','#805025',0,.72),leaf:mat('pineapple crown emerald','#26793c',0,.48),leafTip:mat('pineapple crown lime','#79b33c',0,.55),pith:mat('citrus ivory pith','#f4e4b4',0,.69),pulp:mat('citrus golden pulp','#f6b34c',0,.32),brass:mat('fruit kingdom brass','#d9ad59',.45,.36),stone:mat('honey limestone','#e3cc94',0,.8),blue:mat('azure faction enamel','#3c9bbb',.12,.35),red:mat('ruby faction enamel','#dc6573',.12,.35)};cache.set(scene,kit);}
  const core=u.kind==='core',faction=u.team?kit.red:kit.blue,groups=new Map(),V=(x,y,z)=>new B.Vector3(x,y,z);
  function at(m,material,x,y,z){m.position.set(x,y,z);m.material=material;m.isPickable=false;if(!groups.has(material))groups.set(material,[]);groups.get(material).push(m);return m;}
  function cyl(n,h,d1,d2,y,m,seg=40){return at(B.MeshBuilder.CreateCylinder(n,{height:h,diameterBottom:d1,diameterTop:d2,tessellation:seg},scene),m,0,y,0);}
@@ -14,7 +14,7 @@ export function buildFruitFortification(B,scene,{root,u,mat,shadows,art}){
  const shell=B.MeshBuilder.CreateSphere('pineapple tower rind',{diameter:1,segments:28},scene);shell.scaling.set(1.34,1.72,1.34);at(shell,kit.skin,0,1.22,0);
  for(const {t,a,r} of pineappleRows()){const y=.53+t*1.37,scale=at(B.MeshBuilder.CreatePolyhedron('pineapple eye',{type:0,size:.16},scene),kit.scale,Math.sin(a)*r,y,Math.cos(a)*r);scale.scaling.set(.85,1.08,.48);scale.rotation.y=a;scale.rotation.z=.12;const eye=at(B.MeshBuilder.CreateSphere('rind eye',{diameter:.065,segments:6},scene),kit.groove,Math.sin(a)*(r+.075),y,Math.cos(a)*(r+.075));eye.scaling.y=.65;}
  ring('faction collar',1.16,.13,2.03,faction);ring('brass collar',1.09,.06,2.13,kit.brass);
- for(let j=0;j<9;j++)crownLeaf(j*6.283/9,2.08,j%2?.78:.62,j%2?.56:.45,.19,j%2?kit.leaf:kit.leafTip);
+ for(let j=0;j<12;j++)crownLeaf(j*6.283/12,2.08,j%2?.88:.66,j%2?.58:.46,.20,j%2?kit.leaf:kit.leafTip);for(let j=0;j<5;j++)crownLeaf(j*1.257+.2,2.13,1.06,.24,.15,kit.leaf);
  }else{
  cyl('citrus shrine rind',.46,2.0,1.88,.68,kit.skin);cyl('citrus shrine pith',.12,1.84,1.84,.96,kit.pith);cyl('citrus shrine pulp',.10,1.65,1.65,1.03,kit.pulp);
  for(let j=0;j<10;j++){const a=j*.628,m=at(B.MeshBuilder.CreateBox('orange segment membrane',{width:.035,height:.028,depth:.74},scene),kit.pith,Math.sin(a)*.39,1.09,Math.cos(a)*.39);m.rotation.y=a;}
@@ -24,5 +24,5 @@ export function buildFruitFortification(B,scene,{root,u,mat,shadows,art}){
  for(const meshes of groups.values()){const m=meshes.length===1?meshes[0]:B.Mesh.MergeMeshes(meshes,true,true);if(m){m.parent=root;m.isPickable=false;m.receiveShadows=true;shadows.addShadowCaster(m);}}
  const crystal=new B.StandardMaterial('fruit heart '+u.id,scene),col=u.team?new B.Color3(1,.21,.35):new B.Color3(.15,.77,1);
  crystal.diffuseColor=col;crystal.emissiveColor=col.scale(.44);crystal.specularColor=new B.Color3(.8,.8,.8);crystal.specularPower=96;
- const gem=B.MeshBuilder.CreatePolyhedron('floating seed crystal',{type:1,size:core?.72:.36},scene);gem.parent=root;gem.position=V(0,core?2.03:2.62,0);gem.scaling.y=1.27;gem.material=crystal;gem.isPickable=false;shadows.addShadowCaster(gem);return gem;
+ const gem=B.MeshBuilder.CreatePolyhedron('floating seed crystal',{type:1,size:core?.72:.29},scene);gem.parent=root;gem.position=V(0,core?2.03:2.76,0);gem.scaling.y=1.27;gem.material=crystal;gem.isPickable=false;shadows.addShadowCaster(gem);return gem;
 }

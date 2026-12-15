@@ -3,7 +3,7 @@ import {seeded} from './world-quality.js';
 // Art-directed macro terrain, continuous microdetail and physically based surfaces.
 export function paintLandscape(B,scene,ground,grass,lanes,mode,quality){
  const n=quality.scale>1?1024:2048,tex=new B.DynamicTexture('Fruit Earth biome atlas',{width:n,height:n},scene,true),c=tex.getContext(),rand=seeded(371889);
- const palettes=[[111,151,66],[125,162,74],[82,139,91],[101,143,99]];
+ const palettes=[[95,145,56],[122,163,62],[63,126,75],[86,141,85]];
  const low=document.createElement('canvas');low.width=192;low.height=146;const lc=low.getContext('2d'),im=lc.createImageData(low.width,low.height);
  for(let j=0;j<low.height;j++)for(let i=0;i<low.width;i++){
  const x=i/(low.width-1)*50-25,z=19-j/(low.height-1)*38,k=(j*low.width+i)*4;
@@ -51,8 +51,8 @@ void main(){
  float spec=pow(max(0.,dot(n,normalize(sun+view))),40.);
  float glint=pow(max(0.,dot(n,normalize(vec3(-.7,.7,.2)+view))),100.);
  float streak=smoothstep(.76,.94,noise(vec2(p.x*7.,p.y*1.3+seconds*.9)));
- vec3 deep=vec3(.66,.31,.035),gold=vec3(.96,.62,.12),pale=vec3(1.,.86,.48);
- vec3 col=mix(deep,gold,.36+broad*.64);col=mix(col,pale,edge*.58);col+=streak*.09+fine*.025;
+ vec3 deep=vec3(.48,.205,.023),gold=vec3(.91,.52,.065),pale=vec3(1.,.83,.37);
+ vec3 col=mix(deep,gold,.36+broad*.64);col=mix(col,pale,edge*.58);col+=streak*.075+fine*.035;float filaments=pow(max(0.,sin(p.x*15.+sin(p.y*2.2+seconds)*1.8+seconds*.24)),14.);col+=vec3(.12,.075,.025)*filaments*(.4+.6*broad);
  col=mix(col,vec3(.91,.83,.59),fres*.32);col+=vec3(1.,.85,.55)*(spec*.67+glint*.37);
  float foam=bank*smoothstep(.47,.73,noise(vec2(p.x*11.,p.y*9.+seconds*.8))+height*.12);
  col=mix(col,vec3(.96,.87,.64),foam*.83);

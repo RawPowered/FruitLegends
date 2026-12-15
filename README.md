@@ -51,3 +51,6 @@ Update and launch normally. Default environment uses painted green biomes instea
 
 ## Genesis 0.14 — Orchard of Wonders
 Update and launch normally. Brighter fantasy terrain, sandstone lanes, botanical meadows, butterflies, pineapple towers, citrus cores and dragonfruit mosaic. Optional `powershell -NoProfile -ExecutionPolicy Bypass -File .\install-lighting.ps1` downloads Poly Haven Meadow 2 HDRI for indirect lighting in High and Ultra. No new character pack. See THIRD_PARTY_ASSETS.md.
+
+## Genesis 0.15 — Nectar Kingdom
+Update and launch normally. Balanced sunlight, contact shadows, banana bridges, nectar lanterns and enchanted camp details. Optional `powershell -NoProfile -ExecutionPolicy Bypass -File .\install-nature-detail.ps1` installs Poly Haven Bark Brown 02 diffuse/normal maps. Existing Meadow HDR uses reduced intensity. Experimental `&ao=1` enables SSAO on compatible High/Ultra hardware; omit for standard rendering. No new character pack.

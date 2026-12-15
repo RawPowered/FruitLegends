@@ -1,6 +1,8 @@
+import {DAYLIGHT,installContactShadows,installOptionalAO} from './art-rendering.js';
+import {installRealm} from './enchanted-realm.js';
 import {installGarden} from './garden.js';
 import {buildFruitFortification} from './fruit-fortifications.js';
-import {loadOrchardHDR} from './orchard-lighting.js';
+import {loadOrchardHDR,loadBarkDetail} from './orchard-lighting.js';
 import {paintLandscape,installJuiceShader} from './landscape.js';
 import {buildFruitArchitecture} from './fruit-architecture.js';
 import {QUALITY,qualityFor} from './world-quality.js';
@@ -17,16 +19,16 @@ const rigProfiles=readProfiles(window.localStorage);
 const B=window.BABYLON, canvas=document.querySelector('#game');
 const qualityName=qualityFor(new URLSearchParams(location.search).get('quality'));const quality=QUALITY[qualityName];
 const engine=new B.Engine(canvas,true,{stencil:true});engine.setHardwareScalingLevel(quality.scale);
-const scene=new B.Scene(engine); scene.clearColor=new B.Color4(.52,.73,.68,1);scene.fogMode=B.Scene.FOGMODE_EXP2;scene.fogDensity=.009;scene.fogColor=new B.Color3(.66,.80,.69);
+const scene=new B.Scene(engine); scene.clearColor=new B.Color4(.52,.73,.68,1);scene.fogMode=B.Scene.FOGMODE_EXP2;scene.fogDensity=DAYLIGHT.fog;scene.fogColor=new B.Color3(.63,.76,.66);
 const V=(x,y,z)=>new B.Vector3(x,y,z);
 const camera=new B.FreeCamera('camera',V(0,15,-15),scene); camera.setTarget(V(0,0,0)); camera.fov=.72; camera.minZ=.1;camera.maxZ=160;
-scene.imageProcessingConfiguration.toneMappingEnabled=true;scene.imageProcessingConfiguration.toneMappingType=B.ImageProcessingConfiguration.TONEMAPPING_ACES;scene.imageProcessingConfiguration.exposure=1.20;scene.imageProcessingConfiguration.contrast=1.06;
+scene.imageProcessingConfiguration.toneMappingEnabled=true;scene.imageProcessingConfiguration.toneMappingType=B.ImageProcessingConfiguration.TONEMAPPING_ACES;scene.imageProcessingConfiguration.exposure=DAYLIGHT.exposure;scene.imageProcessingConfiguration.contrast=DAYLIGHT.contrast;
 if(quality.glow){try{const glow=new B.GlowLayer('golden bloom',scene,{mainTextureRatio:.5,blurKernelSize:32});glow.intensity=.18;}catch(e){console.warn('Glow unavailable',e);}}
-const hemi=new B.HemisphericLight('sky',V(0,1,0),scene);hemi.intensity=.92;hemi.diffuse=new B.Color3(.86,.95,1);hemi.groundColor=new B.Color3(.63,.65,.43);
-const sun=new B.DirectionalLight('sun',V(-.6,-1,.45),scene);sun.position=V(12,20,-10);sun.intensity=2.05;sun.diffuse=new B.Color3(1,.94,.79);
-const fillLight=new B.HemisphericLight('warm bounce',V(.4,.25,-.8),scene);fillLight.diffuse=new B.Color3(.9,.78,.62);fillLight.intensity=.38;
-const shadows=new B.ShadowGenerator(quality.shadow,sun);shadows.useBlurExponentialShadowMap=true;shadows.blurKernel=quality.blur;shadows.bias=.0015;shadows.normalBias=.045;shadows.setDarkness(.20);
-const mat=(name,color,metal=0,rough=.7)=>{const m=new B.PBRMaterial(name,scene);m.albedoColor=B.Color3.FromHexString(color);m.metallic=metal;m.roughness=rough;return m};
+const hemi=new B.HemisphericLight('sky',V(0,1,0),scene);hemi.intensity=DAYLIGHT.sky;hemi.diffuse=new B.Color3(.86,.95,1);hemi.groundColor=new B.Color3(.34,.44,.25);
+const sun=new B.DirectionalLight('sun',V(-.6,-1,.45),scene);sun.position=V(12,20,-10);sun.intensity=DAYLIGHT.sun;sun.diffuse=new B.Color3(1,.94,.79);
+const fillLight=new B.HemisphericLight('warm bounce',V(.4,.25,-.8),scene);fillLight.diffuse=new B.Color3(.9,.78,.62);fillLight.intensity=DAYLIGHT.bounce;
+const shadows=new B.ShadowGenerator(quality.shadow,sun);shadows.useBlurExponentialShadowMap=true;shadows.blurKernel=quality.blur;shadows.bias=.0015;shadows.normalBias=.045;shadows.setDarkness(DAYLIGHT.shadowDarkness);
+const mat=(name,color,metal=0,rough=.7)=>{const m=new B.PBRMaterial(name,scene);m.albedoColor=B.Color3.FromHexString(color).toLinearSpace();m.metallic=metal;m.roughness=rough;return m};
 const grass=mat('grass','#44613a'), stone=mat('stone','#9c967b'), gold=mat('gold','#c79a4c',.65,.32),steel=mat('steel','#697077',.7,.35),leaf=mat('leaf','#557a23'),wood=mat('wood','#63462d'),black=mat('eyes','#16191b',0,.16),red=mat('red','#b73532'),blue=mat('blue','#3a96c2'),mango=mat('mango','#e7a027',0,.32),pear=mat('pear','#b6bd38',0,.5);
 const box=(n,w,h,d,m,x,y,z,parent)=>{const o=B.MeshBuilder.CreateBox(n,{width:w,height:h,depth:d},scene);o.parent=parent||null;o.position=V(x,y,z);o.material=m;o.isPickable=false;shadows.addShadowCaster(o);return o};
 const ball=(n,sx,sy,sz,m,x,y,z,parent)=>{const o=B.MeshBuilder.CreateSphere(n,{diameter:1,segments:16},scene);o.parent=parent||null;o.scaling=V(sx,sy,sz);o.position=V(x,y,z);o.material=m;o.isPickable=false;shadows.addShadowCaster(o);return o};
@@ -35,11 +37,15 @@ const ground=B.MeshBuilder.CreateGround('ground',{width:50,height:38,subdivision
 const forest=new Match('Mango',mode==='online'?'team':mode).obstacles;
 const environment=dressOrchard(B,scene,{V,mat,grass,stone,wood,leaf,gold,ground,lanes,forest,shadows,mode,quality});
 paintLandscape(B,scene,ground,grass,lanes,mode,quality);
+if(qualityName!=='low')void loadBarkDetail(B,scene,environment.bark);
 const juiceShader=installJuiceShader(B,scene,environment.riverMesh,camera,quality);
 const wonderland=createWonderland(B,scene,{quality,mode,lanes,forest,shadows,mat,skins:environment.fruitMats});
 buildFruitArchitecture(B,scene,{quality,mode,lanes,mat,shadows,skins:environment.fruitMats});
 const garden=installGarden(B,scene,{qualityName,mode,lanes,mat,shadows});
-let lightStatus='DAYLIGHT';void loadOrchardHDR(B,scene,qualityName).then(s=>{lightStatus=s;});
+const realm=installRealm(B,scene,{qualityName,mode,lanes,mat,shadows,skins:environment.fruitMats});
+const contact=installContactShadows(B,scene,lanes,mode);
+installOptionalAO(B,scene,camera,qualityName,new URLSearchParams(location.search).get('ao')==='1');
+let lightStatus='DAYLIGHT';void loadOrchardHDR(B,scene,qualityName,DAYLIGHT.hdr).then(s=>{lightStatus=s;});
 const juiceFX=createJuiceFX(B,scene,lanes,mode);
 const selection=new URLSearchParams(location.search).get('hero')==='Pear'?'Pear':'Mango';
 let match;try{match=mode==='online'?await connectRoom(new URLSearchParams(location.search).get('room')||'orchard',selection):new Match(selection,mode);}catch(e){document.getElementById('notice').textContent='Cannot join: '+e.message;document.getElementById('assetStatus').textContent='Change room code or return to local training';document.getElementById('joinRoom').onclick=()=>{location.search='?mode=online&room='+encodeURIComponent(document.getElementById('roomCode').value);};document.getElementById('modeSelect').onchange=e=>{location.search='?mode='+e.target.value;};throw e;}const views=new Map(), effects=[], labels=document.querySelector('#labels'), p=match.player, SKILLS=kitFor(p);
@@ -118,8 +124,8 @@ engine.runRenderLoop(()=>{const dt=Math.min(.1,engine.getDeltaTime()/1000);accum
  const liveHazards=new Set(match.hazards.map(h=>h.id));for(const [id,m] of hazardViews)if(!liveHazards.has(id)){m.dispose();hazardViews.delete(id);}for(const h of match.hazards)if(!hazardViews.has(h.id)){const m=B.MeshBuilder.CreateDisc('acid pool',{radius:h.radius,tessellation:40},scene);m.rotation.x=Math.PI/2;m.position=V(h.x,.14,h.z);m.material=acidMat;m.isPickable=false;hazardViews.set(h.id,m);}
  const activeShots=new Set(match.projectiles.map(q=>q.id));for(const [id,m] of projectileViews)if(!activeShots.has(id)){m.dispose();projectileViews.delete(id);}for(const q of match.projectiles){let m=projectileViews.get(q.id);if(!m){m=B.MeshBuilder.CreateSphere('projectile',{diameter:q.source.kind==='tower'?.29:.17,segments:8},scene);m.material=q.team===2?neutralMat:q.team?glowRed:glowBlue;m.isPickable=false;projectileViews.set(q.id,m);}m.position=V(q.x,q.source.kind==='tower'?1.5:.75,q.z);}
  const focus=views.get(p.id);const fx=locked?(focus?.x??p.x):focusPoint.x,fz=locked?(focus?.z??p.z):focusPoint.z;const blend=1-Math.exp(-7*dt);camera.position.x+=(fx-camera.position.x)*blend;camera.position.y+=(zoom-camera.position.y)*blend;camera.position.z+=(fz-zoom-camera.position.z)*blend;camera.setTarget(V(camera.position.x,0,camera.position.z+camera.position.y));
- environment.tick(match.time);juiceShader.tick(match.time);wonderland.tick(dt,match.units);garden.tick(match.time);juiceFX.tick(dt);scene.render();
- for(const u of match.units){const v=views.get(u.id);if(u.hp<=0)continue;const h=u.kind==='hero'?(u.name==='Pear'?2.85:2.45):u.kind==='minion'?1.3:u.kind==='wild'?(u.leader?1.65:1.17):u.kind==='boss'?2.65:3.9;const q=worldScreen(v.x,h+surfaceHeight(v.x,v.z,lanes,mode),v.z);v.label.hidden=!q.ok;v.label.style.transform='translate('+q.x+'px,'+q.y+'px) translate(-50%,-100%)';}
+ environment.tick(match.time);juiceShader.tick(match.time);wonderland.tick(dt,match.units);garden.tick(match.time);realm.tick(match.time);contact.tick(match.units,views);juiceFX.tick(dt);scene.render();
+ for(const u of match.units){const v=views.get(u.id);if(u.hp<=0)continue;const h=u.kind==='hero'?(u.name==='Pear'?2.85:2.45):u.kind==='minion'?1.3:u.kind==='wild'?(u.leader?1.65:1.17):u.kind==='boss'?2.65:u.kind==='core'?2.8:3.2;const q=worldScreen(v.x,h+surfaceHeight(v.x,v.z,lanes,mode),v.z);v.label.hidden=!q.ok;v.label.style.transform='translate('+q.x+'px,'+q.y+'px) translate(-50%,-100%)';}
  for(let i=effects.length-1;i>=0;i--){const e=effects[i];e.ttl-=dt;if(e.ttl<=0){e.mesh?.dispose();e.el?.remove();effects.splice(i,1);continue;}if(e.mesh&&e.vx!==undefined){e.mesh.position.x+=e.vx*dt;e.mesh.position.z+=e.vz*dt;e.mesh.position.y+=dt*1.4;}if(e.mesh&&!e.fixed)e.mesh.scaling.setAll(1+(1-e.ttl/e.max)*.16);if(e.el){const q=worldScreen(e.x,1.8+(1-e.ttl/e.max),e.z);e.el.style.transform='translate('+q.x+'px,'+q.y+'px)';e.el.style.opacity=e.ttl/e.max;}}
  lastHUD+=dt;if(lastHUD>.1){hud();drawMap();lastHUD=0;}
 });window.addEventListener('resize',()=>engine.resize());window.addEventListener('keyup',e=>{if(e.key==='Tab')$('scoreboard').hidden=true;});window.addEventListener('blur',()=>{$('scoreboard').hidden=true;});hud();
