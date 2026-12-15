@@ -69,3 +69,6 @@ Mango uses Energy and gains 8 on every third successful basic attack. Pear uses 
 
 ## Genesis 0.20 — Battle Focus
 Click the battlefield to activate match shortcuts. QWER cast, Shift+QWER rank safely in windowed or fullscreen play; Ctrl+QWER also ranks whenever the browser delivers it. F or Match Controls > Fullscreen requests actual API fullscreen and optional keyboard capture of QWER only on supported browsers. Accept the browser permission if prompted; KEYBOARD CAPTURED indicates the lock request succeeded. Escape remains available to leave fullscreen. Browser/OS-reserved shortcuts cannot be guaranteed in windowed mode or without capture; use Shift instead. Shop and text fields preserve normal keyboard input, Tab holds standings only in battlefield focus, and focus loss clears held keys. No asset update required.
+
+## Genesis 0.21 — Gilded Interface
+P opens the Orchard Forge, including while dead anywhere on the map. Living players still trade only at their Fruit Heart. Dead purchases/sales never revive the champion; combat commands remain disabled until respawn. Select an item to inspect stats/recipe and purchase, or double-click an item. Diagnostics and match controls are behind the top-right gear; ability and item details are available via hover. No new asset download.
