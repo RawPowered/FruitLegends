@@ -10,3 +10,10 @@ test('shop restricted to base and cost',()=>{let m=new Match(),p=m.player;assert
 test('recall interrupted by damage',()=>{let m=new Match(),p=m.player;assert(m.order(p.id,{type:'recall'}));m.damage(p,1,m.bot);assert.equal(p.recall,0);});
 test('death respawns at base',()=>{let m=new Match(),p=m.player;m.damage(p,99999,m.bot);assert.equal(p.hp,0);ticks(m,Math.ceil((RULES.respawn+1)*RULES.hz));assert(p.hp>0);assert(p.x<=-19)});
 test('invalid coordinates ignored',()=>{let m=new Match();assert(!m.order(m.player.id,{type:'move',x:NaN,z:0}));});
+
+test('A-star routes around a blocking structure',()=>{let m=new Match(),p=m.player;p.x=-16;p.z=0;const goal={x:-8,z:0};assert(!m.lineClear(p,goal,p.radius,p));const path=m.findPath(p,goal);assert(path.length>=2);let a=p;for(const b of path){assert(m.lineClear(a,b,p.radius,p));a=b;}assert(Math.hypot(a.x-goal.x,a.z-goal.z)<.1);});
+test('ranged attack has travel time and only one hit',()=>{let m=new Match(),p=m.player;p.x=0;const r=m.minion(1,3,0,true);const hp=p.hp;m.resolve(r,{type:'attack',target:p.id});assert.equal(m.projectiles.length,1);assert.equal(p.hp,hp);m.advanceShots(.05);assert.equal(p.hp,hp);m.advanceShots(1);assert(p.hp<hp);assert.equal(m.projectiles.length,0);});
+test('projectiles expire harmlessly if target dies',()=>{let m=new Match(),p=m.player,r=m.minion(1,0,0,true);m.fire(r,p,20);m.damage(p,99999,m.bot);m.advanceShots(.1);assert.equal(m.projectiles.length,0);});
+test('overlapping units separate',()=>{let m=new Match(),a=m.minion(0,0,0),b=m.minion(0,0,0);for(let i=0;i<10;i++)m.separate(1/30);assert(Math.hypot(a.x-b.x,a.z-b.z)>.3);});
+test('dash cannot tunnel through a tower',()=>{let m=new Match(),p=m.player;p.x=-15;p.z=0;m.resolve(p,{type:'skill',slot:2,dx:1,dz:0});assert(p.x<-13);assert(!m.blocked(p.x,p.z,p.radius,p));});
+test('invalid skill slot rejected',()=>{let m=new Match();assert(!m.order(m.player.id,{type:'cast',slot:'length',x:0,z:0}));});

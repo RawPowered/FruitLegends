@@ -9,3 +9,6 @@ Update with `powershell -NoProfile -ExecutionPolicy Bypass -File .\update.ps1`. 
 
 ## Optional Asset Pack 01
 Extract the provided asset ZIP into the repository root (contains `public/models/`). Reload the browser. Mango, Pear and siege Cherry use the provided geometry instead of primitives. Grape and Dragon included for future gameplay. The models are locally stored and not committed to this public repository; reference-projected vertex colors and rigid poses are provisional.
+
+## Genesis 0.3
+Y toggles camera lock, Space recenters, minimap left-click pans and right-click moves. Ranged attacks and tower shots now travel before dealing damage; movement routes around static obstacles. Existing local asset pack remains compatible. Browser performance and graphics require local verification.

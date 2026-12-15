@@ -6,3 +6,7 @@
 
 - Asset Pack 01: five source meshes reduced and reference-projection vertex-colored externally; optional loader integrates Mango, Pear and siege Cherry. Grape and Dragon reserved for later mechanics. Assets unrigged; approximate color and static pose, not production textures. Local asset ZIP distributed separately from public Git. No browser verification for importer yet.
 - Fixed windup test fixture to isolate combat away from tower; offset base spawn from core collision.
+
+# Genesis 0.3 — Orchard combat
+- Implemented grid A-star routing around static obstacles, soft unit separation, dash obstruction, ranged and tower projectile travel, bot retreat hysteresis, directional cast telegraphs, rigid model motion, minimap with camera and move commands, procedural ground texture and varied flagstones/canopies.
+- 16/16 simulation assertions passed in JS execution environment; renderer syntax parsed; Windows/browser runtime unverified. Existing local asset pack preserved. No skeletal rigs, full 3-lane map, multiplayer or production materials yet.
