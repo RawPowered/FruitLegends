@@ -87,3 +87,6 @@ Pineapple towers fire miniature pineapples; exposed Orange Hearts fire citrus am
 
 ### 0.24.1 — Pitaya Drake
 Dragonfruit boss has a redesigned four-legged silhouette, narrowed eyes, botanical horns, curved wings and acid windup animation. Inspect it in `/studio.html`. Combat rules unchanged; no new download. Visual approval pending.
+
+## Genesis 0.25 — Wildheart
+Four champions are redesigned around fruit bodies instead of soldier torsos. Cherry gets a curved peel chassis and cannon details. Right-click visible enemies to attack, hold right-click while moving the pointer to update movement, and A+click for attack-move. Match settings > Confine cursor enables optional pointer lock; Escape, shop, death or focus loss releases it. Browser permissions apply. No new download.

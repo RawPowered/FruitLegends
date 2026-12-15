@@ -1,0 +1,3 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {chooseTarget,boundedPoint,POINTER_RULES} from '../public/pointer.js';
+test('screen-space cursor selects visible body and rejects misses',()=>{const a=[{id:1,kind:'hero',x:100,y:100,rx:24,ry:50},{id:2,kind:'minion',x:100,y:135,rx:12,ry:15}];assert.equal(chooseTarget(a,100,75),1);assert.equal(chooseTarget(a,100,135),2);assert.equal(chooseTarget(a,200,200),null);});
+test('movement points are constrained to playable bounds',()=>{assert.deepEqual(boundedPoint(100,-100),{x:23,z:-15});assert(POINTER_RULES.holdInterval>=.1);});

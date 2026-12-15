@@ -87,3 +87,6 @@
 
 # Genesis 0.24.1 — Pitaya Drake
 - Replaced upright round dragon and staring eyes with low quadrupedal silhouette, lofted snout/torso/neck, narrow amber reptilian eyes, heavy brows, swept horns, closed tapered jaw, seeded underside, layered botanical crest, curved scalloped wing membranes and coordinated attack/acid jaw animation. Boss gameplay stats and collision unchanged. 9/9 sculpture tests passed in JS harness; browser visual approval and performance remain pending. Transitional procedural mesh, not a final hand-sculpted asset.
+
+# Genesis 0.25 — Wildheart
+- Four fruit-bodied champion silhouettes with conforming facial patches, unique armor and weapons, updated Cherry peel chassis and cannon, preserved dragon redesign. Original SVG movement/attack/attack-move cursors, projected body hit testing, valid bounded ground aim, right-click hold movement and optional native pointer lock with virtual cursor and safe release. 12/12 sculpture/pointer tests passed in JS harness; module parsed. No browser visual or real pointer-lock validation. Models remain procedural, not final concept-quality assets.
