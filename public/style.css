@@ -16,3 +16,5 @@
 .studioLink{font:11px system-ui;color:#e5c482;padding:6px 8px;border:1px solid #a98b53;text-decoration:none}.studioLink:hover{background:#394c31}
 
 #mapFrame{border-color:#baa477;background:#101c18;box-shadow:0 5px 24px #0008}#minimap{border-color:#626b4e}#notice{text-shadow:0 2px 4px #000,0 0 5px #000}
+
+#campStatus{position:fixed;left:30px;top:136px;color:#eed3a5;font-size:10px;letter-spacing:.65px;text-shadow:0 1px 3px black;pointer-events:none}.unit.wild{width:44px;color:#f0cbe9}.unit.wild i{height:5px}.unit.wild b{background:#c894db}.unit.wild span{white-space:nowrap}@media(max-width:700px){#campStatus{left:10px;top:138px}}

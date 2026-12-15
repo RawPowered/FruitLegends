@@ -1,4 +1,4 @@
-import {MAP,laneZ,riverX,corridor} from './map-layout.js';
+import {MAP,laneZ,riverX,corridor,CAMPS,inCamp} from './map-layout.js';
 // Original art kit: world-space UVs, seeded textures, batched scenery and readable paths.
 export function dressOrchard(B,scene,{V,mat,grass,stone,wood,leaf,gold,ground,lanes,forest,shadows,mode}){
  let seed=81723;const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
@@ -13,8 +13,8 @@ export function dressOrchard(B,scene,{V,mat,grass,stone,wood,leaf,gold,ground,la
  const leafMats=['#244c32','#3e6638','#638142','#91a653'].map((hex,i)=>mat('leaf canopy '+i,hex,0,.85));
  const bronze=mat('antique bronze','#967b48',.35,.56),ivory=mat('carved limestone','#c1af88',0,.8);
  const goldLight=new B.StandardMaterial('lantern flame',scene);goldLight.emissiveColor=new B.Color3(1,.55,.13);goldLight.diffuseColor=new B.Color3(.95,.63,.22);
- const water=new B.StandardMaterial('jade shallows',scene);water.diffuseColor=new B.Color3(.09,.32,.30);water.specularColor=new B.Color3(.23,.47,.4);water.specularPower=36;
- const waterTex=texture('river currents',512,(c,n)=>{c.fillStyle='#2a6662';c.fillRect(0,0,n,n);for(let i=0;i<290;i++){c.strokeStyle=palette(['#b8d8be2a','#112f4238','#76aaa836']);c.lineWidth=1+random()*3;const x=random()*n,y=random()*n;c.beginPath();c.moveTo(x,y);c.bezierCurveTo(x+12,y+15,x-14,y+40,x+10,y+65+random()*55);c.stroke();}});water.diffuseTexture=waterTex;
+ const water=new B.StandardMaterial('apple juice river',scene);water.diffuseColor=new B.Color3(1,.74,.32);water.emissiveColor=new B.Color3(.12,.05,.004);water.specularColor=new B.Color3(1,.83,.48);water.specularPower=72;
+ const waterTex=texture('river currents',512,(c,n)=>{const g=c.createLinearGradient(0,0,n,0);g.addColorStop(0,'#a4530d');g.addColorStop(.24,'#d69119');g.addColorStop(.52,'#eab64b');g.addColorStop(.78,'#c97b12');g.addColorStop(1,'#a4530d');c.fillStyle=g;c.fillRect(0,0,n,n);for(let i=0;i<290;i++){c.strokeStyle=palette(['#fff3b363','#8d420b39','#ffd46d64']);c.lineWidth=1+random()*3;const x=random()*n,y=random()*n;c.beginPath();c.moveTo(x,y);c.bezierCurveTo(x+12,y+15,x-14,y+40,x+10,y+65+random()*55);c.stroke();}});water.diffuseTexture=waterTex;const ripple=texture('juice micro ripples',256,(c,n)=>{const img=c.createImageData(n,n);for(let y=0;y<n;y++)for(let x=0;x<n;x++){const i=(y*n+x)*4;img.data[i]=128+Math.sin(y*.13+x*.035)*22;img.data[i+1]=128+Math.cos(x*.09+y*.02)*20;img.data[i+2]=247;img.data[i+3]=255;}c.putImageData(img,0,0);});water.bumpTexture=ripple;ripple.level=.65;
  const batches=new Map();function put(m,material,x,y,z,shadow=true){m.material=material;m.position.set(x,y,z);m.isPickable=false;m.receiveShadows=true;const k=material.name+':'+shadow;if(!batches.has(k))batches.set(k,{meshes:[],shadow});batches.get(k).meshes.push(m);return m;}
  function box(n,w,h,d,material,x,y,z,angle=0){const m=put(B.MeshBuilder.CreateBox(n,{width:w,height:h,depth:d},scene),material,x,y,z);m.rotation.y=angle;return m;}
  function cylinder(n,h,b,t,material,x,y,z,segments=10){return put(B.MeshBuilder.CreateCylinder(n,{height:h,diameterBottom:b,diameterTop:t,tessellation:segments},scene),material,x,y,z);}
@@ -24,7 +24,7 @@ export function dressOrchard(B,scene,{V,mat,grass,stone,wood,leaf,gold,ground,la
  for(const lane of lanes){const path=x=>[x,laneZ(lane,x),'x'];strip('earthen trail '+lane,-24,24,.5,path,2.35,.015,soil);strip('flagstone road '+lane,-24,24,.5,path,MAP.roadHalfWidth,.028,paving);
  for(let x=-16;x<=16;x+=1.1){if(mode!=='duel'&&Math.abs(x)<3.4)continue;for(const side of [-1,1]){const z=laneZ(lane,x)+side*2.08;const m=box('broken curb',.85,.12,.27,random()>.2?ivory:moss,x,.07,z,Math.atan2(laneZ(lane,x-.5)-laneZ(lane,x+.5),1));m.scaling.y=.7+random()*.6;}}}
  // Shallow river is walkable; bridges are cosmetic and never block combat.
- if(mode!=='duel'){const river=z=>[riverX(z),z,'z'];strip('riverbed',-19,19,.5,river,MAP.riverHalfWidth+.5,.034,dark);strip('water',-19,19,.5,river,MAP.riverHalfWidth,.046,water);
+ if(mode!=='duel'){const river=z=>[riverX(z),z,'z'];strip('riverbed',-19,19,.5,river,MAP.riverHalfWidth+.5,.034,dark);const liquid=strip('apple juice',-19,19,.5,river,MAP.riverHalfWidth,.046,water);const uv=liquid.getVerticesData(B.VertexBuffer.UVKind);for(let i=0;i<uv.length;i+=2){uv[i]=(i/2)%2;uv[i+1]=Math.floor(i/4)/16;}liquid.setVerticesData(B.VertexBuffer.UVKind,uv);
  for(let z=-17;z<=17;z+=.95){if(corridor(riverX(z),z,lanes,.35)||Math.hypot(riverX(z),z-5)<3.8)continue;for(const side of [-1,1])stoneShape('river bank',random()>.5?dark:moss,riverX(z)+side*2.3,.11,z,.33+random()*.2,.16+random()*.14,.43);}
  for(const lane of lanes){const x0=riverX(lane);strip('bridge deck '+lane,x0-3.3,x0+3.3,.3,x=>[x,laneZ(lane,x),'x'],1.98,.07,paving);for(const side of [-1,1])for(let j=-2;j<=2;j++){const x=x0+j*1.1,z=laneZ(lane,x)+side*2.12;box('low bridge rim',1.0,.17,.32,ivory,x,.10,z);}}}
  // Distinct canopies made from branch and leaf fans, not balloon spheres.
@@ -36,6 +36,22 @@ export function dressOrchard(B,scene,{V,mat,grass,stone,wood,leaf,gold,ground,la
  // Sparse flower and fern accents only outside lane and objective clearances.
  const petals=[mat('cream blossoms','#ddd4a1'),mat('amber blossoms','#d4a24c'),mat('violet blossoms','#8f6a9a')];
  for(let i=0;i<220;i++){const x=random()*43-21.5,z=random()*29-14.5;if(corridor(x,z,lanes,.5)||Math.abs(x)>17||(mode!=='duel'&&(Math.hypot(x,z-5)<4||Math.abs(x-riverX(z))<2.8)))continue;foliage(x,.025,z,.24+random()*.23,random()*6,leafMats[i%4]);if(i%5===0)for(let j=0;j<3;j++)stoneShape('wild flower',petals[i%3],x+(random()-.5)*.25,.13,z+(random()-.5)*.25,.065,.045,.065);}
+
+ // Fruit Earth: botanical fruit props with seed details, calyxes and distinct skin materials.
+ const fruitMats={strawberry:mat('ripe strawberry','#bd233c',0,.34),blueberry:mat('blueberry bloom','#445889',0,.48),grape:mat('black grape','#70408d',0,.28),apple:mat('orchard apple','#cf5832',0,.32)};
+ const seedMat=mat('strawberry seeds','#edc783',0,.57),calyx=mat('berry calyx','#365c31',0,.7),blueCrown=mat('blueberry crown','#293658',0,.75);
+ function fruitMesh(kind,x,y,z,size){const m=B.MeshBuilder.CreateSphere(kind,{diameter:1,segments:14},scene);if(kind==='strawberry'){const p=m.getVerticesData(B.VertexBuffer.PositionKind),ind=m.getIndices();for(let i=0;i<p.length;i+=3){const yy=p[i+1],t=(yy+.5),w=.56+.49*t+.20*Math.sin(t*Math.PI);p[i]*=w;p[i+2]*=w;p[i+1]*=1.25;}const n=[];B.VertexData.ComputeNormals(p,ind,n);m.setVerticesData(B.VertexBuffer.PositionKind,p);m.setVerticesData(B.VertexBuffer.NormalKind,n);}
+ put(m,fruitMats[kind],x,y,z);m.scaling.setAll(size);
+ if(kind==='strawberry'){for(let j=0;j<27;j++){const t=.12+.78*(j+.5)/27,yy=t-.5,a=j*2.399963,r=Math.sqrt(.25-yy*yy)*(.56+.49*t+.20*Math.sin(t*Math.PI));const seed=stoneShape('achenes',seedMat,x+Math.cos(a)*r*size,y+yy*1.25*size,z+Math.sin(a)*r*size,.023*size,.037*size,.023*size);seed.rotation.set(0,a,0);}foliage(x,y+.59*size,z,.34*size,random()*6,calyx);}
+ if(kind==='blueberry'){for(let j=0;j<5;j++){const a=j*1.257;stoneShape('blueberry crown',blueCrown,x+Math.sin(a)*size*.105,y+size*.475,z+Math.cos(a)*size*.105,.07*size,.045*size,.07*size);}}
+ if(kind==='apple'){cylinder('apple stem',size*.22,size*.055,size*.04,bark,x,y+size*.56,z,6);foliage(x,y+.62*size,z,.22*size,random()*6,calyx);}
+ }
+ function berryPatch(kind,x,z,scale=1){const number=kind==='grape'?8:kind==='blueberry'?5:3;foliage(x,.09,z,.75*scale,random()*6,leafMats[2]);for(let j=0;j<number;j++){const a=j*2.399,r=(.28+random()*.40)*scale,size=(kind==='strawberry'?.48:kind==='apple'?.54:.31)*scale*(.8+random()*.45);fruitMesh(kind,x+Math.cos(a)*r,size*.52,z+Math.sin(a)*r,size);}}
+ for(const o of forest){if(random()<.85)for(let j=0;j<3;j++){const a=random()*6.283;fruitMesh('apple',o.x+Math.cos(a)*.7,1.68+random()*.55,o.z+Math.sin(a)*.7,.35+random()*.12);}}
+ if(mode!=='duel'){for(const c of CAMPS){const shade=c.fruit==='strawberry'?'#643a38':c.fruit==='blueberry'?'#353f59':'#4d3757',bed=mat('camp soil '+c.id,shade,0,.99);cylinder('wild fruit clearing',.035,3.9,3.9,bed,c.x,.022,c.z,32);for(let j=0;j<6;j++){const a=j*1.047+.4;berryPatch(c.fruit,c.x+Math.cos(a)*1.83,c.z+Math.sin(a)*1.83,.88);}for(const side of [-1,1]){const xx=c.x+side*1.6,zz=c.z-1.1;stoneShape('camp cairn',moss,xx,.15,zz,.28,.23,.29);fruitMesh(c.fruit,xx,.47,zz,.39);}}}
+ for(let i=0;i<40;i++){const x=random()*33-16.5,z=random()*27-13.5;if(corridor(x,z,lanes,.7)||inCamp(x,z,.6)||(mode!=='duel'&&(Math.abs(x-riverX(z))<3||Math.hypot(x,z-5)<4.2)))continue;berryPatch(['strawberry','blueberry','grape','apple'][i%4],x,z,.75+random()*.5);}
+ // Amber droplets and foam at the banks: low profiles keep combat visible.
+ if(mode!=='duel'){const foam=mat('apple foam','#f2d18b',0,.35);for(let j=0;j<75;j++){const z=random()*34-17;if(corridor(riverX(z),z,lanes,.3)||Math.hypot(riverX(z),z-5)<3.8)continue;const side=j%2?1:-1,x=riverX(z)+side*(1.77+random()*.27);stoneShape('juice foam',foam,x,.06,z,.07+random()*.09,.025,.10+random()*.13);}}
  // Two distinct fortress courtyards. Tall geometry stays beyond the playable boundary.
  for(const sign of [-1,1]){const x=sign*22;const faction=mat('faction cloth '+sign,sign<0?'#315f75':'#813f38',0,.86);cylinder('courtyard',.045,7.5,7.5,paving,x,.025,.5,48);cylinder('healing dais',.065,3.4,3.4,ivory,x,.05,2,24);
  for(let z=-14;z<=14;z+=2.0){box('outer rampart',1.0,1.6,1.9,masonry,sign*24.55,.78,z);box('rampart cap',1.22,.20,2.0,ivory,sign*24.55,1.65,z);if(Math.round(z)%4===0)box('merlon',1.15,.4,.8,masonry,sign*24.55,1.95,z);}
@@ -50,7 +66,7 @@ export function dressOrchard(B,scene,{V,mat,grass,stone,wood,leaf,gold,ground,la
  for(const {meshes,shadow} of batches.values())for(let i=0;i<meshes.length;i+=70){const group=meshes.slice(i,i+70);const merged=group.length===1?group[0]:B.Mesh.MergeMeshes(group,true,true);if(!merged)continue;merged.isPickable=false;merged.receiveShadows=true;merged.freezeWorldMatrix();if(shadow)shadows.addShadowCaster(merged);}
  // Optional CC0 PBR textures are installed locally; fall back to the authored textures.
  fetch('/environment/manifest.json').then(r=>r.ok?r.json():null).then(data=>{if(!data||data.schema!==1)return;for(const [key,material,repeat] of [['ground',grass,7],['stone',paving,1],['stone',masonry,1]]){if(!data[key])continue;const color=new B.Texture('/environment/'+key+'-color.jpg',scene,false,false,B.Texture.TRILINEAR_SAMPLINGMODE,()=>{material.albedoTexture=color;});color.wrapU=color.wrapV=B.Texture.WRAP_ADDRESSMODE;color.uScale=repeat;color.vScale=repeat;const bump=new B.Texture('/environment/'+key+'-normal.jpg',scene);bump.uScale=bump.vScale=repeat;bump.level=.65;material.bumpTexture=bump;const rough=new B.Texture('/environment/'+key+'-roughness.jpg',scene);rough.uScale=rough.vScale=repeat;material.metallicTexture=rough;material.useRoughnessFromMetallicTextureGreen=true;material.useRoughnessFromMetallicTextureAlpha=false;material.useMetallnessFromMetallicTextureBlue=false;material.metallic=0;material.roughness=1;}}).catch(()=>{});
- return {tick(t){waterTex.vOffset=(t*.018)%1;},masonry,ivory,bronze,goldLight};
+ return {tick(t){waterTex.vOffset=(t*.042)%1;ripple.vOffset=(t*.063)%1;ripple.uOffset=Math.sin(t*.45)*.06;},masonry,ivory,bronze,goldLight};
 }
 export function buildFortification(B,scene,{root,u,mat,shadows,art,teamMaterial}){
  const core=u.kind==='core', {masonry,ivory,bronze}=art;

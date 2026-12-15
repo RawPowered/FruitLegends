@@ -5,4 +5,12 @@ export function laneZ(lane,x){if(lane===0)return 0;const a=Math.abs(x);return Ma
 export function laneStep(lane,x,team){const goal=team?-21:21,nx=team?Math.max(goal,x-2.6):Math.min(goal,x+2.6);return {x:nx,z:Math.abs(nx)>20.9?0:laneZ(lane,nx)};}
 export function riverX(z){return 1.35*Math.sin(z*.22);}
 export function corridor(x,z,lanes,margin=0){return lanes.some(l=>Math.abs(z-laneZ(l,x))<MAP.roadHalfWidth+margin);}
-export function forestLayout(lanes,mode){const points=[];for(let i=0;i<76;i++){const x=i*17%45-22,z=((i*11%29)-14);if(Math.abs(x)>17||Math.abs(z)>13.8||corridor(x,z,lanes,.85)||(mode!=='duel'&&(Math.hypot(x,z-5)<4.1||Math.abs(x-riverX(z))<3.0)))continue;if(points.some(o=>Math.hypot(o.x-x,o.z-z)<1.85))continue;points.push({x,z,r:.58});}return points;}
+export function forestLayout(lanes,mode){const points=[];for(let i=0;i<76;i++){const x=i*17%45-22,z=((i*11%29)-14);if(Math.abs(x)>17||Math.abs(z)>13.8||corridor(x,z,lanes,.85)||(mode!=='duel'&&(Math.hypot(x,z-5)<4.1||Math.abs(x-riverX(z))<3.0||inCamp(x,z,.65))))continue;if(points.some(o=>Math.hypot(o.x-x,o.z-z)<1.85))continue;points.push({x,z,r:.58});}return points;}
+
+export const CAMPS=Object.freeze([
+ Object.freeze({id:'west-grape',name:'Raisin Hollow',x:-8,z:-5,fruit:'grape',respawn:48}),
+ Object.freeze({id:'east-grape',name:'Vineguard Grove',x:8,z:5,fruit:'grape',respawn:48}),
+ Object.freeze({id:'west-berry',name:'Strawberry Thicket',x:-14,z:5,fruit:'strawberry',respawn:42}),
+ Object.freeze({id:'east-berry',name:'Blueberry Basin',x:14,z:-5,fruit:'blueberry',respawn:42})
+]);
+export function inCamp(x,z,margin=0){return CAMPS.some(c=>Math.hypot(x-c.x,z-c.z)<2.25+margin);}

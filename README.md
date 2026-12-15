@@ -39,3 +39,6 @@ Open http://127.0.0.1:8090/studio.html after launching. Inspect all five Pack 03
 
 ## Genesis 0.10 — Verdant Kingdom
 Update and launch as usual. The map now has curved side lanes converging at fortresses, shallow walkable river and bridges, authored vegetation, masonry and improved structures. Optional: run `powershell -NoProfile -ExecutionPolicy Bypass -File .\install-environment.ps1` to install CC0 ambientCG PBR surface maps (internet required). The game works without them. No new hero pack. See THIRD_PARTY_ASSETS.md.
+
+## Genesis 0.11 — Fruit Earth
+Apple Juice River, fruit-bearing vegetation and four wild camps. At 12s, Raisin Hollow, Vineguard Grove, Strawberry Thicket and Blueberry Basin populate with three neutral enemies each. Attack a camp to aggro the pack. Enemies return and heal if pulled too far. Clear the camp for gold, XP and a small heal/energy reward. Grape camps respawn after 48s; berry camps after 42s. Hit/death events produce bounded cosmetic fruit juice splashes and fading stains. No new asset pack required.
