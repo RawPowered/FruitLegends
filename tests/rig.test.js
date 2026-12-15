@@ -1,0 +1,7 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {buildWeights,poseFor,RIGS} from '../public/character-rig.js';
+test('weights normalized and indices valid for all rig families',()=>{for(const name of Object.keys(RIGS)){const p=new Float32Array(900),c=new Float32Array(1200).fill(.5);for(let i=0;i<p.length;i++)p[i]=Math.sin(i*1.71)*.48;const r=buildWeights(name,p,c);for(let i=0;i<r.weights.length;i+=4){let sum=0;for(let j=0;j<4;j++){assert(Number.isFinite(r.weights[i+j]));assert(r.weights[i+j]>=0);assert(r.indices[i+j]<r.pivots.length);sum+=r.weights[i+j];}assert(Math.abs(sum-1)<1e-6);}}});
+test('unsupported model does not get incorrect skeleton',()=>assert.equal(buildWeights('cherry',new Float32Array(3)),null));
+test('hero walk cycles alternate legs',()=>{const pose=poseFor('mango',{phase:Math.PI/2,motion:1});assert(pose.legL[0]>0);assert(pose.legR[0]<0);});
+test('guard and attack drive separate bone poses',()=>{const a=poseFor('pear',{attack:.5}),b=poseFor('pear',{guard:1});assert(a.weapon[0]<-.4);assert(b.shield[0]<-.2);assert.equal(b.weapon[0],0);});
+test('dragon wings oppose and acid moves head',()=>{const a=poseFor('dragon',{time:.5}),b=poseFor('dragon',{time:.5,acid:1});assert.equal(a.wingL[2],-a.wingR[2]);assert(b.head[0]<a.head[0]);});
+test('model region samples target intended bones',()=>{const r=buildWeights('mango',new Float32Array([-.43,.19,.09,.37,-.12,.21,-.17,-.45,.1]),new Float32Array(12).fill(.5));for(const [i,id] of [[0,3],[1,4],[2,1]])assert.equal(r.indices[i*4+1],id);});

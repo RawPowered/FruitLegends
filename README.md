@@ -30,3 +30,6 @@ Launch once. Open two separate browser windows within 90 seconds: http://127.0.0
 
 ## Genesis 0.7 — Dragonfall
 Install Asset Pack 03 using install-assets.ps1. Dragon and Cherry have repaired provisional coloring and source normals; no rigs. Hold Tab to view standings, use Match controls for mode/room selection. Dragon enrages below 35% HP; assists reward 75 gold. The environment art kit uses seeded local textures and geometry. Existing Pack 02 is supported but older dragon and siege materials are flagged.
+
+## Genesis 0.8 — Living Legends
+Pack 03 remains compatible. Runtime provisional skeletal animation is generated for Mango, Pear and Dragon from their existing meshes. Active rig count is displayed in HUD. No new asset download. Hand-refined weights, UV textures, and independent production limbs remain future work. `npm test` includes rig math checks.
