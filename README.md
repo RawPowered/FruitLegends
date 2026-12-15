@@ -45,3 +45,6 @@ Apple Juice River, fruit-bearing vegetation and four wild camps. At 12s, Raisin 
 
 ## Genesis 0.12 — Amber Wonderland
 Update normally, no new asset pack. Fruit-skin textures, giant fruit groves and geography, sliced watermelon terraces, apple juice cascade and floating slices, ambient pollen and movement wakes. Match controls > graphics chooses Low, High (default), Ultra; changing preset reloads match. You can launch with ?quality=ultra. Waterfall is at the far river end; unlock camera with Y and pan via minimap. Cosmetic changes only, not fluid simulation.
+
+## Genesis 0.13 — Verdant Reverie
+Update and launch normally. Default environment uses painted green biomes instead of imported gray ground. High/Ultra attempt custom apple juice shading, with standard material fallback. `?quality=ultra` enables maximum art budget; `&surfaces=scan` restores optional scanned stone materials only. Low relief terrain is visual and does not change navigation. Region name and shader status appear on HUD. No new asset ZIP.

@@ -16,4 +16,21 @@ export const CAMPS=Object.freeze([
 export function inCamp(x,z,margin=0){return CAMPS.some(c=>Math.hypot(x-c.x,z-c.z)<2.25+margin);}
 
 export function onJuice(x,z,lanes=[-10,0,10],mode='orchard'){return mode!=='duel'&&Math.abs(x-riverX(z))<MAP.riverHalfWidth&&!corridor(x,z,lanes,.25)&&Math.hypot(x,z-MAP.dragonZ)>3.5;}
-export function surfaceHeight(x,z,lanes=[-10,0,10],mode='orchard'){if(mode!=='duel'&&Math.hypot(x,z-MAP.dragonZ)<2.95)return .17;if(Math.hypot(Math.abs(x)-22,z-2)<1.7)return .083;if(Math.hypot(Math.abs(x)-22,z-.5)<3.75)return .048;if(mode!=='duel'&&Math.abs(x-riverX(z))<3.3&&corridor(x,z,lanes))return .071;if(onJuice(x,z,lanes,mode))return .046;if(corridor(x,z,lanes))return .028;return .007;}
+export function surfaceHeight(x,z,lanes=[-10,0,10],mode='orchard'){if(mode!=='duel'&&Math.hypot(x,z-MAP.dragonZ)<2.95)return .17;if(Math.hypot(Math.abs(x)-22,z-2)<1.7)return .083;if(Math.hypot(Math.abs(x)-22,z-.5)<3.75)return .048;if(mode!=='duel'&&Math.abs(x-riverX(z))<3.3&&corridor(x,z,lanes))return .071;if(onJuice(x,z,lanes,mode))return .046;if(corridor(x,z,lanes))return .028;return terrainHeight(x,z,lanes,mode);}
+
+export function terrainHeight(x,z,lanes=[-10,0,10],mode='orchard'){
+ const d=Math.min(...lanes.map(v=>Math.abs(z-laneZ(v,x))));
+ let mask=smooth((d-2.5)/1.6)*smooth((21-Math.abs(x))/4);
+ if(mode!=='duel'){mask*=smooth((Math.abs(x-riverX(z))-2.8)/1.4)*smooth((Math.hypot(x,z-5)-4.1)/1.7);
+ for(const c of CAMPS)mask*=smooth((Math.hypot(x-c.x,z-c.z)-2.5)/1.4);}
+ const mound=.07+.045*Math.sin(x*.63+z*.45)+.035*Math.cos(z*.85-x*.25);
+ return Math.max(0,mask*mound);
+}
+export function regionAt(x,z,mode='orchard'){
+ if(mode==='duel')return 'Orchard';
+ if(Math.abs(x-riverX(z))<2.8)return 'Apple Juice River';
+ if(Math.hypot(x,z-5)<4.4)return 'Dragonfruit Sanctum';
+ if(x< -18)return 'Golden Mango Kingdom';
+ if(x>18)return 'Crimson Pear Citadel';
+ const c=CAMPS.reduce((best,c)=>Math.hypot(x-c.x,z-c.z)<Math.hypot(x-best.x,z-best.z)?c:best,CAMPS[0]);return c.name;
+}
