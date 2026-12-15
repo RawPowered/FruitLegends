@@ -34,7 +34,7 @@ export function canRank(u,slot){return Number.isInteger(slot)&&slot>=0&&slot<4&&
 export function rankedSkill(u,base,slot){
  const rank=u.ranks[slot],n=Math.max(0,rank-1),heavy=u.name==='Pear',haste=Math.min(.45,u.itemStats?.haste||0);
  return {...base,rank,cap:rankCap(u.level,slot),cost:base.cost+n*(slot===3?6:3),cd:Math.round(base.cd*(1-n*(slot===3?.12:.09))*(1-haste)*100)/100,range:base.range+n*(slot===2?.25:slot===1?0:.12),
- damage:slot===0?(heavy?76:65)+u.level*5+n*22:slot===2?(heavy?55:48)+u.level*4+n*17:slot===3?(heavy?85:95)+u.level*9+n*55:0,
+ damage:base.baseDamage!==undefined?base.baseDamage+u.level*base.growth+n*base.rankDamage:slot===0?(heavy?76:65)+u.level*5+n*22:slot===2?(heavy?55:48)+u.level*4+n*17:slot===3?(heavy?85:95)+u.level*9+n*55:0,
  guard:(heavy?4:2.8)+n*.55,guardFactor:Math.max(.15,(heavy?.25:.35)-n*.025),empower:7+n*2,slow:1.5+n*.20,stun:(slot===3?1.2:.65)+n*.15};
 }
-export function skillDescription(k,slot){if(slot===1)return k.guard.toFixed(1)+'s guard · '+Math.round((1-k.guardFactor)*100)+'% mitigation';return Math.round(k.damage)+' damage · '+k.range.toFixed(1)+' range';}
+export function skillDescription(k,slot){if(k.style==='summon')return '2 scouts · 18s lifetime · rank '+k.rank;if(k.style==='rally')return 'Rally scouts · '+Math.round(k.damage)+' damage';if(k.style==='bloom')return 'Heal '+(55+Math.max(0,k.rank-1)*22)+' HP · guard';if(slot===1)return k.guard.toFixed(1)+'s guard · '+Math.round((1-k.guardFactor)*100)+'% mitigation';return Math.round(k.damage)+' damage · '+k.range.toFixed(1)+' range';}
