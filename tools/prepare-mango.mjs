@@ -4,13 +4,14 @@ import {fileURLToPath,pathToFileURL} from 'node:url';
 import {spawnSync} from 'node:child_process';
 import {parseGLB,encodeGLB} from './prepare-dragon.mjs';
 import {canonical} from './prepare-champions.mjs';
+import {silkPoint,clothWeights,fabricDelta,warpedNormal} from './mango-cloth.mjs';
 import {bootSections,bootToeBlend,bootMaterial} from './mango-boots.mjs';
 import {createBodySampler} from './mango-body-fit.mjs';
 import {scalpPoint,crownLock} from './mango-coiffure.mjs';
 import {bladeSections} from './mango-blade.mjs';
 import {tailorBody} from './mango-tailoring.mjs';
 import {inspectGLB} from './production-glb.mjs';
-export const REVISION='golden-blade-12';
+export const REVISION='golden-blade-13';
 export const PALETTE={gold:[[.94,.55,.115],.67,.25],edge:[[1,.83,.37],.60,.20],dark:[[.037,.025,.021],.08,.59],ivory:[[.91,.87,.78],.23,.34],leaf:[[.105,.27,.022],.28,.34],silk:[[1,.31,.025],0,.42],silkShade:[[.71,.13,.013],0,.48],filigree:[[1,.74,.22],.38,.32],bronze:[[.30,.12,.035],.65,.36],bladeMetal:[[.95,.54,.10],.78,.24],bladeEdge:[[1,.81,.25],.34,.23,[.85,.33,.028]],nectar:[[1,.46,.025],.28,.22,[.70,.18,.012]],gem:[[.045,.34,.08],.38,.18,[.008,.05,.005]],hair:[[.64,.155,.025],.03,.37],hairLight:[[.94,.37,.075],.03,.33],hairDark:[[.38,.079,.012],.03,.43],amber:[[1,.36,.025],.28,.20,[.12,.025,.001]],petal:[[.94,.79,.52],.05,.42],tabard:[[.93,.85,.69],.02,.55],cloth:[[.055,.035,.028],.03,.68]};
 const add=(a,b)=>a.map((x,i)=>x+b[i]),sub=(a,b)=>a.map((x,i)=>x-b[i]),mul=(a,s)=>a.map(x=>x*s),dot=(a,b)=>a.reduce((n,x,i)=>n+x*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],len=a=>Math.hypot(...a);
 const unit=a=>{const n=len(a);if(!Number.isFinite(n)||n<1e-9)throw Error('Degenerate rig axis');return mul(a,1/n);};
@@ -39,7 +40,7 @@ export function rigFrame(j){
 // Preserve UV seams, hard normals, skin weights and morph deltas while welding
 // duplicate corners. Quantization is used only for lookup, never for emitted data.
 export function weldEquipment(g){
- const layout={pos:3,nor:3,joints:4,weights:4,motion:3,...(g.clothMotion?{clothMotion:3}:{}),colors:4,uv:2},out=Object.fromEntries(Object.keys(layout).map(k=>[k,[]])),seen=new Map(),indices=[];
+ const layout={pos:3,nor:3,joints:4,weights:4,motion:3,...(g.clothMotion?{clothMotion:3}:{}),...(g.twistMotion?{twistMotion:3,normalMotion:3,clothNormal:3,twistNormal:3}:{}),colors:4,uv:2},out=Object.fromEntries(Object.keys(layout).map(k=>[k,[]])),seen=new Map(),indices=[];
  const n=g.pos.length/3;if(!Number.isInteger(n)||Object.entries(layout).some(([k,w])=>g[k].length!==n*w))throw Error('Inconsistent equipment vertex attributes');
  for(let i=0;i<n;i++){
  const row=Object.entries(layout).map(([k,w])=>g[k].slice(i*w,(i+1)*w));const key=row.flat().map(v=>Math.round(v*1e7)).join(',');
@@ -55,12 +56,21 @@ export function buildEquipment(asset,{armorScale=1,swordAngle=0,weaponOnly=false
  const f=rigFrame(j),{up,left,front,height:h,p,get}=f,groups=new Map(),meshWorld=f.world(f.meshNode);
  let motionPart=null,uvQuad=null;const bodyFit=tailored?createBodySampler(asset,f):null;
  const sc=h*armorScale,at=(o,x,y,z)=>add(o,add(mul(left,x*sc),add(mul(up,y*sc),mul(front,z*sc))));
- function tri(mat,bone,a,b,c,normals,uvs){const pts=[a,b,c].map(v=>inversePoint(meshWorld,v)),n=cross(sub(pts[1],pts[0]),sub(pts[2],pts[0]));if(len(n)<1e-12)return;const normal=unit(n),g=groups.get(mat)||{pos:[],nor:[],joints:[],weights:[],motion:[],clothMotion:[],colors:[],uv:[]};groups.set(mat,g);for(let i=0;i<pts.length;i++){const v=pts[i];g.pos.push(...v);const n=normals?.[i];g.nor.push(...(n?unit(meshWorld.a.map(x=>dot(x,n))):normal));const bind=[a,b,c][i],hip=p('hips'),head=p('head'),y=dot(sub(bind,motionPart==='hair'?head:hip),up)/sc;
- if(motionPart==='cloth'){const t=Math.max(0,Math.min(1,(-y-.02)/.13));const w=t*t*(3-2*t);g.joints.push(get('hips').i,get(bone).i,0,0);g.weights.push(1-w,w,0,0);}else if(motionPart==='boot'&&f.bones.has(bone.replace('Foot','Toes'))){const toe=bone.replace('Foot','Toes'),w=bootToeBlend(dot(sub(bind,p(bone)),front)/sc);g.joints.push(get(bone).i,get(toe).i,0,0);g.weights.push(1-w,w,0,0);}else{g.joints.push(get(bone).i,0,0,0);g.weights.push(1,0,0,0);}
+ function tri(mat,bone,a,b,c,normals,uvs){const pts=[a,b,c].map(v=>inversePoint(meshWorld,v)),n=cross(sub(pts[1],pts[0]),sub(pts[2],pts[0]));if(len(n)<1e-12)return;const normal=unit(n),g=groups.get(mat)||{pos:[],nor:[],joints:[],weights:[],motion:[],clothMotion:[],twistMotion:[],normalMotion:[],clothNormal:[],twistNormal:[],colors:[],uv:[]};groups.set(mat,g);for(let i=0;i<pts.length;i++){const v=pts[i];g.pos.push(...v);const n=normals?.[i];g.nor.push(...(n?unit(meshWorld.a.map(x=>dot(x,n))):normal));const bind=[a,b,c][i],hip=p('hips'),head=p('head'),y=dot(sub(bind,motionPart==='hair'?head:hip),up)/sc;
+ if(motionPart==='cloth'||motionPart==='tabard'){const w=clothWeights(y,motionPart==='tabard');g.joints.push(get('hips').i,get(bone).i,0,0);g.weights.push(1-w,w,0,0);}else if(motionPart==='boot'&&f.bones.has(bone.replace('Foot','Toes'))){const toe=bone.replace('Foot','Toes'),w=bootToeBlend(dot(sub(bind,p(bone)),front)/sc);g.joints.push(get(bone).i,get(toe).i,0,0);g.weights.push(1-w,w,0,0);}else{g.joints.push(get(bone).i,0,0,0);g.weights.push(1,0,0,0);}
  const depth=dot(sub(bind,motionPart==='hair'?head:hip),front)/sc,x=dot(sub(bind,motionPart==='hair'?head:hip),left)/sc;
- const t=motionPart==='hair'?Math.max(0,Math.min(1,(-depth-.045)/.10))*Math.max(0,Math.min(1,(.14-y)/.20)):motionPart==='cloth'?Math.max(0,Math.min(1,(-y-.025)/.32)):0;
- const delta=motionPart==='hair'?add(mul(left,.031*sc*t*t),add(mul(front,.019*sc*t*t),mul(up,.007*sc*t*t))):motionPart==='cloth'?add(mul(front,.052*sc*t*t),add(mul(left,.016*sc*t*t*Math.sign(x)),mul(up,.009*sc*t*t))):[0,0,0];
- const d=sub(inversePoint(meshWorld,add(bind,delta)),v);g.motion.push(...(motionPart==='hair'?d:[0,0,0]));g.clothMotion.push(...(motionPart==='cloth'?d:[0,0,0]));const uv=uvs?.[i]||[x*5+.5,1-y*3];g.uv.push(...uv);
+ const cloth=motionPart==='cloth'||motionPart==='tabard',isHair=motionPart==='hair',origin=isHair?head:hip,baseNormal=g.nor.slice(-3);
+ function warpLocal(q,mode){
+ const world=point(meshWorld,q),rel=sub(world,origin),[xx,yy,zz]=[left,up,front].map(a=>dot(rel,a)/sc);
+ let d=[0,0,0];
+ if(isHair&&mode==='hair'){const t=Math.max(0,Math.min(1,(-zz-.045)/.10))*Math.max(0,Math.min(1,(.14-yy)/.20));d=[.031*t*t,.007*t*t,.019*t*t];}
+ if(cloth&&mode!=='hair')d=fabricDelta(xx,yy,zz,motionPart,mode);
+ return inversePoint(meshWorld,add(world,add(mul(left,d[0]*sc),add(mul(up,d[1]*sc),mul(front,d[2]*sc)))));
+ }
+ for(const [mode,positions,normals] of [['hair',g.motion,g.normalMotion],['sway',g.clothMotion,g.clothNormal],['twist',g.twistMotion,g.twistNormal]]){
+ const active=mode==='hair'?isHair:cloth;if(!active){positions.push(0,0,0);normals.push(0,0,0);continue;}
+ const warp=q=>warpLocal(q,mode);positions.push(...sub(warp(v),v));normals.push(...sub(warpedNormal(v,baseNormal,warp),baseNormal));
+ }const uv=uvs?.[i]||[x*5+.5,1-y*3];g.uv.push(...uv);
  const shade=mat.startsWith('hair')?.89+.10*Math.sin(x*48+depth*22+y*17)**2:mat==='silk'||mat==='silkShade'?.86+.14*Math.sin(x*42+depth*24)**2:1;g.colors.push(shade,shade,shade,1);}}
  function quad(m,b,a,c,d,e){const q=uvQuad;uvQuad=null;tri(m,b,a,c,d,undefined,q&&[q[0],q[1],q[2]]);tri(m,b,a,d,e,undefined,q&&[q[0],q[2],q[3]]);}
  function smoothQuad(m,b,a,c,d,e,na,nc,nd,ne){const q=uvQuad;uvQuad=null;tri(m,b,a,c,d,[na,nc,nd],q&&[q[0],q[1],q[2]]);tri(m,b,a,d,e,[na,nd,ne],q&&[q[0],q[2],q[3]]);}
@@ -121,11 +131,12 @@ export function buildEquipment(asset,{armorScale=1,swordAngle=0,weaponOnly=false
  if(!tailored)leaf(foot,at(ankle,0,-.016,.022),left,front,up,.095,.075,'gold');// Tailored boot has integrated toe plating and no floating leaf appliques.
  const sign=side==='left'?1:-1,origin=at(hip,sign*.075,.046,-.058);
  motionPart='cloth';
- const fabric=(t,u,offset=0)=>{const w=.074*Math.sin(Math.PI*(.23+.74*t))+.006;return at(origin,sign*(.014+.059*Math.sin(t*2.5))*t+u*w,-.414*t+.025*u*u*t,-.014-.062*Math.sin(t*Math.PI*.8)-.018*Math.cos(u*Math.PI*2)*Math.sin(Math.PI*t*.86)-offset);};
+ const fabric=(t,u)=>at(hip,...silkPoint(sign,t,u));
  const rows=Array.from({length:19},(_,i)=>Array.from({length:11},(_,k)=>fabric(i/18,k/5-1)));
  const silkNormals=gridNormals(rows);for(let i=0;i<18;i++)for(let k=0;k<10;k++){const mat=k===0||k===9||i===17?'edge':'silk';patchUV(i,k,18,10);smoothQuad(mat,thigh,rows[i][k],rows[i][k+1],rows[i+1][k+1],rows[i+1][k],silkNormals[i][k],silkNormals[i][k+1],silkNormals[i+1][k+1],silkNormals[i+1][k]);}
  if(!tailored){/* Embroidery is authored in the Mango silk texture for the fitted clone. */}
  if(tailored){
+ motionPart='tabard';
  // Front split tabard panels are rooted in the belt and curve along each thigh.
  // The tabard uses a source-surface projection rather than a free-floating plane.
  const panel=(t,u,raise=0)=>{const w=.035*(1-.62*t)+.006,x=sign*(.060+.023*t)+u*w,y=.045-.225*t-.013*u*u*t,z=.069+.012*Math.sin(Math.PI*t)+.007*Math.cos(u*Math.PI)*Math.sin(t*Math.PI),surface=bodyFit.depth(x,y);return at(hip,x,y,Math.max(z,surface===null?z:surface+.015)+raise);};
@@ -232,9 +243,9 @@ export function buildEquipment(asset,{armorScale=1,swordAngle=0,weaponOnly=false
  const m=j.materials[material];if(['amber','gem','nectar','bladeEdge'].includes(key))m.extensions={KHR_materials_clearcoat:{clearcoatFactor:.75,clearcoatRoughnessFactor:.16}};
  if(['silk','tabard','ivory','cloth'].includes(key))m.extensions={...m.extensions,KHR_materials_sheen:{sheenColorFactor:key==='silk'?[.48,.15,.035]:[.25,.21,.16],sheenRoughnessFactor:.58}};
  }
- const primitive={material,attributes:{POSITION:accessor(g.pos,'VEC3',5126),NORMAL:accessor(g.nor,'VEC3',5126),JOINTS_0:accessor(g.joints,'VEC4',5123),WEIGHTS_0:accessor(g.weights,'VEC4',5126)}};if(femaleFoundation&&tailored){primitive.attributes.COLOR_0=accessor(g.colors,'VEC4',5126);primitive.attributes.TEXCOORD_0=accessor(g.uv,'VEC2',5126);primitive.indices=accessor(g.indices,'SCALAR',5125,34963);primitive.targets=[{POSITION:accessor(g.motion,'VEC3',5126)},{POSITION:accessor(g.clothMotion,'VEC3',5126)}];}primitives.push(primitive);}
+ const primitive={material,attributes:{POSITION:accessor(g.pos,'VEC3',5126),NORMAL:accessor(g.nor,'VEC3',5126),JOINTS_0:accessor(g.joints,'VEC4',5123),WEIGHTS_0:accessor(g.weights,'VEC4',5126)}};if(femaleFoundation&&tailored){primitive.attributes.COLOR_0=accessor(g.colors,'VEC4',5126);primitive.attributes.TEXCOORD_0=accessor(g.uv,'VEC2',5126);primitive.indices=accessor(g.indices,'SCALAR',5125,34963);primitive.targets=[{POSITION:accessor(g.motion,'VEC3',5126),NORMAL:accessor(g.normalMotion,'VEC3',5126)},{POSITION:accessor(g.clothMotion,'VEC3',5126),NORMAL:accessor(g.clothNormal,'VEC3',5126)},{POSITION:accessor(g.twistMotion,'VEC3',5126),NORMAL:accessor(g.twistNormal,'VEC3',5126)}];}primitives.push(primitive);}
  if(femaleFoundation&&tailored)j.extensionsUsed=[...new Set([...(j.extensionsUsed||[]),'KHR_materials_clearcoat','KHR_materials_sheen'])];
- const src=j.nodes[f.meshNode],node={name:'Mango Golden Blade Equipment',mesh:j.meshes.push({name:'Golden Blade armor and saber',primitives,...(femaleFoundation&&tailored?{weights:[0,0],extras:{targetNames:['Mango ponytail follow-through','Mango silk follow-through']}}:{})})-1,skin:f.skin};
+ const src=j.nodes[f.meshNode],node={name:'Mango Golden Blade Equipment',mesh:j.meshes.push({name:'Golden Blade armor and saber',primitives,...(femaleFoundation&&tailored?{weights:[0,0,0],extras:{targetNames:['Mango ponytail follow-through','Mango silk sway','Mango silk twist']}}:{})})-1,skin:f.skin};
  for(const k of ['matrix','translation','rotation','scale'])if(src[k])node[k]=src[k].slice();
  const ni=j.nodes.push(node)-1,par=f.parents.get(f.meshNode);if(par!=null)j.nodes[par].children.push(ni);else for(const s of j.scenes||[])if(s.nodes?.includes(f.meshNode))s.nodes.push(ni);
  const pad=(4-offset%4)%4;if(pad)parts.push(Buffer.alloc(pad));const bin=Buffer.concat(parts);j.buffers=[{byteLength:bin.length}];j.extras={...j.extras,fruitLegendsMango:{revision:REVISION,armorScale,swordAngle,weaponOnly,femaleFoundation,tailored}};

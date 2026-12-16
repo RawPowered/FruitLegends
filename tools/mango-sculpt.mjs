@@ -1,4 +1,5 @@
 // Mango-only continuous bind-pose shaping. Master and original rig remain unchanged.
+import {warpedNormal} from './mango-cloth.mjs';
 const add=(a,b)=>a.map((v,i)=>v+b[i]),sub=(a,b)=>a.map((v,i)=>v-b[i]),mul=(a,s)=>a.map(v=>v*s),dot=(a,b)=>a.reduce((n,v,i)=>n+v*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
 const unit=a=>{const l=Math.hypot(...a);return l>1e-10?mul(a,1/l):[0,1,0];};
 const clamp=x=>Math.max(0,Math.min(1,x)),smooth=x=>{x=clamp(x);return x*x*(3-2*x);};
@@ -36,12 +37,12 @@ export function sculptClone(result,frame){
  const pa=j.accessors[pi],na=j.accessors[ni],pv=j.bufferViews[pa.bufferView],nv=j.bufferViews[na.bufferView];if(pa.componentType!==5126||na.componentType!==5126)throw Error('Unexpected sculpt vertex format');
  const read=(a,v,i)=>[0,1,2].map(k=>bin.readFloatLE((v.byteOffset||0)+(a.byteOffset||0)+i*(v.byteStride||12)+k*4));
  const write=(a,v,i,xyz)=>xyz.forEach((x,k)=>bin.writeFloatLE(x,(v.byteOffset||0)+(a.byteOffset||0)+i*(v.byteStride||12)+k*4));
- const lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity],eps=frame.height*1e-4,warp=v=>localPoint(world,deform(framePoint(world,v))),targets=(p.targets||[]).filter(t=>t.POSITION!==undefined).map(t=>{const a=j.accessors[t.POSITION];return {a,v:j.bufferViews[a.bufferView],lo:[Infinity,Infinity,Infinity],hi:[-Infinity,-Infinity,-Infinity]};});
+ const lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity],eps=frame.height*1e-4,warp=v=>localPoint(world,deform(framePoint(world,v))),targets=(p.targets||[]).filter(t=>t.POSITION!==undefined).map(t=>{const a=j.accessors[t.POSITION];const na=t.NORMAL===undefined?null:j.accessors[t.NORMAL];return {a,v:j.bufferViews[a.bufferView],na,nv:na?j.bufferViews[na.bufferView]:null,lo:[Infinity,Infinity,Infinity],hi:[-Infinity,-Infinity,-Infinity]};});
  for(let i=0;i<pa.count;i++){const pos=read(pa,pv,i),normal=read(na,nv,i),d=warp(pos);
  const cols=[0,1,2].map(k=>{const u=pos.slice(),v=pos.slice();u[k]+=eps;v[k]-=eps;return mul(sub(warp(u),warp(v)),.5/eps);});
  const [a,b,c]=cols,nn=unit(add(add(mul(cross(b,c),normal[0]),mul(cross(c,a),normal[1])),mul(cross(a,b),normal[2])));
- for(const t of targets){const delta=read(t.a,t.v,i),corrected=sub(warp(add(pos,delta)),d);write(t.a,t.v,i,corrected);for(let k=0;k<3;k++){t.lo[k]=Math.min(t.lo[k],corrected[k]);t.hi[k]=Math.max(t.hi[k],corrected[k]);}}write(pa,pv,i,d);write(na,nv,i,nn);for(let k=0;k<3;k++){lo[k]=Math.min(lo[k],d[k]);hi[k]=Math.max(hi[k],d[k]);}}
- pa.min=lo;pa.max=hi;delete na.min;delete na.max;for(const t of targets){t.a.min=t.lo;t.a.max=t.hi;}
+ for(const t of targets){const delta=read(t.a,t.v,i),deformed=add(pos,delta),corrected=sub(warp(deformed),d);if(t.na){const targetNormal=unit(add(normal,read(t.na,t.nv,i))),warped=warpedNormal(deformed,targetNormal,warp,eps);write(t.na,t.nv,i,sub(warped,nn));}write(t.a,t.v,i,corrected);for(let k=0;k<3;k++){t.lo[k]=Math.min(t.lo[k],corrected[k]);t.hi[k]=Math.max(t.hi[k],corrected[k]);}}write(pa,pv,i,d);write(na,nv,i,nn);for(let k=0;k<3;k++){lo[k]=Math.min(lo[k],d[k]);hi[k]=Math.max(hi[k],d[k]);}}
+ pa.min=lo;pa.max=hi;delete na.min;delete na.max;for(const t of targets){t.a.min=t.lo;t.a.max=t.hi;if(t.na){delete t.na.min;delete t.na.max;}}
  }}
  const skin=j.materials.find(m=>m.name==='MI_Superhero_Female');if(skin){if(skin.normalTexture)skin.normalTexture.scale=.025;delete skin.pbrMetallicRoughness.metallicRoughnessTexture;skin.pbrMetallicRoughness.roughnessFactor=.62;skin.pbrMetallicRoughness.metallicFactor=0;skin.extensions={...skin.extensions,KHR_materials_specular:{specularFactor:.34}};j.extensionsUsed=[...new Set([...(j.extensionsUsed||[]),'KHR_materials_specular'])];}
  const brows=j.materials.find(m=>m.name==='MI_Hair_2');if(brows){brows.pbrMetallicRoughness.baseColorFactor=[.28,.105,.045,1];if(brows.normalTexture)brows.normalTexture.scale=.25;}
