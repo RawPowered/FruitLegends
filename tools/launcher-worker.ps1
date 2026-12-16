@@ -125,7 +125,7 @@ try {
         }
         'Prepare' { Ensure-Dependencies; Ensure-Caldera; Invoke-Checked 'npm.cmd' @('test') }
         'Play' { Ensure-Dependencies; Ensure-Caldera }
-        'Review' { Sync-Repo $true; Ensure-Dependencies; Build-Mango; Invoke-Checked 'npm.cmd' @('test') }
+        'Review' { Sync-Repo $true; Ensure-Dependencies; Invoke-Checked 'npm.cmd' @('run','art:mango:intake','--','--status'); Invoke-Checked 'npm.cmd' @('test') }
         'Build' { Ensure-Dependencies; Build-Mango; Invoke-Checked 'npm.cmd' @('test') }
         'Test' { Ensure-Dependencies; Invoke-Checked 'npm.cmd' @('test') }
         'Setup' { Ensure-Dependencies; Ensure-Caldera; Invoke-Checked 'npm.cmd' @('test') }

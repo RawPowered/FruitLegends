@@ -1,5 +1,5 @@
  # Windows PowerShell 5.1 / Windows Forms. No elevated privileges needed.
-param([ValidateSet('','/lobby.html','/studio.html')][string]$ResumeView='')
+param([ValidateSet('','/lobby.html','/studio.html','/mango-review.html')][string]$ResumeView='')
 $ErrorActionPreference='Stop'
 Set-Location $PSScriptRoot
 Add-Type -AssemblyName System.Windows.Forms
@@ -19,7 +19,7 @@ $script:busy=$false
 $script:jobOut=''
 $script:jobErr=''
 $script:lastLog=''
-$script:launcherVersion='3.0'
+$script:launcherVersion='3.1'
 $script:restartLauncher=$false
 $script:restartView=''
 $script:instance=''
@@ -129,11 +129,11 @@ function Button([string]$name,[int]$width,[scriptblock]$click,[bool]$primary=$fa
 }
 Button 'UPDATE + PLAY' 268 {Start-JobAction 'Caldera' '/lobby.html'} $true $true
 Button 'Play Offline' 175 {Start-JobAction 'Play' '/lobby.html'} $false $true
-Button 'Champion Foundry' 185 {Open-View '/studio.html'} $false $true
-Button 'Sync + Review Mango' 190 {Start-JobAction 'Review' '/studio.html'}
+Button 'Mango Review' 185 {Open-View '/mango-review.html'} $false $true
+Button 'Update + Mango Review' 190 {Start-JobAction 'Review' '/mango-review.html'}
 Button 'GitHub Sync' 122 {Start-JobAction 'Sync'}
 Button 'Check GitHub' 126 {Start-JobAction 'Check'}
-Button 'Build Mango' 126 {Start-JobAction 'Build' '/studio.html'}
+Button 'Legacy Foundry' 126 {Open-View '/studio.html'}
 Button 'Run Tests' 100 {Start-JobAction 'Test'}
 Button 'Setup' 80 {Start-JobAction 'Setup'}
 

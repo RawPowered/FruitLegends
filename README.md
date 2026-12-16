@@ -162,3 +162,7 @@ Faction objectives also use a tiered compact plinth, imported standing-stone but
 
 ## 0.39.1 — Art correction / Genesis launcher 3.0
 Update + Play from the existing client. Close and reopen FruitLegends.cmd once to load the redesigned 3.0 launcher. Subsequent successful launcher updates restart automatically and resume the prepared view. Caldera uses only its curated required scenery pack; leaves get a local texture-level color correction preserving alpha, old optional blocky palms are excluded, interior tree/flower width is bounded, paving uses a shared UV density, and crystal lighting is reduced. No new downloads or game rules. Native browser and Windows validation still required.
+
+
+## 0.40 — Renaissance / Mango source review
+Update + Play to obtain launcher 3.1, then use **Mango Review**. Acquire the RetroStyle Games warrior manually and convert to self-contained GLB as needed. Follow [Mango acquisition and review](docs/MANGO_RENAISSANCE.md) for `npm run art:mango:intake`. The isolated review lane never substitutes rejected legacy Mango or overwrites production. Update + Mango Review runs the intake status and tests, not the old costume builder. No new model is bundled or approved.

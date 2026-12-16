@@ -1,0 +1,6 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {reviewGate,suggestRoles,validReviewEntry,REVIEW_BUDGET} from '../public/mango-review-contract.js';
+const stats={skins:1,skinned:1,textures:2,clips:['Combat Idle','Walk','Light Attack'],triangles:42000,bytes:1200000,sha256:'a'.repeat(64)};
+test('review gate requires embedded textures, rig and named clips, and enforces review ceiling',()=>{assert.deepEqual(reviewGate(stats),[]);for(const patch of [{skins:0},{skinned:0},{textures:0},{clips:[]},{triangles:REVIEW_BUDGET.triangles+1},{bytes:REVIEW_BUDGET.bytes+1}])assert(reviewGate({...stats,...patch}).length);});
+test('missing motion roles stay missing; never substitute an attack for a cast',()=>{const roles=suggestRoles(stats.clips);assert.equal(roles.idle,'Combat Idle');assert.equal(roles.attack,'Light Attack');assert.equal(roles.cast,null);assert.equal(roles.death,null);});
+test('review-only manifest requires exact hash-derived file and separate status',()=>{const e={schema:1,status:'review-only',file:'mango-'+stats.sha256.slice(0,16)+'.glb',sha256:stats.sha256,stats,source:'source',license:'record'};assert(validReviewEntry(e));assert(!validReviewEntry({...e,status:'approved'}));assert(!validReviewEntry({...e,file:'../mango.glb'}));});

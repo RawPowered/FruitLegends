@@ -1,6 +1,6 @@
 {
   "name": "fruitlegends",
-  "version": "0.39.1",
+  "version": "0.40.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -20,7 +20,8 @@
     "art:mango:find": "node tools/find-mango.mjs",
     "art:female:base": "node tools/female-foundation.mjs base",
     "art:mango:build": "node tools/female-foundation.mjs mango",
-    "art:mango:legacy": "node tools/prepare-mango.mjs"
+    "art:mango:legacy": "node tools/prepare-mango.mjs",
+    "art:mango:intake": "node tools/mango-renaissance.mjs"
   },
   "dependencies": {
     "babylonjs": "^7.0.0",
