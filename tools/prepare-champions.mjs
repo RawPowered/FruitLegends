@@ -14,7 +14,7 @@ const CAST={mango:'Sword_Heavy_Combo',pear:'Shield_OneShot',grape:'Spell_Simple_
 const ALIASES={hips:['hips','pelvis','hip'],spine:['spine','spine01'],chest:['chest','spine1','spine02'],upperChest:['upperchest','spine2','spine03'],neck:['neck','neck01'],head:['head']};
 for(const [side,short] of [['left','l'],['right','r']])for(const [key,aliases] of Object.entries({Shoulder:['shoulder','clavicle'],UpperArm:['upperarm','arm'],LowerArm:['lowerarm','forearm'],Hand:['hand','wrist'],UpperLeg:['upperleg','upleg','thigh'],LowerLeg:['lowerleg','leg','calf','shin'],Foot:['foot','ankle'],Toes:['toes','toe','toebase','ball']}))ALIASES[side+key]=aliases.flatMap(a=>[side+a,a+side,short+a,a+short]);
 const names=new Map(Object.entries(ALIASES).flatMap(([k,v])=>v.map(a=>[a,k])));
-export function canonical(name){const n=String(name||'').replace(/^.*:/,'').replace(/^(mixamorig|J_Bip_|Bip01_|Bip_|DEF[-_]|CC_Base_)/i,'').toLowerCase().replace(/[^a-z0-9]/g,'');return names.get(n)||null;}
+export function canonical(name){const n=String(name||'').replace(/^.*:/,'').replace(/^(mixamorig|J_Bip_|Bip01_|Bip_|DEF[-_]|CC_Base_)/i,'').toLowerCase().replace(/[^a-z0-9]/g,'');return names.get(n)||(/^c/.test(n)?names.get(n.slice(1)):null)||null;}
 const I=[0,0,0,1];
 const norm=q=>{const n=Math.hypot(...q);if(!Number.isFinite(n)||n<1e-8)throw Error('Invalid quaternion');return q.map(v=>v/n);};
 const inv=q=>[-q[0],-q[1],-q[2],q[3]];

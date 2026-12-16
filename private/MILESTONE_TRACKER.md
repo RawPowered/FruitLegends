@@ -111,3 +111,5 @@
 
 # 0.30 — Human champion trial and Tropics palette
 - User screenshots verify imported low-poly scenery but unchanged mascots. Added local Broadside roster candidates and rotational Quaternius retargeting with semantic joint mapping, per-clip coverage gate, candidate-only staging, approved-model preservation and local trial routing. Library staging command supports selected Broadside models. Candidate choices are provisional by catalog filename, not visually verified. No root translation or finger retargeting; animation poses need inspection. Adjusted foliage tint, terrain contrast, clutter density, camera and daylight. Syntax and pure quaternion checks executed; native local model conversion/browser verification pending.
+
+- Follow-up: support centered VRoid J_Bip_C names and compare quaternion floats within numerical tolerance.
