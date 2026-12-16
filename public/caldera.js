@@ -122,10 +122,10 @@ export async function dressCaldera(B,scene,{ground,mat,lanes,mode,qualityName,qu
     const r=z=>[riverX(z),z,false];
     strip('caldera riverbed',-19,19,.25,r,MAP.riverHalfWidth+.26,.034,basalt);
     const river=strip('caldera turquoise river',-19,19,.25,r,MAP.riverHalfWidth,.046,water,true);fluid(river,0);
-    for(const {lane,x:crossX} of riverCrossings(lanes)){
+    for(const {lane} of riverCrossings(lanes)){
       const bridge=strip('river crossing',-3.25,3.25,.25,x=>[x,laneZ(lane,x),true],MAP.roadHalfWidth,.071,road);
       // Low edge strips stay outside the walkable lane.
-      for(const s of [-1,1])strip('bridge edging',crossX-2.8,crossX+2.8,.2,x=>[x,laneZ(lane,x)+s*2.04,true],.10,.11,trim);
+      for(const s of [-1,1])strip('bridge edging',-3.25,3.25,.25,x=>[x,laneZ(lane,x)+s*2.04,true],.10,.11,trim);
     }
     const court=place(B.MeshBuilder.CreateDisc('dragon sanctuary floor',{radius:2.95,tessellation:64},scene),road,0,.17,MAP.dragonZ);court.rotation.x=Math.PI/2;road.backFaceCulling=false;
     const molten=place(B.MeshBuilder.CreateTorus('molten sanctuary rim',{diameter:6.45,thickness:.13,tessellation:64},scene),lava,0,.115,MAP.dragonZ);fluid(molten,1);
@@ -147,7 +147,7 @@ export async function dressCaldera(B,scene,{ground,mat,lanes,mode,qualityName,qu
     material.backFaceCulling=false;place(mesh,material,0,0,0);mesh.freezeWorldMatrix();return mesh;
   }
   landform('eroded caldera cliff strata',ringMesh(skirtSample,LANDFORMS.skirtSegments,LANDFORMS.skirtLayers,{invert:true,uvScale:18}),geology);
-  if(mode!=='duel')landform('distant volcanic caldera massif',ringMesh(volcanoSample,LANDFORMS.volcanoSegments,LANDFORMS.volcanoLayers,{uvScale:8}),geology);
+  if(mode!=='duel')landform('distant volcanic caldera massif',ringMesh(volcanoSample,LANDFORMS.volcanoSegments,LANDFORMS.volcanoLayers,{uvScale:8,closedCenter:true}),geology);
   for(const side of [-1,1]){
     const base=place(B.MeshBuilder.CreateDisc('faction temple plaza',{radius:3.55,tessellation:64},scene),road,side*21,.048,.5);base.rotation.x=Math.PI/2;
   }
@@ -200,19 +200,28 @@ export function buildCalderaFortification(B,scene,{root,u,mat,shadows,assets}){
   const gemMat=mat('caldera faction crystal',color,.12,.22);
   const tint=B.Color3.FromHexString(color);gemMat.emissiveColor=tint.scale(.55);
   const add=(mesh,m,y)=>{mesh.parent=root;mesh.position.y=y;mesh.material=m;mesh.isPickable=false;mesh.receiveShadows=true;shadows.addShadowCaster(mesh);return mesh;};
-  const deck=add(B.MeshBuilder.CreateCylinder('temple objective plinth',{height:.22,diameter:core?2.6:1.75,tessellation:32},scene),stone,.11);
-  add(B.MeshBuilder.CreateTorus('faction temple inlay',{diameter:core?2.12:1.44,thickness:.055,tessellation:48},scene),gemMat,.24);
+  const deck=add(B.MeshBuilder.CreateCylinder('temple objective plinth',{height:.22,diameter:core?2.05:1.75,tessellation:12},scene),stone,.11);
+  add(B.MeshBuilder.CreateCylinder('carved upper plinth',{height:.14,diameterTop:core?1.66:1.36,diameterBottom:core?1.94:1.64,tessellation:12},scene),stone,.28);
+  add(B.MeshBuilder.CreateTorus('faction temple inlay',{diameter:core?1.70:1.28,thickness:.047,tessellation:48},scene),gemMat,.365);
+  // Imported carved stone modules make a coherent radial crown; stay compact around the objective.
+  for(let i=0;i<4;i++){
+    const a=i*Math.PI/2+Math.PI/4,anchor=new B.TransformNode('objective stone buttress',scene);
+    anchor.parent=root;anchor.position.set(Math.cos(a)*.61,.32,Math.sin(a)*.61);anchor.rotation.y=a;
+    const imported=instantiateArt(B,scene,assets,'standingStone',anchor,core?.72:.60,shadows);
+    if(!imported){anchor.dispose();throw Error('Required objective stone buttress could not be instantiated');}
+  }
   const pillar=new B.TransformNode('objective pillar anchor',scene);pillar.parent=root;
   let imported=null;
   try{if(assets.containers.has('pillar'))imported=instantiateArt(B,scene,assets,'pillar',pillar,core?1.0:1.75,shadows);}catch(e){console.warn('Objective pillar fallback',e);}
-  pillar.position.y=.22;
+  pillar.position.y=.36;
   if(!imported)throw Error('Required objective pillar could not be instantiated');
   const gem=new B.TransformNode('caldera faction heart',scene);gem.parent=root;
   let art=null;try{
-    if(assets.containers.has('crystal'))art=instantiateArt(B,scene,assets,'crystal',gem,core?1.5:.72,shadows,true);
+    const crystalKey=core?'crystalCluster':'crystal';
+    if(assets.containers.has(crystalKey))art=instantiateArt(B,scene,assets,crystalKey,gem,core?1.55:.78,shadows,true);
     if(art)for(const m of art.anchor.getChildMeshes(false)){if(m.getTotalVertices())m.material=gemMat;}
   }catch(e){console.warn('Objective crystal fallback',e);}
   if(!art)throw Error('Required objective crystal could not be instantiated');
-  gem.position.y=core?1.22:1.97;
+  gem.position.y=core?1.36:2.11;
   return gem;
 }

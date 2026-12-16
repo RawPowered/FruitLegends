@@ -156,3 +156,5 @@ Close and reopen `FruitLegends.cmd` after updating to load launcher 2.1. **Updat
 
 ## 0.39 — Caldera Ascension: environmental reconstruction I
 Use launcher 2.1 **Update + Play**. Existing local models, approved actors, and the 15-model Caldera pack remain unchanged. The battlefield now uses a continuous eroded cliff-strata perimeter instead of the rectangular island box, a distant crater massif, painted terrain zones, corrected material tiling, clustered jungle understory, revised lighting and layered water/lava shaders. Champion select offers an optional starting camera for art review; press Y or Space to resume normal camera control. The optional view does not freeze gameplay. No combat balance, rules or navigation changes. Geometry and shader source have been added, but Windows/Babylon rendering, art quality, GPU cost, final fortress architecture and production champion assets still require review.
+
+Faction objectives also use a tiered compact plinth, imported standing-stone buttresses and clustered core crystal. Existing actor collision radii remain unchanged.

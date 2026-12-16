@@ -39,11 +39,11 @@ export function volcanoSample(theta,t){
  // A broad eroded shield, broken crater rim and a recessed caldera, not a cone.
  const rim=Math.exp(-Math.pow((t-.29)/.115,2));
  const slope=Math.pow(Math.max(0,1-t),1.8);
- const height=h*(.63*slope+.40*rim)*(1+ridges*.45);
+ const height=h*(.63*slope+.40*rim)*(1+ridges*.45*Math.sin(Math.PI*t));
  const y=height+(Math.sin(theta*11+t*19)*.25+Math.sin(theta*23-t*16)*.13)*Math.sin(Math.PI*t);
  return [cx+Math.cos(theta)*radial,y-1.2,cz+Math.sin(theta)*radial];
 }
-export function ringMesh(sample,segments,layers,{invert=false,uvScale=3}={}){
+export function ringMesh(sample,segments,layers,{invert=false,uvScale=3,closedCenter=false}={}){
  const positions=[],uvs=[],indices=[],colors=[];
  for(let j=0;j<=layers;j++){
   const t=j/layers;
@@ -56,7 +56,8 @@ export function ringMesh(sample,segments,layers,{invert=false,uvScale=3}={}){
  }
  for(let j=0;j<layers;j++)for(let i=0;i<segments;i++){
   const a=j*(segments+1)+i,b=a+segments+1;
-  indices.push(...(invert?[a,b,a+1,a+1,b,b+1]:[a,a+1,b,a+1,b+1,b]));
+  if(closedCenter&&j===0)indices.push(...(invert?[a,b,b+1]:[a,b+1,b]));
+  else indices.push(...(invert?[a,b,a+1,a+1,b,b+1]:[a,a+1,b,a+1,b+1,b]));
  }
  return {positions,uvs,indices,colors};
 }
