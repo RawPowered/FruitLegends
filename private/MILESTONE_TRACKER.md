@@ -139,3 +139,5 @@
 
 # 0.34 — Mango regalia
 - User visual confirms smooth hair/cloth seams but isolated armor pieces, blunt silhouette and narrow saber projection. Rebuilt connected costume details, gold piping, amber mounts, armored foot shells, leaf faulds and tapered cloth with botanical raised embroidery. Refined asymmetrical ponytail, front-facing blossom and earrings. Broader curved blade with rolled plane and ornate hilt. Native clothing vertex shading and improved studio light. Master and other actors unchanged. Candidate only; browser visual verification and source licensing outstanding.
+
+- Actual upstream female GLB exercised in JS byte-buffer harness: 37,872 total triangles, 19,480 equipment triangles, estimated 21.47 MB encoded size; seven native clips retained, neutral master unchanged. Zero invalid normal lengths, skin weight sums or joint indices in rebuilt meshes. All five Mango equipment fixture tests passed in the harness. Native full suite and visual review still pending.
