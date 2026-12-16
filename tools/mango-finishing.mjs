@@ -34,13 +34,13 @@ export function finishComplexion(result,decode=decodePNG,encode=encodePNG){
 // Remove unreferenced images and textures before the final accessor/view compaction.
 // Only standard texture sources and known extension texture-info objects are accepted.
 export function pruneTextures(j){
- const used=new Set(),refs=[];
- function visit(o){if(!o||typeof o!=='object')return;for(const [k,v] of Object.entries(o)){if(k.endsWith('Texture')&&v&&Number.isInteger(v.index)){used.add(v.index);refs.push(v);}else visit(v);}}
+ const used=new Set(),refs=new Map();
+ function visit(o){if(!o||typeof o!=='object')return;for(const [k,v] of Object.entries(o)){if(k.endsWith('Texture')&&v&&Number.isInteger(v.index)){used.add(v.index);refs.set(v,v.index);}else visit(v);}}
  for(const m of j.materials||[])visit(m);
  const tm=new Map(),im=new Map(),images=[],textures=[];
  for(const i of [...used].sort((a,b)=>a-b)){const t=j.textures[i];if(!t||!Number.isInteger(t.source)||t.extensions)throw Error('Unsupported texture source during compaction');
  if(!im.has(t.source)){const image=j.images[t.source];if(!image)throw Error('Missing texture image');im.set(t.source,images.push(image)-1);}
  tm.set(i,textures.push({...t,source:im.get(t.source)})-1);}
- for(const ref of refs)ref.index=tm.get(ref.index);
+ for(const [ref,original] of refs)ref.index=tm.get(original);
  j.images=images;j.textures=textures;return j;
 }
