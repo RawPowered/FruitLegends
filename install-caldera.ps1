@@ -16,6 +16,17 @@ $catalog = @(
  @('cliff','Rock_Medium_2.gltf','233555e560a82aea4a9e5b35b2fac1a480794501'),
  @('berry','Bush_Common.gltf','46023123dbdfe3e0b47f4e9408c070ffa79f3f3d')
 )
+# Individual CC0 assets, provenance recorded in THIRD_PARTY_ASSETS.md.
+$ruinCommit = '8d1abb2bc1bb6edfc2a7ba39d97f82efdad15e27'
+$ruinBase = "https://raw.githubusercontent.com/marginsystems/the-lost-storm/$ruinCommit"
+$ruins = @(
+ @('arch','public/models/shore/arch_ruined_broken.glb','0d8b1a0ba65b80e691075c24c53c04e99d7767de'),
+ @('steps','public/models/shore/stone_steps.glb','01e0fab454c926e9c0aa33f2c83f9bbe002d0b13'),
+ @('pillar','public/models/cave/pillar.glb','07796c20b399815c326fd669e4ee2d50f2b72c59'),
+ @('crystal','public/models/cave/crystal_purple.glb','e04493901146903a20833cd398fb8721597eb1fc'),
+ @('crystalCluster','public/models/cave/crystal_cluster.glb','14398159619019824c937ae9a58287e83d8a0325'),
+ @('standingStone','public/models/shore/standing_stone_broad.glb','109ca896e9503199ae5f4f5762aa6db0804bc57a')
+)
 $stage = Join-Path ([IO.Path]::GetTempPath()) ('caldera-' + [guid]::NewGuid())
 New-Item -ItemType Directory -Path $stage | Out-Null
 function Download-Asset([string]$name,[string]$dest) {
@@ -43,13 +54,25 @@ try {
   }
   Write-Host "Verified $key" -ForegroundColor Green
  }
+ foreach ($entry in $ruins) {
+  $key,$source,$sha = $entry
+  $dest = Join-Path $stage $key
+  New-Item -ItemType Directory -Path $dest | Out-Null
+  $p = Join-Path $dest "$key.glb"
+  Invoke-WebRequest -UseBasicParsing -Uri "$ruinBase/$source" -OutFile $p
+  $actual = (& git hash-object -- $p).Trim()
+  if ($LASTEXITCODE -ne 0 -or $actual -ne $sha) { throw "Ruin model hash mismatch: $key" }
+  $bytes = [IO.File]::ReadAllBytes($p)
+  if ($bytes.Length -lt 20 -or $bytes.Length -gt 25000000 -or [Text.Encoding]::ASCII.GetString($bytes,0,4) -ne 'glTF') { throw "Invalid GLB: $key" }
+  Write-Host "Verified $key" -ForegroundColor Green
+ }
  $target = Join-Path $PSScriptRoot 'public/art/caldera'
  New-Item -ItemType Directory -Force -Path $target | Out-Null
- foreach ($entry in $catalog) {
+ foreach ($entry in ($catalog + $ruins)) {
   $dest = Join-Path $target $entry[0]
   New-Item -ItemType Directory -Force -Path $dest | Out-Null
   Copy-Item -Path (Join-Path (Join-Path $stage $entry[0]) '*') -Destination $dest -Force
  }
- @{schema=1;source='Quaternius Stylized Nature MegaKit / FreeModels mirror';commit=$commit;license='CC0-1.0';models=@($catalog | ForEach-Object {$_[0]})} | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $target 'manifest.json') -Encoding Ascii
- Write-Host 'Caldera nature pack staged. Reload the game.' -ForegroundColor Green
+ @{schema=1;source='Quaternius Stylized Nature MegaKit / FreeModels mirror';commit=$commit;license='CC0-1.0';ruinCommit=$ruinCommit;models=@(($catalog + $ruins) | ForEach-Object {$_[0]})} | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $target 'manifest.json') -Encoding Ascii
+ Write-Host 'Caldera nature and ruins staged. Reload the game.' -ForegroundColor Green
 } finally { Remove-Item -LiteralPath $stage -Recurse -Force -ErrorAction SilentlyContinue }

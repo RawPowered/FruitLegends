@@ -1,5 +1,5 @@
 import {loadTropics} from './tropics.js';
-import {CALDERA,dressCaldera,loadCalderaAssets} from './caldera.js';
+import {CALDERA,dressCaldera,loadCalderaAssets,buildCalderaFortification} from './caldera.js';
 import {loadProduction,instantiateProduction,actorKey} from './production-art.js';
 import {createPointer,chooseTarget,boundedPoint,POINTER_RULES} from './pointer.js';
 import {createFruitCombatArt,POWER_COLORS,ammoKind} from './fruit-combat-art.js';
@@ -14,7 +14,7 @@ import {canRank,rankCap,purchaseQuote,itemById,skillDescription} from './progres
 import {installContactShadows,installOptionalAO} from './art-rendering.js';
 
 
-import {buildFruitFortification} from './fruit-fortifications.js';
+
 import {loadOrchardHDR} from './orchard-lighting.js';
 
 
@@ -70,7 +70,7 @@ function assetStatus(){$('assetStatus').textContent='CALDERA · '+importedGarden
 function makeView(u){
  const root=new B.TransformNode('unit'+u.id,scene);let structureGem=null,customArt=null;
  if(['hero','minion','wild','boss','summon'].includes(u.kind)){customArt=instantiateProduction(B,scene,production,u,root,shadows);if(!customArt){if(trial&&u.kind==='hero'&&production.entries.has(actorKey(u)))assetStatus();customArt=createSculptedArt(B,scene,{u,root,mat,shadows,qualityName});}}
- else structureGem=buildFruitFortification(B,scene,{root,u,mat,shadows,art:environment,teamMaterial:teamMat(u)});
+ else structureGem=buildCalderaFortification(B,scene,{root,u,mat,shadows,assets:calderaAssets});
  const ring=B.MeshBuilder.CreateTorus('ring',{diameter:(u.radius+.16)*2,thickness:u.id===p.id?.055:.022,tessellation:32},scene);ring.parent=root;ring.position.y=.12;ring.material=teamMat(u);ring.isPickable=false;
  const label=document.createElement('div');label.className='unit '+(u.team===2?'neutral':u.team!==p.team?'enemy':'ally')+' '+u.kind;const title=document.createElement('span'),track=document.createElement('i'),fill=document.createElement('b');track.append(fill);label.append(title,track);labels.append(label);
  const v={root,structureGem,customArt,ring,label,title,fill,x:u.x,z:u.z,attack:0,hit:0,stride:0};root.position=V(u.x,0,u.z);views.set(u.id,v);return v;

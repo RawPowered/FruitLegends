@@ -37,7 +37,8 @@ export const ASSETS=Object.freeze({
   canopy:'CommonTree_3.gltf',twisted:'TwistedTree_2.gltf',fern:'Fern_1.gltf',
   bush:'Bush_Common_Flowers.gltf',flowers:'Flower_4_Group.gltf',
   broadleaf:'Plant_7_Big.gltf',groundleaf:'Grass_Common_Short.gltf',
-  cliff:'Rock_Medium_2.gltf',berry:'Bush_Common.gltf'
+  cliff:'Rock_Medium_2.gltf',berry:'Bush_Common.gltf',
+  arch:'arch.glb',steps:'steps.glb',pillar:'pillar.glb',crystal:'crystal.glb',crystalCluster:'crystalCluster.glb',standingStone:'standingStone.glb'
 });
 export async function loadCalderaAssets(B,scene,tropics,pack){
   const containers=new Map([...pack.containers,...tropics.containers]);
@@ -143,7 +144,46 @@ export function dressCaldera(B,scene,{ground,mat,lanes,mode,qualityName,quality,
       counts.imported++;if(p.wind)wind.push({root,phase:rnd()*6.28,strength:p.wind});
     }catch(e){root.dispose();missing.add(p.type);console.warn('Caldera asset failed',key,e);}
   }
+  // Architectural kit: monumental silhouettes beyond the playable limits; interior standing stones only on existing obstacle anchors.
+  function monument(key,x,z,height,angle=0){
+    if(!assets.containers.has(key)){missing.add(key);return;}
+    const root=new B.TransformNode('caldera ruin '+key,scene);
+    try{const art=instantiateArt(B,scene,assets,key,root,height,shadows);if(!art){root.dispose();missing.add(key);return;}
+      root.position.set(x,terrainHeight(x,z,lanes,mode),z);root.rotation.y=angle;counts.imported++;
+    }catch(e){root.dispose();missing.add(key);console.warn('Caldera ruin failed',key,e);}
+  }
+  for(const side of [-1,1]){
+    for(const z of [-7,7])monument('arch',side*24.6,z,3.8,side*Math.PI/2);
+    monument('steps',side*25.4,0,1.3,side*Math.PI/2);
+    for(const x of [-16,-8,8,16])monument('pillar',x,side*18.2,2.75,0);
+    if(mode!=='duel')monument('arch',side*4.5,side*18.6,3.3,side*Math.PI);
+  }
+  for(const [i,o] of forest.entries())if(i%6===0)monument('standingStone',o.x,o.z,1.05,i*2.4);
   return {counts,missing,tick(t){for(const s of wind){s.root.rotation.z=Math.sin(t*1.15+s.phase)*s.strength;s.root.rotation.x=Math.cos(t*.77+s.phase)*s.strength*.65;}
     for(const sh of fluids){sh.setFloat('time',t);sh.setVector3('eye',camera.position);}},
     status:()=> 'CALDERA · '+fluids.length+' FLUID SHADERS'+(missing.size?' · MISSING '+[...missing].join(', '):'')};
+}
+
+// New crystal objective kit. Imported meshes are the preferred silhouette; a neutral
+// temporary stone plinth is used only when local assets are not yet staged.
+export function buildCalderaFortification(B,scene,{root,u,mat,shadows,assets}){
+  const core=u.kind==='core',color=u.team?'#ff4b38':'#46cfff',stone=mat('caldera objective stone','#666c71',0,.83);
+  const gemMat=mat('caldera faction crystal',color,.12,.22);
+  const tint=B.Color3.FromHexString(color);gemMat.emissiveColor=tint.scale(.55);
+  const add=(mesh,m,y)=>{mesh.parent=root;mesh.position.y=y;mesh.material=m;mesh.isPickable=false;mesh.receiveShadows=true;shadows.addShadowCaster(mesh);return mesh;};
+  const deck=add(B.MeshBuilder.CreateCylinder('temple objective plinth',{height:.22,diameter:core?2.6:1.75,tessellation:32},scene),stone,.11);
+  add(B.MeshBuilder.CreateTorus('faction temple inlay',{diameter:core?2.12:1.44,thickness:.055,tessellation:48},scene),gemMat,.24);
+  const pillar=new B.TransformNode('objective pillar anchor',scene);pillar.parent=root;
+  let imported=null;
+  try{if(assets.containers.has('pillar'))imported=instantiateArt(B,scene,assets,'pillar',pillar,core?1.0:1.75,shadows);}catch(e){console.warn('Objective pillar fallback',e);}
+  pillar.position.y=.22;
+  if(!imported)add(B.MeshBuilder.CreateCylinder('temporary temple pedestal',{height:core?.8:1.55,diameterBottom:core?1.4:.86,diameterTop:core?1.1:.60,tessellation:8},scene),stone,core?.65:1.03);
+  const gem=new B.TransformNode('caldera faction heart',scene);gem.parent=root;
+  let art=null;try{
+    if(assets.containers.has('crystal'))art=instantiateArt(B,scene,assets,'crystal',gem,core?1.5:.72,shadows,true);
+    if(art)for(const m of art.anchor.getChildMeshes(false)){if(m.getTotalVertices())m.material=gemMat;}
+  }catch(e){console.warn('Objective crystal fallback',e);}
+  if(!art){const crystal=B.MeshBuilder.CreatePolyhedron('temporary crystal',{type:1,size:core?.63:.32},scene);crystal.scaling.y=1.8;crystal.parent=gem;crystal.position.y=core?.75:.36;crystal.material=gemMat;crystal.isPickable=false;}
+  gem.position.y=core?1.22:1.97;
+  return gem;
 }
