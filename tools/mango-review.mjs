@@ -17,7 +17,7 @@ try{
  const evidence=[];
  for(const [view,pose,phase] of [['front','idle',.25],['threeQuarter','idle',.25],['rear','idle',.25],['side','idle',.25],['face','idle',.25],['game','idle',.25],['threeQuarter','walk',.3],['threeQuarter','attack',.45],['threeQuarter','cast',.5],['rear','walk',.6]]){
  console.log('Capturing '+view+' / '+pose+' / '+phase);const info=await page.evaluate(async ([v,p,t])=>Promise.race([window.__mangoReview.capture(v,p,t),new Promise((_,reject)=>setTimeout(()=>reject(Error('Scene capture timed out')),45000))]),[view,pose,phase]);
- if(!/Golden Blade v10/.test(info.source))throw Error('Unexpected candidate: '+info.source);
+ if(!/Golden Blade v11/.test(info.source))throw Error('Unexpected candidate: '+info.source);
  const file=view+'-'+pose+'-'+phase+'.png';await page.screenshot({path:out+'/'+file,timeout:90000});evidence.push({...info,file});await writeFile(out+'/evidence.json',JSON.stringify({evidence,errors},null,2));
  }
  await writeFile(out+'/evidence.json',JSON.stringify({evidence,errors},null,2));

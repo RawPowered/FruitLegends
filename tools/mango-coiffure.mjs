@@ -16,17 +16,17 @@ export function hairline(angle){
  const f=Math.sin(angle),side=Math.abs(Math.cos(angle));
  return f>=0?.054+.042*f**1.5+.006*Math.cos(angle)*f+.003*Math.cos(angle*3):.018+.034*side**1.6;
 }
-export function scalpPoint(angle,t,relief=0){
+export function scalpPoint(angle,t,relief=0,sampler=null){
  t=clamp(t,0,1);const y=hairline(angle)+(.145-hairline(angle))*Math.sin(t*Math.PI/2),[w,back,fore]=scalpProfile(y),f=Math.sin(angle),x=Math.cos(angle);
  const clearance=(.0035+.0018*Math.sin(Math.PI*t))*(1-.88*t)+relief;
  const center=(fore+back)*.5,r=(fore-back)*.5;
- return [x*(w+clearance),y+clearance*.32,center+f*(r+clearance)];
+ const hit=sampler?.radial(angle,y);if(hit!==null&&hit!==undefined){const fitted=hit+clearance+.003;return [x*fitted,y+clearance*.32,-.006+f*fitted];}return [x*(w+clearance),y+clearance*.32,center+f*(r+clearance)];
 }
 // Swept crown locks: flattened ridges hugging the measured scalp, with roots
 // spaced around the hairline and gathered toward the rear of the crown.
-export function crownLock(index,count,t,u){
+export function crownLock(index,count,t,u,sampler=null){
  const theta=index/count*tau,drift=.14*Math.sin(theta)+.24*Math.cos(theta),a=theta+drift*t+.06*Math.sin(Math.PI*t);
  const width=(tau/count)*.51*(1-.74*t),angle=a+u*width;
  const lift=(.001+.006*Math.sin(Math.PI*t)**.75)*(1-u*u);
- return scalpPoint(angle,.05+.84*t,lift);
+ return scalpPoint(angle,.05+.84*t,lift,sampler);
 }

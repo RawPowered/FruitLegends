@@ -4,12 +4,13 @@ import {fileURLToPath,pathToFileURL} from 'node:url';
 import {spawnSync} from 'node:child_process';
 import {parseGLB,encodeGLB} from './prepare-dragon.mjs';
 import {canonical} from './prepare-champions.mjs';
+import {createBodySampler} from './mango-body-fit.mjs';
 import {scalpPoint,crownLock} from './mango-coiffure.mjs';
 import {bladeSections} from './mango-blade.mjs';
 import {tailorBody} from './mango-tailoring.mjs';
 import {inspectGLB} from './production-glb.mjs';
-export const REVISION='golden-blade-10';
-export const PALETTE={gold:[[.94,.55,.115],.67,.25],edge:[[1,.83,.37],.60,.20],dark:[[.037,.025,.021],.08,.59],ivory:[[.91,.87,.78],.23,.34],leaf:[[.13,.34,.035],.22,.36],silk:[[1,.31,.025],0,.42],silkShade:[[.71,.13,.013],0,.48],filigree:[[1,.74,.22],.38,.32],bronze:[[.30,.12,.035],.65,.36],bladeMetal:[[.95,.54,.10],.78,.24],bladeEdge:[[1,.81,.25],.34,.23,[.85,.33,.028]],nectar:[[1,.46,.025],.28,.22,[.70,.18,.012]],gem:[[.08,.57,.13],.32,.19,[.015,.11,.012]],hair:[[.64,.155,.025],.03,.37],hairLight:[[.94,.37,.075],.03,.33],hairDark:[[.38,.079,.012],.03,.43],amber:[[1,.36,.025],.28,.20,[.12,.025,.001]],petal:[[.94,.79,.52],.05,.42],tabard:[[.93,.85,.69],.02,.55],cloth:[[.055,.035,.028],.03,.68]};
+export const REVISION='golden-blade-11';
+export const PALETTE={gold:[[.94,.55,.115],.67,.25],edge:[[1,.83,.37],.60,.20],dark:[[.037,.025,.021],.08,.59],ivory:[[.91,.87,.78],.23,.34],leaf:[[.105,.27,.022],.28,.34],silk:[[1,.31,.025],0,.42],silkShade:[[.71,.13,.013],0,.48],filigree:[[1,.74,.22],.38,.32],bronze:[[.30,.12,.035],.65,.36],bladeMetal:[[.95,.54,.10],.78,.24],bladeEdge:[[1,.81,.25],.34,.23,[.85,.33,.028]],nectar:[[1,.46,.025],.28,.22,[.70,.18,.012]],gem:[[.045,.34,.08],.38,.18,[.008,.05,.005]],hair:[[.64,.155,.025],.03,.37],hairLight:[[.94,.37,.075],.03,.33],hairDark:[[.38,.079,.012],.03,.43],amber:[[1,.36,.025],.28,.20,[.12,.025,.001]],petal:[[.94,.79,.52],.05,.42],tabard:[[.93,.85,.69],.02,.55],cloth:[[.055,.035,.028],.03,.68]};
 const add=(a,b)=>a.map((x,i)=>x+b[i]),sub=(a,b)=>a.map((x,i)=>x-b[i]),mul=(a,s)=>a.map(x=>x*s),dot=(a,b)=>a.reduce((n,x,i)=>n+x*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],len=a=>Math.hypot(...a);
 const unit=a=>{const n=len(a);if(!Number.isFinite(n)||n<1e-9)throw Error('Degenerate rig axis');return mul(a,1/n);};
 const mix=(a,b,t)=>add(mul(a,1-t),mul(b,t));
@@ -51,7 +52,7 @@ export function buildEquipment(asset,{armorScale=1,swordAngle=0,weaponOnly=false
  const j=structuredClone(asset.j);if(j.extras?.fruitLegendsMango)throw Error('Start with original anime-trial GLB');
  if(j.buffers.length!==1)throw Error('Expected one self-contained buffer');
  const f=rigFrame(j),{up,left,front,height:h,p,get}=f,groups=new Map(),meshWorld=f.world(f.meshNode);
- let motionPart=null,uvQuad=null;
+ let motionPart=null,uvQuad=null;const bodyFit=tailored?createBodySampler(asset,f):null;
  const sc=h*armorScale,at=(o,x,y,z)=>add(o,add(mul(left,x*sc),add(mul(up,y*sc),mul(front,z*sc))));
  function tri(mat,bone,a,b,c,normals,uvs){const pts=[a,b,c].map(v=>inversePoint(meshWorld,v)),n=cross(sub(pts[1],pts[0]),sub(pts[2],pts[0]));if(len(n)<1e-12)return;const normal=unit(n),g=groups.get(mat)||{pos:[],nor:[],joints:[],weights:[],motion:[],clothMotion:[],colors:[],uv:[]};groups.set(mat,g);for(let i=0;i<pts.length;i++){const v=pts[i];g.pos.push(...v);const n=normals?.[i];g.nor.push(...(n?unit(meshWorld.a.map(x=>dot(x,n))):normal));const bind=[a,b,c][i],hip=p('hips'),head=p('head'),y=dot(sub(bind,motionPart==='hair'?head:hip),up)/sc;
  if(motionPart==='cloth'){const t=Math.max(0,Math.min(1,(-y-.02)/.13));const w=t*t*(3-2*t);g.joints.push(get('hips').i,get(bone).i,0,0);g.weights.push(1-w,w,0,0);}else{g.joints.push(get(bone).i,0,0,0);g.weights.push(1,0,0,0);}
@@ -115,8 +116,8 @@ export function buildEquipment(asset,{armorScale=1,swordAngle=0,weaponOnly=false
  if(!tailored){/* Embroidery is authored in the Mango silk texture for the fitted clone. */}
  if(tailored){
  // Front split tabard panels are rooted in the belt and curve along each thigh.
- const frontOrigin=at(hip,sign*.060,.045,.069);
- const panel=(t,u,raise=0)=>{const w=.035*(1-.78*t)+.006;return at(frontOrigin,sign*.021*t+u*w,-.225*t-.013*u*u*t,.015*Math.sin(Math.PI*t)+.009*Math.cos(u*Math.PI)*Math.sin(t*Math.PI)+raise);};
+ // The tabard uses a source-surface projection rather than a free-floating plane.
+ const panel=(t,u,raise=0)=>{const w=.035*(1-.62*t)+.006,x=sign*(.060+.023*t)+u*w,y=.045-.225*t-.013*u*u*t,z=.069+.012*Math.sin(Math.PI*t)+.007*Math.cos(u*Math.PI)*Math.sin(t*Math.PI),surface=bodyFit.depth(x,y);return at(hip,x,y,Math.max(z,surface===null?z:surface+.015)+raise);};
  const grid=Array.from({length:15},(_,i)=>Array.from({length:9},(_,k)=>panel(i/14,k/4-1)));
  for(let i=0;i<14;i++)for(let k=0;k<8;k++){patchUV(i,k,14,8);quad(k===0||k===7||i===13?'edge':'tabard',thigh,grid[i][k],grid[i][k+1],grid[i+1][k+1],grid[i+1][k]);}
  // Tabard botanical embroidery is baked in its dedicated UV texture.
@@ -125,14 +126,14 @@ export function buildEquipment(asset,{armorScale=1,swordAngle=0,weaponOnly=false
  }
  // Sculpted dome with raised hairline: exposed eyes, brows and cheeks.
  const head=p('head'),hairRows=[],hairNormals=[],segments=40;
- for(let i=0;i<=12;i++){const t=i/12,row=[],ns=[];for(let k=0;k<=segments;k++){const a=k/segments*Math.PI*2,xyz=tailored?scalpPoint(a,t):[Math.cos(a)*.057*Math.max(.004,Math.cos(t*Math.PI/2)),.04+.103*Math.sin(t*Math.PI/2),-.011+Math.sin(a)*.065*Math.max(.004,Math.cos(t*Math.PI/2))];row.push(at(head,...xyz));const q=unit([xyz[0]/.053,(xyz[1]-.071)/.072,(xyz[2]+.006)/.065]);ns.push(unit(add(add(mul(left,q[0]),mul(up,q[1])),mul(front,q[2]))));}hairRows.push(row);hairNormals.push(ns);}
+ for(let i=0;i<=12;i++){const t=i/12,row=[],ns=[];for(let k=0;k<=segments;k++){const a=k/segments*Math.PI*2,xyz=tailored?scalpPoint(a,t,0,bodyFit):[Math.cos(a)*.057*Math.max(.004,Math.cos(t*Math.PI/2)),.04+.103*Math.sin(t*Math.PI/2),-.011+Math.sin(a)*.065*Math.max(.004,Math.cos(t*Math.PI/2))];row.push(at(head,...xyz));const q=unit([xyz[0]/.053,(xyz[1]-.071)/.072,(xyz[2]+.006)/.065]);ns.push(unit(add(add(mul(left,q[0]),mul(up,q[1])),mul(front,q[2]))));}hairRows.push(row);hairNormals.push(ns);}
  for(let i=0;i<12;i++)for(let k=0;k<segments;k++){patchUV(i,k,12,segments);smoothQuad('hair','head',hairRows[i][k],hairRows[i][k+1],hairRows[i+1][k+1],hairRows[i+1][k],hairNormals[i][k],hairNormals[i][k+1],hairNormals[i+1][k+1],hairNormals[i+1][k]);}
  if(tailored){
  // Swept sculpted crown sections replace the helmet-like smooth dome silhouette.
  const count=16,steps=12,cols=5;
  for(let n=0;n<count;n++){
  const rows=[],normals=[];
- for(let i=0;i<=steps;i++){const t=i/steps,row=[],nr=[];for(let k=0;k<=cols;k++){const u=k/cols*2-1,q=crownLock(n,count,t,u);row.push(at(head,...q));const norm=unit([q[0]/.053,(q[1]-.071)/.072,(q[2]+.006)/.065]);nr.push(unit(add(add(mul(left,norm[0]),mul(up,norm[1])),mul(front,norm[2]))));}rows.push(row);normals.push(nr);}
+ for(let i=0;i<=steps;i++){const t=i/steps,row=[],nr=[];for(let k=0;k<=cols;k++){const u=k/cols*2-1,q=crownLock(n,count,t,u,bodyFit);row.push(at(head,...q));const norm=unit([q[0]/.053,(q[1]-.071)/.072,(q[2]+.006)/.065]);nr.push(unit(add(add(mul(left,norm[0]),mul(up,norm[1])),mul(front,norm[2]))));}rows.push(row);normals.push(nr);}
  for(let i=0;i<steps;i++)for(let k=0;k<cols;k++){patchUV(i,k,steps,cols);smoothQuad(n%5===0?'hairLight':'hair','head',rows[i][k],rows[i][k+1],rows[i+1][k+1],rows[i+1][k],normals[i][k],normals[i][k+1],normals[i+1][k+1],normals[i+1][k]);}
  }
  }

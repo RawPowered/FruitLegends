@@ -1,0 +1,3 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {sliceTriangle,radialHit,projectedDepth} from '../tools/mango-body-fit.mjs';
+test('horizontal scalp slice intersects a radial ray at source boundary',()=>{const seg=sliceTriangle([[.1,0,-.106],[.1,0,.094],[.1,.2,-.006]],.1);assert.ok(seg);assert.ok(Math.abs(radialHit(seg,0)-.1)<1e-9);assert.equal(radialHit(seg,Math.PI),null);});
+test('front surface projection interpolates triangle depth and rejects outside points',()=>{const t=[[0,0,.1],[1,0,.2],[0,1,.3]];assert.ok(Math.abs(projectedDepth(t,.25,.25)-.175)<1e-9);assert.equal(projectedDepth(t,1,1),null);});
