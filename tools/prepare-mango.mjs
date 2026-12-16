@@ -4,10 +4,11 @@ import {fileURLToPath,pathToFileURL} from 'node:url';
 import {spawnSync} from 'node:child_process';
 import {parseGLB,encodeGLB} from './prepare-dragon.mjs';
 import {canonical} from './prepare-champions.mjs';
+import {scalpPoint,crownLock} from './mango-coiffure.mjs';
 import {bladeSections} from './mango-blade.mjs';
 import {tailorBody} from './mango-tailoring.mjs';
 import {inspectGLB} from './production-glb.mjs';
-export const REVISION='golden-blade-09';
+export const REVISION='golden-blade-10';
 export const PALETTE={gold:[[.94,.55,.115],.67,.25],edge:[[1,.83,.37],.60,.20],dark:[[.037,.025,.021],.08,.59],ivory:[[.91,.87,.78],.23,.34],leaf:[[.13,.34,.035],.22,.36],silk:[[1,.31,.025],0,.42],silkShade:[[.71,.13,.013],0,.48],filigree:[[1,.74,.22],.38,.32],bronze:[[.30,.12,.035],.65,.36],bladeMetal:[[.95,.54,.10],.78,.24],bladeEdge:[[1,.81,.25],.34,.23,[.85,.33,.028]],nectar:[[1,.46,.025],.28,.22,[.70,.18,.012]],gem:[[.08,.57,.13],.32,.19,[.015,.11,.012]],hair:[[.64,.155,.025],.03,.37],hairLight:[[.94,.37,.075],.03,.33],hairDark:[[.38,.079,.012],.03,.43],amber:[[1,.36,.025],.28,.20,[.12,.025,.001]],petal:[[.94,.79,.52],.05,.42],tabard:[[.93,.85,.69],.02,.55],cloth:[[.055,.035,.028],.03,.68]};
 const add=(a,b)=>a.map((x,i)=>x+b[i]),sub=(a,b)=>a.map((x,i)=>x-b[i]),mul=(a,s)=>a.map(x=>x*s),dot=(a,b)=>a.reduce((n,x,i)=>n+x*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],len=a=>Math.hypot(...a);
 const unit=a=>{const n=len(a);if(!Number.isFinite(n)||n<1e-9)throw Error('Degenerate rig axis');return mul(a,1/n);};
@@ -104,8 +105,8 @@ export function buildEquipment(asset,{armorScale=1,swordAngle=0,weaponOnly=false
  if(!tailored)shell('dark',shin,p(shin),b,y,w,[[.015,.054,.051],[n*.45,.052,.048],[n*.91,.038,.038],[n*1.02,.040,.040]],24);
  const ankle=p(foot),toe=f.bones.has(side+'Toes')?p(side+'Toes'):add(ankle,mul(front,.082*sc)),fl=len(sub(toe,ankle))/sc;
  const fa=unit(sub(toe,ankle));let sa=cross(up,fa);if(len(sa)<.01)sa=left;sa=unit(sa);const va=unit(cross(fa,sa));
- if(!tailored)shell('dark',foot,ankle,fa,sa,va,[[-.038,.030,.034],[0,.044,.041],[fl*.65,.047,.028],[fl*1.25,.037,.019],[fl*1.45,.007,.007]],24);else {const o=at(ankle,0,-.027,.049);shell('dark',foot,o,front,left,up,[[-.087,.027,.022],[-.067,.037,.035],[-.025,.040,.036],[.035,.042,.028],[.073,.032,.020],[.091,.003,.005]],24);shell('gold',foot,o,up,left,front,[[-.020,.042,.092],[-.014,.044,.094],[-.008,.042,.093]],28);leaf(foot,at(ankle,0,.005,.008),left,front,up,.127,.080,'ivory');}
- if(!tailored)leaf(foot,at(ankle,0,-.016,.022),left,front,up,.095,.075,'gold');else for(let i=0;i<3;i++)leaf(foot,at(ankle,0,-.006-i*.006,.039+i*.024),left,front,up,.040,.065-i*.006,'gold');
+ if(!tailored)shell('dark',foot,ankle,fa,sa,va,[[-.038,.030,.034],[0,.044,.041],[fl*.65,.047,.028],[fl*1.25,.037,.019],[fl*1.45,.007,.007]],24);else {const s=side==='left'?1:-1,o=at(ankle,s*.006,-.032,.046);shell('dark',foot,o,front,left,up,[[-.079,.015,.019],[-.061,.025,.026],[-.031,.030,.030],[.013,.033,.025],[.049,.035,.018],[.073,.026,.013],[.081,.003,.004]],28);shell('bronze',foot,o,up,left,front,[[-.018,.034,.080],[-.014,.037,.083],[-.010,.034,.079]],28);leaf(foot,at(ankle,s*.006,-.012,.032),left,front,up,.080,.059,'gold');}
+ if(!tailored)leaf(foot,at(ankle,0,-.016,.022),left,front,up,.095,.075,'gold');else for(let i=0;i<2;i++)leaf(foot,at(ankle,(side==='left'?1:-1)*.006,-.010-i*.006,.029+i*.026),left,front,up,.035,.045-i*.005,'edge');
  const sign=side==='left'?1:-1,origin=at(hip,sign*.075,.046,-.058);
  motionPart='cloth';
  const fabric=(t,u,offset=0)=>{const w=.074*Math.sin(Math.PI*(.23+.74*t))+.006;return at(origin,sign*(.014+.059*Math.sin(t*2.5))*t+u*w,-.414*t+.025*u*u*t,-.014-.062*Math.sin(t*Math.PI*.8)-.018*Math.cos(u*Math.PI*2)*Math.sin(Math.PI*t*.86)-offset);};
@@ -124,8 +125,17 @@ export function buildEquipment(asset,{armorScale=1,swordAngle=0,weaponOnly=false
  }
  // Sculpted dome with raised hairline: exposed eyes, brows and cheeks.
  const head=p('head'),hairRows=[],hairNormals=[],segments=40;
- for(let i=0;i<=12;i++){const t=i/12,row=[],ns=[];for(let k=0;k<=segments;k++){const a=k/segments*Math.PI*2,frontness=Math.max(0,Math.sin(a)),base=.002+.106*frontness**2,yy=base+(.143-base)*Math.sin(t*Math.PI/2),radius=Math.max(.004,Math.cos(t*Math.PI/2));row.push(at(head,Math.cos(a)*.057*radius,yy,-.011+Math.sin(a)*.065*radius));ns.push(unit(add(add(mul(left,Math.cos(a)*radius),mul(front,Math.sin(a)*radius)),mul(up,Math.sin(t*Math.PI/2)))));}hairRows.push(row);hairNormals.push(ns);}
+ for(let i=0;i<=12;i++){const t=i/12,row=[],ns=[];for(let k=0;k<=segments;k++){const a=k/segments*Math.PI*2,xyz=tailored?scalpPoint(a,t):[Math.cos(a)*.057*Math.max(.004,Math.cos(t*Math.PI/2)),.04+.103*Math.sin(t*Math.PI/2),-.011+Math.sin(a)*.065*Math.max(.004,Math.cos(t*Math.PI/2))];row.push(at(head,...xyz));const q=unit([xyz[0]/.053,(xyz[1]-.071)/.072,(xyz[2]+.006)/.065]);ns.push(unit(add(add(mul(left,q[0]),mul(up,q[1])),mul(front,q[2]))));}hairRows.push(row);hairNormals.push(ns);}
  for(let i=0;i<12;i++)for(let k=0;k<segments;k++){patchUV(i,k,12,segments);smoothQuad('hair','head',hairRows[i][k],hairRows[i][k+1],hairRows[i+1][k+1],hairRows[i+1][k],hairNormals[i][k],hairNormals[i][k+1],hairNormals[i+1][k+1],hairNormals[i+1][k]);}
+ if(tailored){
+ // Swept sculpted crown sections replace the helmet-like smooth dome silhouette.
+ const count=16,steps=12,cols=5;
+ for(let n=0;n<count;n++){
+ const rows=[],normals=[];
+ for(let i=0;i<=steps;i++){const t=i/steps,row=[],nr=[];for(let k=0;k<=cols;k++){const u=k/cols*2-1,q=crownLock(n,count,t,u);row.push(at(head,...q));const norm=unit([q[0]/.053,(q[1]-.071)/.072,(q[2]+.006)/.065]);nr.push(unit(add(add(mul(left,norm[0]),mul(up,norm[1])),mul(front,norm[2]))));}rows.push(row);normals.push(nr);}
+ for(let i=0;i<steps;i++)for(let k=0;k<cols;k++){patchUV(i,k,steps,cols);smoothQuad(n%5===0?'hairLight':'hair','head',rows[i][k],rows[i][k+1],rows[i+1][k+1],rows[i+1][k],normals[i][k],normals[i][k+1],normals[i+1][k+1],normals[i+1][k]);}
+ }
+ }
  function spline(points,t){const x=t*(points.length-1),i=Math.min(points.length-2,Math.floor(x)),u=x-i,p0=points[Math.max(0,i-1)],p1=points[i],p2=points[i+1],p3=points[Math.min(points.length-1,i+2)];return p1.map((v,k)=>.5*((2*v)+(-p0[k]+p2[k])*u+(2*p0[k]-5*v+4*p2[k]-p3[k])*u*u+(-p0[k]+3*v-3*p2[k]+p3[k])*u*u*u));}
  function strand(points,radii,mat,steps=20,sides=10){
  const centers=Array.from({length:steps+1},(_,i)=>at(head,...spline(points,i/steps))),rings=[],ns=[];
@@ -133,10 +143,10 @@ export function buildEquipment(asset,{armorScale=1,swordAngle=0,weaponOnly=false
  for(let i=0;i<steps;i++)for(let k=0;k<sides;k++){patchUV(i,k,steps,sides);smoothQuad(mat,'head',rings[i][k],rings[i][k+1],rings[i+1][k+1],rings[i+1][k],ns[i][k],ns[i][k+1],ns[i+1][k+1],ns[i+1][k]);}
  }
  motionPart='hair';for(let i=0;i<11;i++){const t=(i-5)/5,sw=.019*Math.sin(t*2.5),curl=.017*Math.sin(t*3.2);strand([[t*.015,.126,-.040],[t*.021+.010,.152+.020*Math.cos(t*1.9),-.068],[t*.034+.027,.150+.012*Math.cos(t*2.1),-.115],[t*.047+.036,.095+sw,-.157],[t*.053+.040,-.005+sw,-.178],[t*.063+.035,-.108+sw,-.155],[t*.078+.018+curl,-.215+sw-.025*Math.cos(t*2.6),-.115-.032*Math.sin(t*2.2)],[t*.091+.005+curl,-.245+sw,-.083-.026*Math.sin(t*2.2)]],[.010,.018,.022,.024,.020,.013,.007,.0008],i%5===0?'hairLight':i===5?'hairDark':'hair',18,9);}if(tailored){for(const sign of [-1,1])strand([[sign*.022,.132,-.064],[sign*.049,.145,-.104],[sign*.071,.088,-.157],[sign*.090,-.025,-.179],[sign*.112,-.141,-.131],[sign*.096,-.224,-.089]],[.007,.011,.012,.009,.004,.0006],'hairLight',16,7);}motionPart=null;
- for(const sign of [-1,1])for(let i=0;i<4;i++){const q=i*.006;strand([[sign*.007,.137,.015],[sign*(.027+q),.131,.044],[sign*(.047+q),.112,.051],[sign*(.063+q),.076,.045],[sign*(.067+q),.030,.027],[sign*(.060+q),-.013-(sign===1?.025:0),.010]],[.008,.012,.013,.011,.007,.0007],i===2?'hairLight':'hair',16,9);}
+ for(const sign of [-1,1])for(let i=0;i<4;i++){const q=i*.004;strand([[sign*.006,.139,.018],[sign*(.024+q),.130,.043],[sign*(.040+q),.112,.058],[sign*(.052+q),.083,.054],[sign*(.057+q),.043,.039],[sign*(.052+q),.006-(sign===1?.017:0),.015]],[.006,.010,.012,.009,.006,.0007],i===2?'hairLight':'hair',16,9);}
  shell('gold','head',at(head,0,.13,-.066),up,left,front,[[0,.022,.023],[.003,.025,.026],[.010,.025,.026],[.013,.022,.023]],24);
  // Golden blossom and leaf ornament, offset from the face.
- const flower=at(head,.045,.135,.052),fn=unit(add(mul(left,.55),front)),fu=unit(cross(fn,up));for(let i=0;i<5;i++){const a=i*Math.PI*2/5,dir=unit(add(mul(up,Math.cos(a)),mul(fu,Math.sin(a))));leaf('head',flower,unit(cross(fn,dir)),dir,fn,.028,.025,'petal');}gem('head',add(flower,mul(fn,.009*sc)),fu,up,fn,.009,.011,'amber');for(const sign of [-1,1])oval('gold','head',at(head,sign*.060,.023,.002),front,up,.012,.018,.0025);
+ const flower=at(head,.045,.121,.063),fn=unit(add(mul(left,.45),front)),fu=unit(cross(fn,up));for(let i=0;i<5;i++){const a=i*Math.PI*2/5,dir=unit(add(mul(up,Math.cos(a)),mul(fu,Math.sin(a))));leaf('head',flower,unit(cross(fn,dir)),dir,fn,.025,.023,'petal');}gem('head',add(flower,mul(fn,.009*sc)),fu,up,fn,.007,.008,'amber');for(const sign of [-1,1])oval('gold','head',at(head,sign*.060,.023,.002),front,up,.012,.018,.0025);
 
  }
 
@@ -160,7 +170,7 @@ export function buildEquipment(asset,{armorScale=1,swordAngle=0,weaponOnly=false
  for(const [side,sign] of [['left',1],['right',-1]]){
  const shoulder=side+'UpperArm',elbow=side+'LowerArm',hand=side+'Hand',thigh=side+'UpperLeg',shin=side+'LowerLeg',foot=side+'Foot';
  const [ua,ux,uz]=frame(p(shoulder),p(elbow)),[fa,fx,fz]=frame(p(elbow),p(hand)),[la,lx,lz]=frame(p(shin),p(foot)),sz=sign===1?1:.66;
- shell('gold',shoulder,p(shoulder),ua,ux,uz,[[-.022,.036*sz,.038*sz],[-.012,.046*sz,.045*sz],[.008,.055*sz,.052*sz],[.032,.052*sz,.049*sz],[.060,.040*sz,.037*sz],[.078,.032*sz,.031*sz]],24);if(tailored){for(const t of [.012,.055])shell('edge',shoulder,p(shoulder),ua,ux,uz,[[t,.058*sz,.054*sz],[t+.006,.057*sz,.053*sz],[t+.012,.052*sz,.049*sz]],24);const crown=at(p(shoulder),sign*.025,.032,.044);gem(shoulder,crown,left,up,front,.024*sz,.031*sz,'gold');gem(shoulder,add(crown,mul(front,.014*sc)),left,up,front,.017*sz,.022*sz,'amber');}
+ shell('gold',shoulder,p(shoulder),ua,ux,uz,[[-.022,.036*sz,.038*sz],[-.012,.046*sz,.045*sz],[.008,.055*sz,.052*sz],[.032,.052*sz,.049*sz],[.060,.040*sz,.037*sz],[.078,.032*sz,.031*sz]],24);if(tailored){for(const [i,t] of [.006,.030,.052].entries()){const r=(.060-i*.009)*sz; shell(i===1?'bronze':'edge',shoulder,p(shoulder),ua,ux,uz,[[t,r,r*.91],[t+.006,r*1.015,r*.93],[t+.014,r*.91,r*.83]],24,-.24,Math.PI*1.48);}const crown=at(p(shoulder),sign*.025,.032,.044);gem(shoulder,crown,left,up,front,.024*sz,.031*sz,'gold');gem(shoulder,add(crown,mul(front,.014*sc)),left,up,front,.017*sz,.022*sz,'amber');}
  leaf(shoulder,at(p(shoulder),sign*.014,.042,.012),front,mul(left,sign),up,.075*sz,.075,'leaf');
  leaf(shoulder,at(p(shoulder),sign*.025,.032,.034),up,mul(left,sign),front,.067*sz,.064*sz,'gold');
  if(femaleFoundation){for(let i=0;i<3;i++){const o=at(p(shoulder),sign*(.018+i*.015),.024-i*.011,.030);leaf(shoulder,o,unit(add(up,mul(left,sign*.18))),unit(add(mul(left,sign),mul(up,-.45))),front,.047*sz,.036*sz,i===2?'bronze':'gold');}if(!tailored)gem(shoulder,at(p(shoulder),sign*.035,.052,.038),front,up,mul(left,sign),.019,.025);}
@@ -168,17 +178,16 @@ export function buildEquipment(asset,{armorScale=1,swordAngle=0,weaponOnly=false
  shell('dark',elbow,p(elbow),fa,fx,fz,[[fl*.19,.033,.031],[fl*.80,.027,.026]],12);
  shell('gold',elbow,p(elbow),fa,fx,fz,[[fl*.19,.034,.033],[fl*.25,.040,.037],[fl*.38,.042,.036],[fl*.60,.036,.033],[fl*.80,.030,.029],[fl*.88,.028,.027]],24);
  shell('edge',elbow,p(elbow),fa,fx,fz,[[fl*.80,.031,.031],[fl*.87,.033,.033]],12);
- leaf(elbow,add(mix(p(elbow),p(hand),.30),mul(front,.041*sc)),fx,fa,front,fl*.53,.047,'ivory');
+ leaf(elbow,add(mix(p(elbow),p(hand),.24),mul(front,.038*sc)),fx,fa,front,fl*.65,.047,'ivory');if(tailored){const o=add(mix(p(elbow),p(hand),.28),mul(front,.044*sc));leaf(elbow,o,fx,fa,front,fl*.43,.024,'gold');gem(elbow,add(mix(p(elbow),p(hand),.34),mul(front,.049*sc)),fx,fa,front,.009,.013,'amber');}
  const sl=len(sub(p(foot),p(shin)))/sc;
  if(!tailored)shell('dark',shin,p(shin),la,lx,lz,[[sl*.05,.049,.046],[sl*.45,.049,.043],[sl*.88,.032,.033]],12);
  if(!tailored)shell('gold',shin,p(shin),la,lx,lz,[[sl*.05,.052,.050],[sl*.16,.055,.054],[sl*.67,.040,.038],[sl*.92,.035,.034]],12,-.2,Math.PI+.4);
- leaf(shin,add(mix(p(shin),p(foot),.07),mul(front,.047*sc)),lx,la,front,sl*.77,.069,'ivory');if(femaleFoundation){const q=mix(p(shin),p(foot),.12);cord('gold',shin,[add(q,mul(front,.052*sc)),at(q,sign*.024,-.050,.050),at(q,sign*.019,-.125,.038),add(mix(p(shin),p(foot),.86),mul(front,.038*sc))],.004,7);}gem(shin,add(mix(p(shin),p(foot),.08),mul(front,.060*sc)),left,up,front,.012,.018);
+ leaf(shin,add(mix(p(shin),p(foot),.07),mul(front,.047*sc)),lx,la,front,sl*.77,.069,'ivory');if(tailored){leaf(shin,add(mix(p(shin),p(foot),.025),mul(front,.051*sc)),lx,la,front,sl*.24,.072,'gold');leaf(shin,add(mix(p(shin),p(foot),.20),mul(front,.056*sc)),lx,la,front,sl*.58,.024,'gold');}if(femaleFoundation){const q=mix(p(shin),p(foot),.12);cord('gold',shin,[add(q,mul(front,.052*sc)),at(q,sign*.024,-.050,.050),at(q,sign*.019,-.125,.038),add(mix(p(shin),p(foot),.86),mul(front,.038*sc))],.004,7);}gem(shin,add(mix(p(shin),p(foot),.08),mul(front,.060*sc)),left,up,front,.012,.018);
  if(!tailored)leaf(thigh,at(hip,sign*.081,-.016,.040),front,unit(add(mul(up,-1),mul(left,sign*.28))),mul(left,sign),.14,.092,'gold');else for(let k=0;k<3;k++){leaf(thigh,at(hip,sign*(.079+k*.012),.020-k*.029,.061),left,unit(add(mul(up,-1),mul(left,sign*.24))),front,.105-k*.012,.072-k*.009,k===1?'leaf':'gold');}
  if(!tailored)leaf(thigh,at(hip,sign*.093,-.033,-.04),left,unit(add(mul(up,-1),mul(front,-.22))),mul(front,-1),.29,.112,'silk');
  if(!tailored)leaf(thigh,at(hip,sign*.092,-.052,-.045),left,mul(up,-1),mul(front,-1),.21,.057,'leaf');
  }
- const head=p('head');leaf('head',at(head,.055,.085,-.01),front,unit(add(up,mul(left,.65))),left,.10,.052,'leaf');
- leaf('head',at(head,.044,.082,.01),front,unit(add(up,mul(left,.24))),left,.075,.045,'gold');
+ const head=p('head');if(!tailored){leaf('head',at(head,.055,.085,-.01),front,unit(add(up,mul(left,.65))),left,.10,.052,'leaf');leaf('head',at(head,.044,.082,.01),front,unit(add(up,mul(left,.24))),left,.075,.045,'gold');}else{leaf('head',at(head,.041,.117,.044),front,unit(add(up,mul(left,.65))),left,.043,.024,'leaf');leaf('head',at(head,.039,.121,.041),front,unit(add(up,mul(left,-.40))),left,.041,.021,'leaf');}
  }
  const b='rightHand',wrist=p(b),handDir=unit(sub(wrist,p('rightLowerArm'))),grip=add(wrist,mul(handDir,(femaleFoundation?.042:.022)*sc));
  let axis=sub(front,mul(handDir,dot(front,handDir)));if(len(axis)<.01)axis=sub(up,mul(handDir,dot(up,handDir)));axis=unit(axis);let curve=unit(cross(handDir,axis));

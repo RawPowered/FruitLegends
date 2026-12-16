@@ -20,6 +20,17 @@ export function surfacePixel(kind,u,v){
  const motif=botanical(u,v),fold=.91+.09*Math.cos(u*tau*2+.45*Math.sin(v*tau));const ivory=kind==='tabard';
  const base=ivory?[.87,.79,.63]:mix([.88,.28,.035],[1,.62,.14],.22+.28*Math.sin(v*Math.PI));
  color=mix(base.map(x=>x*fold*(.985+.015*weave)),[1,.78,.28],motif);rough=.48-.16*motif;metal=.04+.44*motif;height=.025*weave+.32*motif;
+  }else if(kind==='bodice'||kind==='corset'){
+ const x=Math.abs(u-.5),v0=v,grain=.5+.5*Math.sin(u*tau*76)*Math.sin(v*tau*91);
+ const contour=Math.abs(x-(.255-.18*Math.sin((v0-.18)*Math.PI*2)));
+ const braid=Math.max(0,1-contour/.014),second=Math.max(0,1-Math.abs(contour-.025)/.004);
+ if(kind==='bodice'){
+ const frame=Math.max(braid*.8,second*.45),center= Math.max(0,1-Math.abs(x-.015)/.007)*Math.max(0,1-Math.abs(v0-.39)/.13);
+ const gold=Math.max(frame,center*.8);color=mix([.93,.90,.81],[.88,.64,.24],gold);rough=.37-.10*gold;metal=.24+.47*gold;height=.04*grain+.14*gold;
+ }else{
+ const stitch=(Math.sin(v*tau*90)>.45?1:0)*Math.max(0,1-Math.abs(contour-.013)/.006);
+ const ribs=Math.max(braid*.60,stitch*.66);color=mix([.075,.049,.030],[.55,.36,.12],ribs);rough=.62-.18*ribs;metal=.04+.35*ribs;height=.035*grain+.09*ribs;
+ }
  }else if(kind==='leather'||kind==='ceramic'||kind==='blade'){
  const grain=.5+.5*Math.sin(u*tau*58+Math.sin(v*28)*.6)*Math.cos(v*tau*47),motif=botanical(u,v);
  if(kind==='leather'){color=mix([.11,.066,.040],[.28,.19,.12],.35+.18*grain);rough=.70-.09*grain;metal=.02;height=.035*grain;}
@@ -27,7 +38,7 @@ export function surfacePixel(kind,u,v){
  else {color=mix([.61,.28,.035],[1,.79,.27],.46+.39*Math.sin(v*Math.PI)+.06*grain);rough=.20+.035*grain;metal=.82;height=.025*grain;}
  }else if(kind==='hair'){
  const strand=.5+.5*Math.sin(tau*(u*31+.10*Math.sin(v*6+u*4))),ribbon=.5+.5*Math.cos(tau*(u*4+.08*Math.sin(v*8)));
- color=mix([.48,.16,.045],[1,.74,.36],.28+.37*strand+.24*ribbon);rough=.31+.15*(1-strand);metal=0;height=.10*strand+.04*fine;
+ color=mix([.44,.135,.025],[1,.66,.22],.33+.24*strand+.31*ribbon);rough=.31+.15*(1-strand);metal=0;height=.045*strand+.02*fine;
  }else{
  const border=Math.min(u,1-u),motif=botanical(u,v)*.58,grain=.5+.5*Math.sin(u*tau*62+.35*Math.sin(v*40));const recessed=border<.045?.18:0;
  color=mix([.55,.36,.13],[1,.88,.52],.68+.16*grain-recessed);color=mix(color,[.42,.23,.08],motif*.48);rough=.26+.18*motif+.045*grain;metal=.78;height=.06*grain-.18*motif;
@@ -45,8 +56,8 @@ export function applyMangoSurfaces(result,encoder=encodePNG){
  j.images||=[];j.textures||=[];j.samplers||=[];const sampler=j.samplers.push({magFilter:9729,minFilter:9987,wrapS:10497,wrapT:10497})-1;
  function tex(name,pixels,w,h){const bytes=encoder({w,h,channels:3,pixels});const pad=(4-offset%4)%4;if(pad){parts.push(Buffer.alloc(pad));offset+=pad;}const view=j.bufferViews.push({buffer:0,byteOffset:offset,byteLength:bytes.length})-1;parts.push(bytes);offset+=bytes.length;const source=j.images.push({name,mimeType:'image/png',bufferView:view})-1;return j.textures.push({name,source,sampler})-1;}
  const maps={};
- for(const kind of ['silk','tabard','hair','gold','leather','ceramic','blade']){const s=makeSurface(kind);maps[kind]={baseColorTexture:{index:tex(kind+' albedo',s.color,s.w,s.h)},metallicRoughnessTexture:{index:tex(kind+' roughness-metallic',s.orm,s.w,s.h)},normalTexture:{index:tex(kind+' relief',s.normal,s.w,s.h),scale:kind==='hair'?.55:.7}};}
+ for(const kind of ['silk','tabard','hair','gold','leather','ceramic','blade','bodice','corset']){const s=makeSurface(kind);maps[kind]={baseColorTexture:{index:tex(kind+' albedo',s.color,s.w,s.h)},metallicRoughnessTexture:{index:tex(kind+' roughness-metallic',s.orm,s.w,s.h)},normalTexture:{index:tex(kind+' relief',s.normal,s.w,s.h),scale:kind==='hair'?.27:kind==='bodice'||kind==='corset'?.35:.45}};}
  let assigned=0;
- for(const m of j.materials){if(!m.name?.startsWith('Mango / ')&&!m.name?.startsWith('Mango couture / '))continue;const key=m.name.split(' / ').at(-1),kind=key.startsWith('hair')?'hair':key==='silk'||key==='tabard'?key:key==='gold'||key==='bronze'?'gold':key==='dark'||key==='cloth'?'leather':key==='ivory'?'ceramic':key==='bladeMetal'?'blade':null;if(!kind)continue;const map=maps[kind];m.pbrMetallicRoughness={...m.pbrMetallicRoughness,baseColorFactor:kind==='hair'?(key==='hairDark'?[.74,.46,.22,1]:key==='hairLight'?[1,.80,.45,1]:[1,.64,.29,1]):[1,1,1,1],metallicFactor:1,roughnessFactor:1,baseColorTexture:{...map.baseColorTexture},metallicRoughnessTexture:{...map.metallicRoughnessTexture}};m.normalTexture={...map.normalTexture};assigned++;}
+ for(const m of j.materials){if(!m.name?.startsWith('Mango / ')&&!m.name?.startsWith('Mango couture / '))continue;const key=m.name.split(' / ').at(-1),couture=m.name.startsWith('Mango couture / '),kind=couture&&key==='ivory'?'bodice':couture&&key==='dark'?'corset':key.startsWith('hair')?'hair':key==='silk'||key==='tabard'?key:key==='gold'||key==='bronze'?'gold':key==='dark'||key==='cloth'?'leather':key==='ivory'?'ceramic':key==='bladeMetal'?'blade':null;if(!kind)continue;const map=maps[kind];m.pbrMetallicRoughness={...m.pbrMetallicRoughness,baseColorFactor:kind==='hair'?(key==='hairDark'?[.74,.46,.22,1]:key==='hairLight'?[1,.80,.45,1]:[1,.64,.29,1]):[1,1,1,1],metallicFactor:1,roughnessFactor:1,baseColorTexture:{...map.baseColorTexture},metallicRoughnessTexture:{...map.metallicRoughnessTexture}};m.normalTexture={...map.normalTexture};assigned++;}
  const pad=(4-offset%4)%4;if(pad)parts.push(Buffer.alloc(pad));const bin=Buffer.concat(parts);j.buffers[0].byteLength=bin.length;j.extras.fruitLegendsMango.surfaceMaterials=assigned;return {...result,bin};
 }

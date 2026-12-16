@@ -1,3 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {shapeFace} from '../tools/mango-sculpt.mjs';import {blendQuaternion,idleStrength} from '../tools/mango-idle.mjs';
 test('face shape tapers jaw symmetrically and leaves remote points unchanged',()=>{const a=shapeFace([.04,.023,.045]),b=shapeFace([-.04,.023,.045]);assert.ok(a[0]<.035);assert.ok(Math.abs(a[0]+b[0])<1e-9);assert.deepEqual(shapeFace([.04,-.06,.045]),[.04,-.06,.045]);});
 test('idle blend keeps sword arms and normalizes shortest-path rotations',()=>{assert.equal(idleStrength('hand_r','rotation'),0);assert.equal(idleStrength('upperarm_r','rotation'),0);assert.equal(idleStrength('pelvis','translation'),.78);assert.deepEqual(blendQuaternion([0,0,0,1],[0,0,0,-1],.5),[0,0,0,1]);});
+
+test('Mango idle relaxes off-hand shoulder without changing sword hand',()=>{assert.equal(idleStrength('upperarm_l','rotation'),.78);assert.equal(idleStrength('hand_r','rotation'),0);assert.equal(idleStrength('lowerarm_r','rotation'),0);});
