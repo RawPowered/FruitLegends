@@ -50,7 +50,7 @@ const grass=mat('grass','#44613a'), stone=mat('stone','#9c967b'), gold=mat('gold
 const box=(n,w,h,d,m,x,y,z,parent)=>{const o=B.MeshBuilder.CreateBox(n,{width:w,height:h,depth:d},scene);o.parent=parent||null;o.position=V(x,y,z);o.material=m;o.isPickable=false;shadows.addShadowCaster(o);return o};
 const ball=(n,sx,sy,sz,m,x,y,z,parent)=>{const o=B.MeshBuilder.CreateSphere(n,{diameter:1,segments:16},scene);o.parent=parent||null;o.scaling=V(sx,sy,sz);o.position=V(x,y,z);o.material=m;o.isPickable=false;shadows.addShadowCaster(o);return o};
 const requested=new URLSearchParams(location.search).get('mode');const mode=['duel','orchard','team','online'].includes(requested)?requested:'team';const lanes=mode==='duel'?[0]:LANES;
-const ground=B.MeshBuilder.CreateGround('ground',{width:50,height:38,subdivisions:100,updatable:true},scene);ground.material=grass;ground.receiveShadows=true;
+const ground=B.MeshBuilder.CreateGround('ground',{width:50,height:38,subdivisions:qualityName==='ultra'?200:qualityName==='high'?140:100,updatable:true},scene);ground.material=grass;ground.receiveShadows=true;
 const forest=new Match('Mango',mode==='online'?'team':mode).obstacles;
 await stage(16,'Loading world geometry','Reading local asset packs');
 const [tropics,artPack]=await Promise.all([loadTropics(B,scene),loadArtPack(B,scene)]);
@@ -73,7 +73,7 @@ const wildLeaf=mat('wild calyx','#3f733d'),wildSeed=mat('wild berry seed','#e3be
 const neutralMat=mat('dragon magenta','#cc497c'),teamMat=u=>u.team===2?neutralMat:u.team?red:blue;
 const acidMat=new B.StandardMaterial('acid hazard',scene);acidMat.diffuseColor=new B.Color3(.9,.08,.36);acidMat.emissiveColor=new B.Color3(.45,.015,.15);acidMat.alpha=.48;acidMat.backFaceCulling=false;
 const glowBlue=new B.StandardMaterial('azure spell',scene);glowBlue.emissiveColor=new B.Color3(.14,.62,.95);glowBlue.diffuseColor=new B.Color3(.2,.5,.8);const glowRed=new B.StandardMaterial('scarlet spell',scene);glowRed.emissiveColor=new B.Color3(.9,.22,.1);const glowGold=new B.StandardMaterial('gold spell',scene);glowGold.emissiveColor=new B.Color3(1,.65,.16);
-function assetStatus(){$('assetStatus').textContent='CALDERA · '+importedGarden+' IMPORTED PROPS · '+production.entries.size+(trial?' ACTOR MODELS (TRIAL) · ':' APPROVED MODELS · ')+ART_REVISION;$('assetStatus').title=['Trial '+(trial?'ON':'OFF'),...['mango','pear','grape','cherry','strawberry','dragon'].map(k=>k+': '+(production.statuses.get(k)||'Not staged'))].join('\n');}
+function assetStatus(){$('assetStatus').textContent='CALDERA · '+importedGarden+' IMPORTED PROPS · '+environment.counts.grass+' GRASS CLUMPS · '+production.entries.size+(trial?' ACTOR MODELS (TRIAL) · ':' APPROVED MODELS · ')+ART_REVISION;$('assetStatus').title=['Trial '+(trial?'ON':'OFF'),...['mango','pear','grape','cherry','strawberry','dragon'].map(k=>k+': '+(production.statuses.get(k)||'Not staged'))].join('\n');}
 function makeView(u){
  const root=new B.TransformNode('unit'+u.id,scene);let structureGem=null,customArt=null;
  if(['hero','minion','wild','boss','summon'].includes(u.kind)){customArt=instantiateProduction(B,scene,production,u,root,shadows);if(!customArt){if(trial&&u.kind==='hero'&&production.entries.has(actorKey(u)))assetStatus();customArt=createSculptedArt(B,scene,{u,root,mat,shadows,qualityName});}}

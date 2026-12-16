@@ -1,10 +1,11 @@
 import {MAP,laneZ,riverX,corridor,CAMPS,terrainHeight} from './map-layout.js';
+import {installDarkGrass,tintTerrain} from './dark-orchard.js';
 import {seeded} from './world-quality.js';
 import {instantiateArt} from './art-pack.js';
 
 export const CALDERA = Object.freeze({
-  name:'Dragonfruit Caldera', exposure:1.18, contrast:1.13, sky:.68, sun:1.65,
-  bounce:.35, shadowDarkness:.34, fog:.013, hdr:.16,
+  name:'Dragonfruit Caldera', exposure:1.16, contrast:1.19, sky:.60, sun:1.72,
+  bounce:.29, shadowDarkness:.38, fog:.018, hdr:.24,
   foliage:Object.freeze({low:110,high:280,ultra:440}),
   boundary:17.6, seed:712063
 });
@@ -70,7 +71,7 @@ async function textured(B,scene,m,key,scale,tint){
   });
   const [color,normal,roughness]=await Promise.all([load('color',true),load('normal',false),load('roughness',false)]);
   m.albedoTexture=color;m.albedoColor=B.Color3.FromHexString(tint).toLinearSpace();
-  normal.level=.62;m.bumpTexture=normal;
+  normal.level=.78;m.bumpTexture=normal;
   m.metallicTexture=roughness;m.useRoughnessFromMetallicTextureAlpha=false;m.useRoughnessFromMetallicTextureGreen=true;m.useMetallnessFromMetallicTextureBlue=false;
 }
 const vertexSource='precision highp float;attribute vec3 position;attribute vec2 uv;uniform mat4 world;uniform mat4 worldViewProjection;varying vec2 vUV;varying vec3 vWorld;void main(){vUV=uv;vWorld=(world*vec4(position,1.)).xyz;gl_Position=worldViewProjection*vec4(position,1.);}';
@@ -84,9 +85,9 @@ export async function dressCaldera(B,scene,{ground,mat,lanes,mode,qualityName,qu
   ground.material=soil;ground.receiveShadows=true;
   const positions=ground.getVerticesData(B.VertexBuffer.PositionKind),indices=ground.getIndices(),normal=[];
   for(let i=0;i<positions.length;i+=3)positions[i+1]=terrainHeight(positions[i],positions[i+2],lanes,mode);
-  B.VertexData.ComputeNormals(positions,indices,normal);ground.setVerticesData(B.VertexBuffer.PositionKind,positions);ground.setVerticesData(B.VertexBuffer.NormalKind,normal);ground.refreshBoundingInfo();
+  B.VertexData.ComputeNormals(positions,indices,normal);ground.setVerticesData(B.VertexBuffer.PositionKind,positions);ground.setVerticesData(B.VertexBuffer.NormalKind,normal);ground.refreshBoundingInfo();tintTerrain(B,ground);
   // Use the existing locally staged CC0 PBR maps; no runtime remote fetches.
-  await Promise.all([textured(B,scene,soil,'ground',16,'#6b9a55'),textured(B,scene,road,'stone',3.5,'#c2b29a')]);
+  await Promise.all([textured(B,scene,soil,'ground',20,'#77866a'),textured(B,scene,road,'stone',3.5,'#b4a998')]);
   function place(m,mater,x,y,z,shadow=false){
     m.material=mater;m.position.set(x,y,z);m.isPickable=false;m.receiveShadows=true;
     if(shadow)shadows.addShadowCaster(m);counts.scenery++;return m;
@@ -164,6 +165,7 @@ export async function dressCaldera(B,scene,{ground,mat,lanes,mode,qualityName,qu
     if(mode!=='duel')monument('arch',side*4.5,side*18.6,3.3,side*Math.PI);
   }
   for(const [i,o] of forest.entries())if(i%6===0)monument('standingStone',o.x,o.z,1.05,i*2.4);
+  const grassDetail=installDarkGrass(B,scene,lanes,mode,qualityName);counts.grass=grassDetail.instances;counts.grassBatches=grassDetail.batches;counts.grassTriangles=grassDetail.triangles;
   await Promise.all(compilation);
   if(missing.size)throw Error('Caldera scene could not instantiate: '+[...missing].join(', '));
   return {counts,missing,tick(t){for(const s of wind){s.root.rotation.z=Math.sin(t*1.15+s.phase)*s.strength;s.root.rotation.x=Math.cos(t*.77+s.phase)*s.strength*.65;}
