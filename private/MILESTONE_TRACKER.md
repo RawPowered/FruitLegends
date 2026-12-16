@@ -113,3 +113,6 @@
 - User screenshots verify imported low-poly scenery but unchanged mascots. Added local Broadside roster candidates and rotational Quaternius retargeting with semantic joint mapping, per-clip coverage gate, candidate-only staging, approved-model preservation and local trial routing. Library staging command supports selected Broadside models. Candidate choices are provisional by catalog filename, not visually verified. No root translation or finger retargeting; animation poses need inspection. Adjusted foliage tint, terrain contrast, clutter density, camera and daylight. Syntax and pure quaternion checks executed; native local model conversion/browser verification pending.
 
 - Follow-up: support centered VRoid J_Bip_C names and compare quaternion floats within numerical tolerance.
+
+# 0.30.1 — Visual troubleshooting
+- User screenshot still shows legacy champions and cyan foliage. Fix actual untextured material and vertex color palette, reduce berry clutter, vary trail shoulders, soften fortification eyes and replace crystal shapes with nectar hearts, simplify region names. Champion import reports actual mapped donor/target joint names and errors per actor; additional aliases; match trial exposes loading and instantiation errors in settings. No change to approval or gameplay rules. Local champion result remains unknown, no visual verification yet.

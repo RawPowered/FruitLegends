@@ -11,16 +11,16 @@ export function checkEntry(key,e,preview=false){
 }
 export function desiredClip(u,moving,hit=0){if(u.hp<=0)return 'death';if(u.wind?.type==='attack')return 'attack';if(u.wind)return 'cast';if(hit>0)return 'hit';if(u.guard>0)return 'guard';return moving?'walk':'idle';}
 export async function loadProduction(B,scene,{preview=false,trialKeys=[]}={}){
- const entries=new Map(),failures=[];let manifest;
- try{const r=await fetch('/art/production/manifest.json',{cache:'no-store'});if(!r.ok)return {entries,failures};manifest=await r.json();if(manifest.schema!==1)return {entries,failures};}catch{return {entries,failures};}
+ const entries=new Map(),failures=[],statuses=new Map();let manifest;
+ try{const r=await fetch('/art/production/manifest.json',{cache:'no-store'});if(!r.ok)return {entries,failures,statuses};manifest=await r.json();if(manifest.schema!==1)return {entries,failures,statuses};}catch{return {entries,failures,statuses};}
  await Promise.all(Object.entries(manifest.actors||{}).map(async([key,e])=>{
- const trial=trialKeys.includes(key)&&e?.status==='candidate';if(!checkEntry(key,e,preview||trial))return;
+ const trial=trialKeys.includes(key)&&e?.status==='candidate';if(!checkEntry(key,e,preview||trial)){statuses.set(key,'Not eligible for this match');return;}
  try{const c=await B.SceneLoader.LoadAssetContainerAsync('/art/production/',e.file,scene);
  if(!c.meshes.some(m=>m.getTotalVertices()>0)){c.dispose();throw Error('empty model');}
  if((e.status==='approved'||trial)&&(!c.skeletons.length||!REQUIRED_CLIPS.every(k=>c.animationGroups.some(a=>a.name===e.clips[k])))){c.dispose();throw Error('missing rig or clip');}
- entries.set(key,{...e,container:c});
- }catch(err){failures.push(key+': '+err.message);console.warn('Production asset rejected',key,err);}
- }));return {entries,failures};
+ entries.set(key,{...e,container:c});statuses.set(key,'Loaded '+e.status);
+ }catch(err){statuses.set(key,'Rejected: '+err.message);failures.push(key+': '+err.message);console.warn('Production asset rejected',key,err);}
+ }));return {entries,failures,statuses};
 }
 export function instantiateProduction(B,scene,pack,u,root,shadows){
  const key=actorKey(u),entry=pack.entries.get(key);if(!entry)return null;
@@ -40,5 +40,5 @@ export function instantiateProduction(B,scene,pack,u,root,shadows){
  function tick(dt,moving,u,v={}){const state=desiredClip(u,moving,v.hit||0),next=clip(state)||clip(moving?'walk':'idle')||groups[0];if(!next)return;const oneShot=['attack','cast','hit','death'].includes(state)&&next===clip(state);const changed=next!==current||oneShot&&u.wind&&u.wind!==lastWind;if(changed){current?.stop();current=next;let speed=1;if((state==='attack'||state==='cast')&&u.wind?.left>0){const fps=next.targetedAnimations?.[0]?.animation?.framePerSecond||30;speed=Math.max(.25,Math.min(5,(next.to-next.from)/fps/u.wind.left));}next.start(!oneShot,speed);}lastWind=u.wind;}
  function dispose(){if(dead)return;dead=true;for(const a of groups)a.dispose();for(const sk of instance.skeletons)sk.dispose();for(const m of meshes)shadows?.removeShadowCaster?.(m);anchor.dispose();}
  return {height:key==='dragon'?span*scale:height,tick,dispose,production:true};
- }catch(err){console.warn('Actor instance rejected',key,err);for(const a of instance?.animationGroups||[])a.dispose();for(const sk of instance?.skeletons||[])sk.dispose();anchor?.dispose();return null;}
+ }catch(err){pack.statuses?.set(key,'Instance rejected: '+err.message);console.warn('Actor instance rejected',key,err);for(const a of instance?.animationGroups||[])a.dispose();for(const sk of instance?.skeletons||[])sk.dispose();anchor?.dispose();return null;}
 }

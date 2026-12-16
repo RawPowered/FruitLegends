@@ -14,7 +14,8 @@ const CAST={mango:'Sword_Heavy_Combo',pear:'Shield_OneShot',grape:'Spell_Simple_
 const ALIASES={hips:['hips','pelvis','hip'],spine:['spine','spine01'],chest:['chest','spine1','spine02'],upperChest:['upperchest','spine2','spine03'],neck:['neck','neck01'],head:['head']};
 for(const [side,short] of [['left','l'],['right','r']])for(const [key,aliases] of Object.entries({Shoulder:['shoulder','clavicle'],UpperArm:['upperarm','arm'],LowerArm:['lowerarm','forearm'],Hand:['hand','wrist'],UpperLeg:['upperleg','upleg','thigh'],LowerLeg:['lowerleg','leg','calf','shin'],Foot:['foot','ankle'],Toes:['toes','toe','toebase','ball']}))ALIASES[side+key]=aliases.flatMap(a=>[side+a,a+side,short+a,a+short]);
 const names=new Map(Object.entries(ALIASES).flatMap(([k,v])=>v.map(a=>[a,k])));
-export function canonical(name){const n=String(name||'').replace(/^.*:/,'').replace(/^(mixamorig|J_Bip_|Bip01_|Bip_|DEF[-_]|CC_Base_)/i,'').toLowerCase().replace(/[^a-z0-9]/g,'');return names.get(n)||(/^c/.test(n)?names.get(n.slice(1)):null)||null;}
+for(const [k,v] of Object.entries({leftThigh:'leftUpperLeg',rightThigh:'rightUpperLeg',leftKnee:'leftLowerLeg',rightKnee:'rightLowerLeg',leftElbow:'leftLowerArm',rightElbow:'rightLowerArm'}))names.set(k.toLowerCase(),v);
+export function canonical(name){const n=String(name||'').replace(/^.*:/,'').replace(/^(mixamorig|J_Bip_|Bip001[ _-]*|Bip01[ _-]*|Bip_|DEF[-_]|CC_Base_|Armature[ _-]*|bone[ _-]+)/i,'').toLowerCase().replace(/[^a-z0-9]/g,'');return names.get(n)||(/^c/.test(n)?names.get(n.slice(1)):null)||null;}
 const I=[0,0,0,1];
 const norm=q=>{const n=Math.hypot(...q);if(!Number.isFinite(n)||n<1e-8)throw Error('Invalid quaternion');return q.map(v=>v/n);};
 const inv=q=>[-q[0],-q[1],-q[2],q[3]];
@@ -33,7 +34,7 @@ function skeleton(j){
 const CORE=['hips','spine','head','leftUpperArm','rightUpperArm','leftLowerArm','rightLowerArm','leftUpperLeg','rightUpperLeg','leftLowerLeg','rightLowerLeg'];
 export function retarget(base,donor,role,decoder){
  const j=structuredClone(base.j),source=skeleton(donor.j),target=skeleton(j),parts=[base.bin];let offset=base.bin.length;j.accessors||=[];j.bufferViews||=[];j.animations||=[];
- const missing=CORE.filter(k=>!source.bones.has(k)||!target.bones.has(k));if(missing.length)throw Error('Unmapped core bones: '+missing.join(', '));
+ const sourceMissing=CORE.filter(k=>!source.bones.has(k)),targetMissing=CORE.filter(k=>!target.bones.has(k));if(sourceMissing.length||targetMissing.length)throw Error('Core mapping missing; donor: '+(sourceMissing.join(', ')||'none')+'; target: '+(targetMissing.join(', ')||'none'));
  const map=new Map([...source.bones].filter(([k])=>target.bones.has(k)).map(([k,v])=>[v,{key:k,index:target.bones.get(k)}]));
  const readCache=new Map(),timeCache=new Map(),made=[];
  function add(bytes,a){const pad=(4-offset%4)%4;if(pad){parts.push(Buffer.alloc(pad));offset+=pad;}const vi=j.bufferViews.length;j.bufferViews.push({buffer:0,byteOffset:offset,byteLength:bytes.length});parts.push(bytes);offset+=bytes.length;const i=j.accessors.length;j.accessors.push({...a,bufferView:vi});return i;}
@@ -50,14 +51,15 @@ export function retarget(base,donor,role,decoder){
 async function main(){
  const [role='all',choice]=process.argv.slice(2);if(role!=='all'&&!Object.hasOwn(ROSTER,role))throw Error('Use all or a champion key, followed by an optional Broadside GLB filename.');
  const project=resolve(dirname(fileURLToPath(import.meta.url)),'..'),root=await realpath(resolve(homedir(),'FruitLegends-AssetLibrary')),folder=await realpath(resolve(root,'free-3d-anime-characters-glb','glb'));
- const donor=parseGLB(await readFile(resolve(root,'Animate-Rigged-Humanoid-No-Blender','test','human_female.glb')));await MeshoptDecoder.ready;const dest=resolve(project,'public/art/source-models/champions');await mkdir(dest,{recursive:true});let succeeded=0;
- for(const key of role==='all'?Object.keys(ROSTER):[role])try{
- let existing;try{existing=JSON.parse(await readFile(resolve(project,'public/art/production/manifest.json'),'utf8')).actors?.[key];}catch(e){if(e.code!=='ENOENT')throw e;}if(existing?.status==='approved'){console.log(key+': approved model preserved');continue;}
+ const donor=parseGLB(await readFile(resolve(root,'Animate-Rigged-Humanoid-No-Blender','test','human_female.glb')));await MeshoptDecoder.ready;const dest=resolve(project,'public/art/source-models/champions');await mkdir(dest,{recursive:true});let succeeded=0;const report={schema:1,donorJoints:(donor.j.skins||[]).flatMap(s=>s.joints.map(i=>donor.j.nodes[i]?.name||'(unnamed)')),results:[]};
+ for(const key of role==='all'?Object.keys(ROSTER):[role]){const row={key};report.results.push(row);try{
+ let existing;try{existing=JSON.parse(await readFile(resolve(project,'public/art/production/manifest.json'),'utf8')).actors?.[key];}catch(e){if(e.code!=='ENOENT')throw e;}if(existing?.status==='approved'){row.status='approved-preserved';console.log(key+': approved model preserved');continue;}
  const name=choice&&role!=='all'?choice:ROSTER[key];if(!/^[a-z0-9][a-z0-9 -]+-Broadside-[0-9]+\.glb$/i.test(name))throw Error('Choose a Broadside GLB filename, not a path');const source=await realpath(resolve(folder,name)),rel=relative(folder,source);if(isAbsolute(rel)||rel.startsWith('..'+sep)||rel==='..')throw Error('Source outside library');
  const raw=await readFile(source),stats=inspectGLB(raw);if(!stats.skinned||!stats.textures||stats.triangles>45000||raw.length>25*1024*1024)throw Error('Model fails candidate budget');
- const base=parseGLB(raw);if(base.j.buffers.length!==1)throw Error('Compressed base model not supported');const {asset,made,mapped}=retarget(base,donor,key,MeshoptDecoder),b=encodeGLB(asset),out=resolve(dest,key+'-anime-trial.glb');inspectGLB(b);await writeFile(out,b);
- const r=spawnSync(process.execPath,[resolve(project,'tools/production-glb.mjs'),key,out,'--source=Broadside CC0 '+name+'; Quaternius CC0 animation retarget trial','--license=CC0-1.0',...Object.keys(CLIPS).map(k=>'--'+k+'=FL_'+k)],{cwd:project,stdio:'inherit'});if(r.error||r.status!==0)throw r.error||Error('Staging failed');console.log(key+': '+mapped+' mapped bones / '+made.map(x=>x.clip+':'+x.bones).join(', '));succeeded++;
- }catch(e){console.warn(key+': '+e.message);}
- console.log(succeeded+' new champion trial candidates; visual review required.');if(!succeeded)process.exitCode=1;
+ const base=parseGLB(raw);row.filename=name;row.targetJoints=(base.j.skins||[]).flatMap(s=>s.joints.map(i=>base.j.nodes[i]?.name||'(unnamed)'));row.targetMapped=[...skeleton(base.j).bones.keys()];row.donorMapped=[...skeleton(donor.j).bones.keys()];if(base.j.buffers.length!==1)throw Error('Compressed base model not supported');const {asset,made,mapped}=retarget(base,donor,key,MeshoptDecoder),b=encodeGLB(asset),out=resolve(dest,key+'-anime-trial.glb');inspectGLB(b);await writeFile(out,b);
+ const r=spawnSync(process.execPath,[resolve(project,'tools/production-glb.mjs'),key,out,'--source=Broadside CC0 '+name+'; Quaternius CC0 animation retarget trial','--license=CC0-1.0',...Object.keys(CLIPS).map(k=>'--'+k+'=FL_'+k)],{cwd:project,stdio:'inherit'});if(r.error||r.status!==0)throw r.error||Error('Staging failed');console.log(key+': '+mapped+' mapped bones / '+made.map(x=>x.clip+':'+x.bones).join(', '));succeeded++;row.status='candidate';row.mapped=mapped;row.clips=made;
+ }catch(e){row.status='failed';row.error=e.message;console.warn(key+': '+e.message);}}
+ const reportPath=resolve(root,'FruitLegends-Champion-Report.json');await writeFile(reportPath,JSON.stringify(report,null,2));console.log('Champion diagnostics: '+reportPath);
+ console.log(succeeded+' new champion trial candidates; visual review required.');if(!succeeded&&!report.results.every(r=>r.status==='approved-preserved'))process.exitCode=1;
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href)main().catch(e=>{console.error(e.message);process.exitCode=1;});

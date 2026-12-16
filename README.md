@@ -111,3 +111,6 @@ Run `npm run art:tropics` to copy 12 curated CC0 nature GLBs from the local libr
 
 ## 0.30 — Human champion trial
 Run `npm run art:champions` to attempt the five provisional Broadside candidates from the local library with seven role-specific Quaternius clips. A single candidate can be prepared with `npm run art:champions -- mango Golden-Broadside-3866.glb`. Failed skeleton matching refuses staging and retains existing fallback. Approved actors remain untouched. Inspect `/studio.html` or the local library, and open `http://127.0.0.1:8090/?art=preview&quality=ultra` for the local trial. These are uncustomized anime foundations, not final champion outfits; rotational retargeting needs visual review.
+
+### 0.30.1 — Visual troubleshooting
+`npm run art:champions` writes `FruitLegends-Champion-Report.json` into the asset library; check this report if human champions do not appear. Local `art=preview` matches show the number of loaded champions and settings asset status tooltip contains per-actor loading failures. Imported untextured foliage recolored at load; no scenery regeneration required. Existing approved models preserved.

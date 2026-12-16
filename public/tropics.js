@@ -12,14 +12,25 @@ export function tropicalSites(forest,lanes,mode,qualityName='high'){
  for(const side of [-1,1])for(let i=0;i<15;i++){const x=-28+i*4,z=side*(17.8+rng()*1.2);if(mode!=='duel'&&Math.abs(x-riverX(z))<3.8)continue;sites.push({type:i%3?'cliff':'boulder',x,z,height:side===1?1.1+rng()*1.8:.55+rng()*.65,angle:rng()*Math.PI*2});if(side===1&&i%2===0)sites.push({type:'palm',x,z:z+.8,height:3.1+rng()*.8,angle:rng()*Math.PI*2});}
  return sites;
 }
+// The Kenney Nature Kit uses untextured material colors. Preserve bark and flowers, shift only cyan-green foliage.
+export function foliageRGB(r,g,b){
+ if(g<=r*1.13||b<g*.58||b>g*1.48)return [r,g,b];
+ const l=Math.max(r,g,b);return [Math.min(1,l*.54),Math.min(1,l*1.04),Math.min(1,l*.24)];
+}
+function recolorContainer(B,c){
+ const materials=new Set(c.meshes.flatMap(m=>m.material?.subMaterials||[m.material]).filter(Boolean));
+ for(const m of materials){const color=m.albedoColor||m.diffuseColor;if(!color||m.albedoTexture||m.diffuseTexture)continue;const [r,g,b]=foliageRGB(color.r,color.g,color.b);color.set(r,g,b);if('roughness'in m)m.roughness=.88;}
+ // Some exporters encode the palette in COLOR_0 instead of a material.
+ for(const m of c.meshes){const data=m.getVerticesData?.(B.VertexBuffer.ColorKind);if(!data||!m.getTotalVertices())continue;const stride=data.length/m.getTotalVertices();if(stride!==3&&stride!==4)continue;const colors=Array.from(data);for(let i=0;i<colors.length;i+=stride){const rgb=foliageRGB(colors[i],colors[i+1],colors[i+2]);colors[i]=rgb[0];colors[i+1]=rgb[1];colors[i+2]=rgb[2];}m.setVerticesData(B.VertexBuffer.ColorKind,colors);}
+}
 export async function loadTropics(B,scene){
  const containers=new Map();try{const response=await fetch('/art/tropics/manifest.json',{cache:'no-store'});if(!response.ok)return {containers,ready:false};const m=await response.json();if(m.schema!==1)return {containers,ready:false};
- await Promise.allSettled(Object.keys(TROPICS_PROPS).filter(k=>m.models?.includes(k)).map(async key=>{const c=await B.SceneLoader.LoadAssetContainerAsync('/art/tropics/',key+'.glb',scene);if(c.meshes.some(m=>m.getTotalVertices()>0))containers.set(key,c);else c.dispose();}));
+ await Promise.allSettled(Object.keys(TROPICS_PROPS).filter(k=>m.models?.includes(k)).map(async key=>{const c=await B.SceneLoader.LoadAssetContainerAsync('/art/tropics/',key+'.glb',scene);if(c.meshes.some(m=>m.getTotalVertices()>0)){if(['palm','palmShort','palmBend','broadleaf','groundleaf','bush'].includes(key))recolorContainer(B,c);containers.set(key,c);}else c.dispose();}));
  }catch(e){console.warn('Tropics art pack unavailable',e);}
  return {containers,ready:['palm','palmShort','palmBend'].every(k=>containers.has(k))};
 }
 export function dressTropics(B,scene,pack,{forest,lanes,mode,qualityName,shadows}){
  if(!pack.ready)return 0;let count=0;
- for(const p of tropicalSites(forest,lanes,mode,qualityName)){if(!pack.containers.has(p.type))continue;const root=new B.TransformNode('Tropics '+p.type,scene);try{const art=instantiateArt(B,scene,pack,p.type,root,p.height,p.height>.6?shadows:null);if(!art){root.dispose();continue;}if(['palm','palmShort','palmBend','broadleaf','groundleaf','bush'].includes(p.type)){for(const m of art.anchor.getChildMeshes(false)){const material=m.material;if(material&&material.albedoColor&&material.albedoTexture){material.albedoColor=new B.Color3(.76,1,.53);material.roughness=.85;}}}root.position.set(p.x,terrainHeight(p.x,p.z,lanes,mode),p.z);root.rotation.y=p.angle;count++;}catch(e){root.dispose();console.warn('Tropics prop failed',p.type,e);}}
+ for(const p of tropicalSites(forest,lanes,mode,qualityName)){if(!pack.containers.has(p.type))continue;const root=new B.TransformNode('Tropics '+p.type,scene);try{const art=instantiateArt(B,scene,pack,p.type,root,p.height,p.height>.6?shadows:null);if(!art){root.dispose();continue;}root.position.set(p.x,terrainHeight(p.x,p.z,lanes,mode),p.z);root.rotation.y=p.angle;count++;}catch(e){root.dispose();console.warn('Tropics prop failed',p.type,e);}}
  return count;
 }
