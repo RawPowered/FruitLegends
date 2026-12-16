@@ -6,8 +6,8 @@ import {parseGLB,encodeGLB} from './prepare-dragon.mjs';
 import {canonical} from './prepare-champions.mjs';
 import {tailorBody} from './mango-tailoring.mjs';
 import {inspectGLB} from './production-glb.mjs';
-export const REVISION='golden-blade-06';
-export const PALETTE={gold:[[.94,.55,.115],.67,.25],edge:[[1,.83,.37],.60,.20],dark:[[.037,.025,.021],.08,.59],ivory:[[.91,.87,.78],.23,.34],leaf:[[.13,.34,.035],.22,.36],silk:[[1,.31,.025],0,.42],silkShade:[[.71,.13,.013],0,.48],filigree:[[1,.74,.22],.38,.32],bronze:[[.30,.12,.035],.65,.36],nectar:[[1,.46,.025],.28,.22,[.70,.18,.012]],gem:[[.08,.57,.13],.32,.19,[.015,.11,.012]],hair:[[.64,.155,.025],.03,.37],hairLight:[[.94,.37,.075],.03,.33],hairDark:[[.38,.079,.012],.03,.43],amber:[[1,.36,.025],.28,.20,[.12,.025,.001]],petal:[[.94,.79,.52],.05,.42],cloth:[[.055,.035,.028],.03,.68]};
+export const REVISION='golden-blade-07';
+export const PALETTE={gold:[[.94,.55,.115],.67,.25],edge:[[1,.83,.37],.60,.20],dark:[[.037,.025,.021],.08,.59],ivory:[[.91,.87,.78],.23,.34],leaf:[[.13,.34,.035],.22,.36],silk:[[1,.31,.025],0,.42],silkShade:[[.71,.13,.013],0,.48],filigree:[[1,.74,.22],.38,.32],bronze:[[.30,.12,.035],.65,.36],nectar:[[1,.46,.025],.28,.22,[.70,.18,.012]],gem:[[.08,.57,.13],.32,.19,[.015,.11,.012]],hair:[[.64,.155,.025],.03,.37],hairLight:[[.94,.37,.075],.03,.33],hairDark:[[.38,.079,.012],.03,.43],amber:[[1,.36,.025],.28,.20,[.12,.025,.001]],petal:[[.94,.79,.52],.05,.42],tabard:[[.93,.85,.69],.02,.55],cloth:[[.055,.035,.028],.03,.68]};
 const add=(a,b)=>a.map((x,i)=>x+b[i]),sub=(a,b)=>a.map((x,i)=>x-b[i]),mul=(a,s)=>a.map(x=>x*s),dot=(a,b)=>a.reduce((n,x,i)=>n+x*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],len=a=>Math.hypot(...a);
 const unit=a=>{const n=len(a);if(!Number.isFinite(n)||n<1e-9)throw Error('Degenerate rig axis');return mul(a,1/n);};
 const mix=(a,b,t)=>add(mul(a,1-t),mul(b,t));
@@ -37,27 +37,28 @@ export function buildEquipment(asset,{armorScale=1,swordAngle=0,weaponOnly=false
  const j=structuredClone(asset.j);if(j.extras?.fruitLegendsMango)throw Error('Start with original anime-trial GLB');
  if(j.buffers.length!==1)throw Error('Expected one self-contained buffer');
  const f=rigFrame(j),{up,left,front,height:h,p,get}=f,groups=new Map(),meshWorld=f.world(f.meshNode);
- let motionPart=null;
+ let motionPart=null,uvQuad=null;
  const sc=h*armorScale,at=(o,x,y,z)=>add(o,add(mul(left,x*sc),add(mul(up,y*sc),mul(front,z*sc))));
- function tri(mat,bone,a,b,c,normals){const pts=[a,b,c].map(v=>inversePoint(meshWorld,v)),n=cross(sub(pts[1],pts[0]),sub(pts[2],pts[0]));if(len(n)<1e-12)return;const normal=unit(n),g=groups.get(mat)||{pos:[],nor:[],joints:[],weights:[],motion:[],colors:[]};groups.set(mat,g);for(let i=0;i<pts.length;i++){const v=pts[i];g.pos.push(...v);const n=normals?.[i];g.nor.push(...(n?unit(meshWorld.a.map(x=>dot(x,n))):normal));const bind=[a,b,c][i],hip=p('hips'),head=p('head'),y=dot(sub(bind,motionPart==='hair'?head:hip),up)/sc;
+ function tri(mat,bone,a,b,c,normals,uvs){const pts=[a,b,c].map(v=>inversePoint(meshWorld,v)),n=cross(sub(pts[1],pts[0]),sub(pts[2],pts[0]));if(len(n)<1e-12)return;const normal=unit(n),g=groups.get(mat)||{pos:[],nor:[],joints:[],weights:[],motion:[],colors:[],uv:[]};groups.set(mat,g);for(let i=0;i<pts.length;i++){const v=pts[i];g.pos.push(...v);const n=normals?.[i];g.nor.push(...(n?unit(meshWorld.a.map(x=>dot(x,n))):normal));const bind=[a,b,c][i],hip=p('hips'),head=p('head'),y=dot(sub(bind,motionPart==='hair'?head:hip),up)/sc;
  if(motionPart==='cloth'){const t=Math.max(0,Math.min(1,(-y-.02)/.13));const w=t*t*(3-2*t);g.joints.push(get('hips').i,get(bone).i,0,0);g.weights.push(1-w,w,0,0);}else{g.joints.push(get(bone).i,0,0,0);g.weights.push(1,0,0,0);}
  const depth=dot(sub(bind,motionPart==='hair'?head:hip),front)/sc,x=dot(sub(bind,motionPart==='hair'?head:hip),left)/sc;
  const t=motionPart==='hair'?Math.max(0,Math.min(1,(-depth-.045)/.10))*Math.max(0,Math.min(1,(.14-y)/.20)):motionPart==='cloth'?Math.max(0,Math.min(1,(-y-.025)/.32)):0;
  const delta=motionPart==='hair'?add(mul(left,.024*sc*t*t),mul(front,.018*sc*t*t)):motionPart==='cloth'?add(mul(front,.042*sc*t*t),mul(left,.012*sc*t*t*Math.sign(x))):[0,0,0];
- const d=sub(inversePoint(meshWorld,add(bind,delta)),v);g.motion.push(...d);
+ const d=sub(inversePoint(meshWorld,add(bind,delta)),v);g.motion.push(...d);const uv=uvs?.[i]||[x*5+.5,1-y*3];g.uv.push(...uv);
  const shade=mat.startsWith('hair')?.89+.10*Math.sin(x*48+depth*22+y*17)**2:mat==='silk'||mat==='silkShade'?.86+.14*Math.sin(x*42+depth*24)**2:1;g.colors.push(shade,shade,shade,1);}}
- function quad(m,b,a,c,d,e){tri(m,b,a,c,d);tri(m,b,a,d,e);}
- function smoothQuad(m,b,a,c,d,e,na,nc,nd,ne){tri(m,b,a,c,d,[na,nc,nd]);tri(m,b,a,d,e,[na,nd,ne]);}
+ function quad(m,b,a,c,d,e){const q=uvQuad;uvQuad=null;tri(m,b,a,c,d,undefined,q&&[q[0],q[1],q[2]]);tri(m,b,a,d,e,undefined,q&&[q[0],q[2],q[3]]);}
+ function smoothQuad(m,b,a,c,d,e,na,nc,nd,ne){const q=uvQuad;uvQuad=null;tri(m,b,a,c,d,[na,nc,nd],q&&[q[0],q[1],q[2]]);tri(m,b,a,d,e,[na,nd,ne],q&&[q[0],q[2],q[3]]);}
+ function patchUV(i,k,rows,cols){uvQuad=[[k/cols,i/rows],[(k+1)/cols,i/rows],[(k+1)/cols,(i+1)/rows],[k/cols,(i+1)/rows]];}
  function shell(m,b,o,axis,a,c,rings,sides=20,start=0,sweep=Math.PI*2){
  const rows=rings.map(([y,rx,rz])=>Array.from({length:sides+1},(_,i)=>{const t=start+sweep*i/sides;return add(o,add(mul(axis,y*sc),add(mul(a,Math.cos(t)*rx*sc),mul(c,Math.sin(t)*rz*sc))));}));
  const normals=rings.map(([y,rx,rz],k)=>Array.from({length:sides+1},(_,i)=>{const t=start+sweep*i/sides,prev=rings[Math.max(0,k-1)],next=rings[Math.min(rings.length-1,k+1)],dy=next[0]-prev[0],drx=next[1]-prev[1],drz=next[2]-prev[2];const radial=add(mul(a,Math.cos(t)/Math.max(rx,.001)),mul(c,Math.sin(t)/Math.max(rz,.001)));const slope=-(Math.cos(t)**2*drx/Math.max(rx,.001)+Math.sin(t)**2*drz/Math.max(rz,.001))/Math.max(dy,.0001);return unit(add(radial,mul(axis,slope)));}));
- for(let k=0;k<rows.length-1;k++)for(let i=0;i<sides;i++)smoothQuad(m,b,rows[k][i],rows[k][i+1],rows[k+1][i+1],rows[k+1][i],normals[k][i],normals[k][i+1],normals[k+1][i+1],normals[k+1][i]);
+ for(let k=0;k<rows.length-1;k++)for(let i=0;i<sides;i++){patchUV(k,i,rows.length-1,sides);smoothQuad(m,b,rows[k][i],rows[k][i+1],rows[k+1][i+1],rows[k+1][i],normals[k][i],normals[k][i+1],normals[k+1][i+1],normals[k+1][i]);}
  }
  function frame(a,b){const axis=unit(sub(b,a));let x=cross(axis,front);if(len(x)<.01)x=cross(axis,left);x=unit(x);return [axis,x,unit(cross(axis,x))];}
  function leaf(b,o,a,c,n,l,w,material='leaf'){
  const rows=[],normals=[],steps=9,cols=6;
  for(let i=0;i<=steps;i++){const t=i/steps,width=w*Math.max(.007,Math.sin(Math.PI*t)**.78)*.5;const row=[],ns=[];for(let k=0;k<=cols;k++){const u=k/cols*2-1;const z=w*.23*Math.sin(Math.PI*t)*(1-u*u);row.push(add(o,add(mul(a,u*width*sc),add(mul(c,l*t*sc),mul(n,z*sc)))));ns.push(unit(add(n,add(mul(a,u*.65),mul(c,-.20*Math.cos(Math.PI*t))))));}rows.push(row);normals.push(ns);}
- for(let i=0;i<steps;i++)for(let k=0;k<cols;k++){const mat=(k===0||k===cols-1||i===steps-1)&&material!=='petal'?'edge':material;smoothQuad(mat,b,rows[i][k],rows[i][k+1],rows[i+1][k+1],rows[i+1][k],normals[i][k],normals[i][k+1],normals[i+1][k+1],normals[i+1][k]);}
+ for(let i=0;i<steps;i++)for(let k=0;k<cols;k++){const mat=(k===0||k===cols-1||i===steps-1)&&material!=='petal'?'edge':material;patchUV(i,k,steps,cols);smoothQuad(mat,b,rows[i][k],rows[i][k+1],rows[i+1][k+1],rows[i+1][k],normals[i][k],normals[i][k+1],normals[i+1][k+1],normals[i+1][k]);}
  }
  function gem(b,o,a,c,n,w,l,material='gem'){const pts=[add(o,mul(c,l*sc)),add(o,mul(a,w*sc)),add(o,mul(c,-l*sc)),add(o,mul(a,-w*sc))],tip=add(o,mul(n,w*.65*sc));for(let i=0;i<4;i++)tri(material,b,pts[i],pts[(i+1)%4],tip);}
  // Small raised metal cords. A continuous tube follows the drawn ornament.
@@ -92,28 +93,27 @@ export function buildEquipment(asset,{armorScale=1,swordAngle=0,weaponOnly=false
  motionPart='cloth';
  const fabric=(t,u,offset=0)=>{const w=.074*Math.sin(Math.PI*(.23+.74*t))+.006;return at(origin,sign*(.014+.059*Math.sin(t*2.5))*t+u*w,-.414*t+.025*u*u*t,-.014-.062*Math.sin(t*Math.PI*.8)-.018*Math.cos(u*Math.PI*2)*Math.sin(Math.PI*t*.86)-offset);};
  const rows=Array.from({length:19},(_,i)=>Array.from({length:11},(_,k)=>fabric(i/18,k/5-1)));
- for(let i=0;i<18;i++)for(let k=0;k<10;k++){const mat=k===0||k===9||i===17?'edge':'silk';quad(mat,thigh,rows[i][k],rows[i][k+1],rows[i+1][k+1],rows[i+1][k]);}
- if(tailored){const stem=Array.from({length:11},(_,i)=>fabric(.39+i*.043,.04*Math.sin(i*.4),.004));cord('filigree',thigh,stem,.0018,5);for(let i=0;i<4;i++)for(const s of [-1,1]){const t=.44+i*.09;const pts=Array.from({length:9},(_,k)=>{const q=k/8;return fabric(t-.06*q,s*.46*Math.sin(q*Math.PI/2),.004);});cord('filigree',thigh,pts,.0020,5);}}
+ for(let i=0;i<18;i++)for(let k=0;k<10;k++){const mat=k===0||k===9||i===17?'edge':'silk';patchUV(i,k,18,10);quad(mat,thigh,rows[i][k],rows[i][k+1],rows[i+1][k+1],rows[i+1][k]);}
+ if(!tailored){/* Embroidery is authored in the Mango silk texture for the fitted clone. */}
  if(tailored){
  // Front split tabard panels are rooted in the belt and curve along each thigh.
  const frontOrigin=at(hip,sign*.060,.045,.069);
  const panel=(t,u,raise=0)=>{const w=.035*(1-.78*t)+.006;return at(frontOrigin,sign*.021*t+u*w,-.225*t-.013*u*u*t,.015*Math.sin(Math.PI*t)+.009*Math.cos(u*Math.PI)*Math.sin(t*Math.PI)+raise);};
  const grid=Array.from({length:15},(_,i)=>Array.from({length:9},(_,k)=>panel(i/14,k/4-1)));
- for(let i=0;i<14;i++)for(let k=0;k<8;k++)quad(k===0||k===7||i===13?'edge':'ivory',thigh,grid[i][k],grid[i][k+1],grid[i+1][k+1],grid[i+1][k]);
- const stem=Array.from({length:10},(_,i)=>panel(.26+i*.062,0,.003));cord('filigree',thigh,stem,.0015,5);
- for(let i=0;i<3;i++)for(const side of [-1,1])cord('filigree',thigh,Array.from({length:7},(_,k)=>{const t=k/6;return panel(.36+i*.15-.075*t,side*.58*Math.sin(t*Math.PI/2),.003);}),.0015,5);
+ for(let i=0;i<14;i++)for(let k=0;k<8;k++){patchUV(i,k,14,8);quad(k===0||k===7||i===13?'edge':'tabard',thigh,grid[i][k],grid[i][k+1],grid[i+1][k+1],grid[i+1][k]);}
+ // Tabard botanical embroidery is baked in its dedicated UV texture.
  }
  motionPart=null;
  }
  // Sculpted dome with raised hairline: exposed eyes, brows and cheeks.
  const head=p('head'),hairRows=[],hairNormals=[],segments=40;
- for(let i=0;i<=12;i++){const t=i/12,row=[],ns=[];for(let k=0;k<=segments;k++){const a=k/segments*Math.PI*2,frontness=Math.max(0,Math.sin(a)),base=.009+.100*frontness**2,yy=base+(.143-base)*Math.sin(t*Math.PI/2),radius=Math.max(.004,Math.cos(t*Math.PI/2));row.push(at(head,Math.cos(a)*.064*radius,yy,-.013+Math.sin(a)*.067*radius));ns.push(unit(add(add(mul(left,Math.cos(a)*radius),mul(front,Math.sin(a)*radius)),mul(up,Math.sin(t*Math.PI/2)))));}hairRows.push(row);hairNormals.push(ns);}
- for(let i=0;i<12;i++)for(let k=0;k<segments;k++)smoothQuad('hair','head',hairRows[i][k],hairRows[i][k+1],hairRows[i+1][k+1],hairRows[i+1][k],hairNormals[i][k],hairNormals[i][k+1],hairNormals[i+1][k+1],hairNormals[i+1][k]);
+ for(let i=0;i<=12;i++){const t=i/12,row=[],ns=[];for(let k=0;k<=segments;k++){const a=k/segments*Math.PI*2,frontness=Math.max(0,Math.sin(a)),base=.002+.106*frontness**2,yy=base+(.143-base)*Math.sin(t*Math.PI/2),radius=Math.max(.004,Math.cos(t*Math.PI/2));row.push(at(head,Math.cos(a)*.057*radius,yy,-.011+Math.sin(a)*.065*radius));ns.push(unit(add(add(mul(left,Math.cos(a)*radius),mul(front,Math.sin(a)*radius)),mul(up,Math.sin(t*Math.PI/2)))));}hairRows.push(row);hairNormals.push(ns);}
+ for(let i=0;i<12;i++)for(let k=0;k<segments;k++){patchUV(i,k,12,segments);smoothQuad('hair','head',hairRows[i][k],hairRows[i][k+1],hairRows[i+1][k+1],hairRows[i+1][k],hairNormals[i][k],hairNormals[i][k+1],hairNormals[i+1][k+1],hairNormals[i+1][k]);}
  function spline(points,t){const x=t*(points.length-1),i=Math.min(points.length-2,Math.floor(x)),u=x-i,p0=points[Math.max(0,i-1)],p1=points[i],p2=points[i+1],p3=points[Math.min(points.length-1,i+2)];return p1.map((v,k)=>.5*((2*v)+(-p0[k]+p2[k])*u+(2*p0[k]-5*v+4*p2[k]-p3[k])*u*u+(-p0[k]+3*v-3*p2[k]+p3[k])*u*u*u));}
  function strand(points,radii,mat,steps=20,sides=10){
  const centers=Array.from({length:steps+1},(_,i)=>at(head,...spline(points,i/steps))),rings=[],ns=[];
  for(let i=0;i<=steps;i++){const tangent=unit(sub(centers[Math.min(i+1,steps)],centers[Math.max(0,i-1)]));let a=cross(tangent,left);if(len(a)<.01)a=cross(tangent,front);a=unit(a);const b=unit(cross(tangent,a)),radius=Math.max(.0005,spline(radii.map(r=>[r]),i/steps)[0]);const row=[],norm=[];for(let k=0;k<=sides;k++){const t=k*Math.PI*2/sides;row.push(add(centers[i],add(mul(a,Math.cos(t)*radius*sc),mul(b,Math.sin(t)*radius*sc*.74))));norm.push(unit(add(mul(a,Math.cos(t)),mul(b,Math.sin(t)/.74))));}rings.push(row);ns.push(norm);}
- for(let i=0;i<steps;i++)for(let k=0;k<sides;k++)smoothQuad(mat,'head',rings[i][k],rings[i][k+1],rings[i+1][k+1],rings[i+1][k],ns[i][k],ns[i][k+1],ns[i+1][k+1],ns[i+1][k]);
+ for(let i=0;i<steps;i++)for(let k=0;k<sides;k++){patchUV(i,k,steps,sides);smoothQuad(mat,'head',rings[i][k],rings[i][k+1],rings[i+1][k+1],rings[i+1][k],ns[i][k],ns[i][k+1],ns[i+1][k+1],ns[i+1][k]);}
  }
  motionPart='hair';for(let i=0;i<11;i++){const t=(i-5)/5,sw=.019*Math.sin(t*2.5),curl=.017*Math.sin(t*3.2);strand([[t*.015,.126,-.040],[t*.021+.010,.152+.020*Math.cos(t*1.9),-.068],[t*.034+.027,.150+.012*Math.cos(t*2.1),-.115],[t*.047+.036,.095+sw,-.157],[t*.053+.040,-.005+sw,-.178],[t*.063+.035,-.108+sw,-.155],[t*.078+.018+curl,-.215+sw-.025*Math.cos(t*2.6),-.115-.032*Math.sin(t*2.2)],[t*.091+.005+curl,-.245+sw,-.083-.026*Math.sin(t*2.2)]],[.010,.018,.022,.024,.020,.013,.007,.0008],i%5===0?'hairLight':i===5?'hairDark':'hair',18,9);}motionPart=null;
  for(const sign of [-1,1])for(let i=0;i<4;i++){const q=i*.006;strand([[sign*.007,.137,.015],[sign*(.027+q),.131,.044],[sign*(.047+q),.112,.051],[sign*(.063+q),.076,.045],[sign*(.067+q),.030,.027],[sign*(.060+q),-.013-(sign===1?.025:0),.010]],[.008,.012,.013,.011,.007,.0007],i===2?'hairLight':'hair',16,9);}
@@ -182,9 +182,9 @@ export function buildEquipment(asset,{armorScale=1,swordAngle=0,weaponOnly=false
  const primitives=[];for(const [key,g] of groups){const [color,metal,rough,emissive]=PALETTE[key],material=j.materials.push({name:'Mango / '+key,doubleSided:true,pbrMetallicRoughness:{baseColorFactor:[...color,1],metallicFactor:metal,roughnessFactor:rough},...(emissive?{emissiveFactor:emissive}:{})})-1;
  if(femaleFoundation&&tailored){
  const m=j.materials[material];if(['amber','gem','nectar'].includes(key))m.extensions={KHR_materials_clearcoat:{clearcoatFactor:.75,clearcoatRoughnessFactor:.16}};
- if(['silk','ivory','cloth'].includes(key))m.extensions={...m.extensions,KHR_materials_sheen:{sheenColorFactor:key==='silk'?[.48,.15,.035]:[.25,.21,.16],sheenRoughnessFactor:.58}};
+ if(['silk','tabard','ivory','cloth'].includes(key))m.extensions={...m.extensions,KHR_materials_sheen:{sheenColorFactor:key==='silk'?[.48,.15,.035]:[.25,.21,.16],sheenRoughnessFactor:.58}};
  }
- const primitive={material,attributes:{POSITION:accessor(g.pos,'VEC3',5126),NORMAL:accessor(g.nor,'VEC3',5126),JOINTS_0:accessor(g.joints,'VEC4',5123),WEIGHTS_0:accessor(g.weights,'VEC4',5126)}};if(femaleFoundation&&tailored){primitive.attributes.COLOR_0=accessor(g.colors,'VEC4',5126);primitive.targets=[{POSITION:accessor(g.motion,'VEC3',5126)}];}primitives.push(primitive);}
+ const primitive={material,attributes:{POSITION:accessor(g.pos,'VEC3',5126),NORMAL:accessor(g.nor,'VEC3',5126),JOINTS_0:accessor(g.joints,'VEC4',5123),WEIGHTS_0:accessor(g.weights,'VEC4',5126)}};if(femaleFoundation&&tailored){primitive.attributes.COLOR_0=accessor(g.colors,'VEC4',5126);primitive.attributes.TEXCOORD_0=accessor(g.uv,'VEC2',5126);primitive.targets=[{POSITION:accessor(g.motion,'VEC3',5126)}];}primitives.push(primitive);}
  if(femaleFoundation&&tailored)j.extensionsUsed=[...new Set([...(j.extensionsUsed||[]),'KHR_materials_clearcoat','KHR_materials_sheen'])];
  const src=j.nodes[f.meshNode],node={name:'Mango Golden Blade Equipment',mesh:j.meshes.push({name:'Golden Blade armor and saber',primitives,...(femaleFoundation&&tailored?{weights:[0],extras:{targetNames:['Mango breeze']}}:{})})-1,skin:f.skin};
  for(const k of ['matrix','translation','rotation','scale'])if(src[k])node[k]=src[k].slice();

@@ -1,0 +1,3 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {botanical,surfacePixel,makeSurface} from '../tools/mango-surfaces.mjs';
+test('botanical embroidery has both motif and background',()=>{let a=0,b=0;for(let y=0;y<100;y++)for(let x=0;x<100;x++){const n=botanical(x/100,y/100);if(n>.5)a++;else b++;}assert.ok(a>200&&b>200);});
+test('surface maps are deterministic, correctly packed and bounded',()=>{for(const k of ['silk','tabard','hair','gold']){const a=makeSurface(k,32,64),b=makeSurface(k,32,64);assert.equal(a.color.length,32*64*3);assert.deepEqual(a,b);for(let i=0;i<a.orm.length;i+=3){assert.equal(a.orm[i],255);assert.ok(a.normal[i+2]>240);}const p=surfacePixel(k,.42,.65);assert.ok(p.color.every(x=>x>=0&&x<=1));}});

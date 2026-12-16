@@ -8,12 +8,12 @@ function localPoint(m,p){const [a,b,c]=m.a,v=sub(p,m.o),d=dot(a,cross(b,c));retu
 export function shapeFace([x,y,z]){
  // Measured donor landmarks: chin y≈0, nose tip y=.035–.05,
  // orbital/cheek band y=.05–.07, temples y=.08–.10 (height normalized).
- const blend=smooth((y+.025)/.025)*smooth((.14-y)/.03),jaw=bell(y,.012,.027),cheek=bell(y,.051,.024),temple=bell(y,.085,.025),face=smooth((z+.005)/.060),center=bell(x,0,.018);
+ const blend=smooth((y+.025)/.025)*smooth((.14-y)/.03),jaw=bell(y,.020,.026),cheek=bell(y,.052,.024),temple=bell(y,.086,.025),face=smooth((z+.005)/.060),center=bell(x,0,.018);
  const eye=bell(y,.061,.013)*bell(Math.abs(x),.024,.016)*face;
  const nose=bell(y,.040,.015)*center*face;
  const brow=bell(y,.074,.016)*face;
  const chin=bell(y,.003,.015)*face;
- return [x*(1-blend*(.26*jaw+.075*cheek-.025*temple))*(1+.10*eye),y+blend*(.005*chin+.0025*eye-.0015*brow),z+blend*(-.007*chin-.006*nose-.0035*brow+.0035*cheek*face)];
+ const lips=bell(y,.018,.007)*bell(x,0,.019)*face;return [x*(1-blend*(.20*jaw+.055*cheek-.035*temple))*(1+.15*eye),y+blend*(.004*chin+.0038*eye+.0022*brow),z+blend*(-.004*chin-.0075*nose-.006*brow+.004*cheek*face+.002*lips)];
 }
 export function makeSculpt(frame){
  const h=frame.height,origin=frame.p('hips'),axes=[frame.left,frame.up,frame.front];
@@ -43,7 +43,7 @@ export function sculptClone(result,frame){
  write(pa,pv,i,d);write(na,nv,i,nn);for(let k=0;k<3;k++){lo[k]=Math.min(lo[k],d[k]);hi[k]=Math.max(hi[k],d[k]);}}
  pa.min=lo;pa.max=hi;delete na.min;delete na.max;
  }}
- const skin=j.materials.find(m=>m.name==='MI_Superhero_Female');if(skin){if(skin.normalTexture)skin.normalTexture.scale=.045;delete skin.pbrMetallicRoughness.metallicRoughnessTexture;skin.pbrMetallicRoughness.roughnessFactor=.53;skin.pbrMetallicRoughness.metallicFactor=0;skin.extensions={...skin.extensions,KHR_materials_specular:{specularFactor:.34}};j.extensionsUsed=[...new Set([...(j.extensionsUsed||[]),'KHR_materials_specular'])];}
+ const skin=j.materials.find(m=>m.name==='MI_Superhero_Female');if(skin){if(skin.normalTexture)skin.normalTexture.scale=.025;delete skin.pbrMetallicRoughness.metallicRoughnessTexture;skin.pbrMetallicRoughness.roughnessFactor=.62;skin.pbrMetallicRoughness.metallicFactor=0;skin.extensions={...skin.extensions,KHR_materials_specular:{specularFactor:.34}};j.extensionsUsed=[...new Set([...(j.extensionsUsed||[]),'KHR_materials_specular'])];}
  const brows=j.materials.find(m=>m.name==='MI_Hair_2');if(brows){brows.pbrMetallicRoughness.baseColorFactor=[.28,.105,.045,1];if(brows.normalTexture)brows.normalTexture.scale=.25;}
  const eyes=j.materials.find(m=>m.name==='MI_Eyes');if(eyes){eyes.pbrMetallicRoughness.roughnessFactor=.24;if(eyes.normalTexture)eyes.normalTexture.scale=.20;}
  return {...result,j,bin};
