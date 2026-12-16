@@ -1,4 +1,5 @@
-# Windows PowerShell 5.1 / Windows Forms. No elevated privileges needed.
+ # Windows PowerShell 5.1 / Windows Forms. No elevated privileges needed.
+param([ValidateSet('','/lobby.html','/studio.html')][string]$ResumeView='')
 $ErrorActionPreference='Stop'
 Set-Location $PSScriptRoot
 Add-Type -AssemblyName System.Windows.Forms
@@ -18,7 +19,9 @@ $script:busy=$false
 $script:jobOut=''
 $script:jobErr=''
 $script:lastLog=''
-$script:launcherVersion='2.1'
+$script:launcherVersion='3.0'
+$script:restartLauncher=$false
+$script:restartView=''
 $script:instance=''
 $script:loadedLauncherHash=(Get-FileHash -LiteralPath $PSCommandPath -Algorithm SHA256).Hash
 $script:receipt=''
@@ -87,25 +90,46 @@ function Start-JobAction([string]$action,[string]$after=''){
     try{$script:job=Start-Process -FilePath 'powershell.exe' -ArgumentList $argsList -WorkingDirectory $root -WindowStyle Hidden -RedirectStandardOutput $script:jobOut -RedirectStandardError $script:jobErr -PassThru; $null=$script:job.Handle; Set-Busy $true}catch{$state.Text='Could not start operation';Add-Log $_.Exception.Message;Set-Busy $false}
 }
 $form=New-Object System.Windows.Forms.Form
-$form.Text='FruitLegends | Game Client';$form.Size=New-Object System.Drawing.Size(1000,720);$form.MinimumSize=New-Object System.Drawing.Size(900,630);$form.StartPosition='CenterScreen';$form.BackColor=Color '#111820';$form.Font=Font 10
+$form.Text='FruitLegends | Genesis';$form.Size=New-Object System.Drawing.Size(1120,780);$form.MinimumSize=New-Object System.Drawing.Size(950,720);$form.StartPosition='CenterScreen';$form.BackColor=Color '#0b1417';$form.Font=Font 10;$form.AutoScaleMode=[System.Windows.Forms.AutoScaleMode]::Dpi
 $layout=New-Object System.Windows.Forms.TableLayoutPanel
-$layout.Dock='Fill';$layout.Padding=New-Object System.Windows.Forms.Padding(22,18,22,18);$layout.ColumnCount=1;$layout.RowCount=6
-foreach($h in @(74,50,45,126,30)){[void]$layout.RowStyles.Add((New-Object System.Windows.Forms.RowStyle([System.Windows.Forms.SizeType]::Absolute,$h)))}
+$layout.Dock='Fill';$layout.Padding=New-Object System.Windows.Forms.Padding(26,22,26,22);$layout.ColumnCount=1;$layout.RowCount=8
+foreach($h in @(144,31,31,67,24,94,35)){[void]$layout.RowStyles.Add((New-Object System.Windows.Forms.RowStyle([System.Windows.Forms.SizeType]::Absolute,$h)))}
 [void]$layout.RowStyles.Add((New-Object System.Windows.Forms.RowStyle([System.Windows.Forms.SizeType]::Percent,100)))
 $form.Controls.Add($layout)
-$header=New-Object System.Windows.Forms.FlowLayoutPanel;$header.Dock='Fill';$header.FlowDirection='TopDown';$header.WrapContents=$false
-$title=TextLabel 'FRUIT LEGENDS   /   CALDERA' 25 $true;$title.ForeColor=Color '#f3c36d';$header.Controls.Add($title)
-$version=TextLabel 'Loading repository...' 10;$header.Controls.Add($version);$layout.Controls.Add($header,0,0)
+$header=New-Object System.Windows.Forms.Panel;$header.Dock='Fill';$header.Margin=New-Object System.Windows.Forms.Padding(0,0,0,14)
+$header.Add_Paint({
+ param($sender,$e)
+ $r=$sender.ClientRectangle;if($r.Width -lt 1 -or $r.Height -lt 1){return}
+ $g=$e.Graphics;$g.SmoothingMode=[System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
+ $brush=New-Object System.Drawing.Drawing2D.LinearGradientBrush($r,(Color '#173a3b'),(Color '#0c191e'),[single]20)
+ try{$g.FillRectangle($brush,$r)}finally{$brush.Dispose()}
+ $gold=New-Object System.Drawing.Pen((Color '#92754b'),[single]1)
+ $teal=New-Object System.Drawing.Pen((Color '#345a59'),[single]1)
+ try{
+  $g.DrawRectangle($gold,0,0,$r.Width-1,$r.Height-1)
+  $cx=$r.Width-95;$cy=[int]($r.Height/2)
+  foreach($radius in @(32,48,67)){$g.DrawEllipse($teal,$cx-$radius,$cy-$radius,$radius*2,$radius*2)}
+  $pts=[System.Drawing.Point[]]@([System.Drawing.Point]::new($cx,$cy-37),[System.Drawing.Point]::new($cx+23,$cy),[System.Drawing.Point]::new($cx,$cy+37),[System.Drawing.Point]::new($cx-23,$cy))
+  $g.DrawPolygon($gold,$pts)
+  $g.DrawLine($gold,$cx-23,$cy,$cx+23,$cy)
+ }finally{$gold.Dispose();$teal.Dispose()}
+})
+$edition=TextLabel 'G E N E S I S   /   D R A G O N F R U I T   C A L D E R A' 9 $true;$edition.Location=New-Object System.Drawing.Point(23,14);$edition.ForeColor=Color '#bfa478';$edition.BackColor=[System.Drawing.Color]::Transparent;$header.Controls.Add($edition)
+$title=TextLabel 'FRUIT LEGENDS' 29 $true;$title.Font=New-Object System.Drawing.Font('Georgia',29,[System.Drawing.FontStyle]::Bold);$title.ForeColor=Color '#f0d59b';$title.BackColor=[System.Drawing.Color]::Transparent;$title.Location=New-Object System.Drawing.Point(19,34);$header.Controls.Add($title)
+$version=TextLabel 'Loading repository...' 10;$version.ForeColor=Color '#b8ceca';$version.BackColor=[System.Drawing.Color]::Transparent;$version.Location=New-Object System.Drawing.Point(24,93);$header.Controls.Add($version);$layout.Controls.Add($header,0,0)
 $asset=TextLabel 'Local content: checking...' 10;$asset.AutoSize=$false;$asset.Dock='Fill';$asset.AutoEllipsis=$true;$layout.Controls.Add($asset,0,1)
 $serverLabel=TextLabel 'Game server: stopped' 10;$layout.Controls.Add($serverLabel,0,2)
-$bar=New-Object System.Windows.Forms.FlowLayoutPanel;$bar.Dock='Fill';$bar.WrapContents=$true;$layout.Controls.Add($bar,0,3)
+$primaryBar=New-Object System.Windows.Forms.FlowLayoutPanel;$primaryBar.Dock='Fill';$primaryBar.WrapContents=$false;$layout.Controls.Add($primaryBar,0,3)
+$toolsTitle=TextLabel 'D E V E L O P M E N T   /   T O O L S' 9 $true;$toolsTitle.ForeColor=Color '#bfa478';$layout.Controls.Add($toolsTitle,0,4)
+$bar=New-Object System.Windows.Forms.FlowLayoutPanel;$bar.Dock='Fill';$bar.WrapContents=$true;$layout.Controls.Add($bar,0,5)
 $script:buttons=@()
-function Button([string]$name,[int]$width,[scriptblock]$click,[bool]$primary=$false){
-    $b=New-Object System.Windows.Forms.Button;$b.Text=$name;$b.Width=$width;$b.Height=34;$b.Margin=New-Object System.Windows.Forms.Padding(0,0,8,7);$b.FlatStyle='Flat';$b.FlatAppearance.BorderColor=Color '#435261';$b.BackColor=if($primary){Color '#dba952'}else{Color '#222e3b'};$b.ForeColor=if($primary){Color '#161d25'}else{Color '#e5e8ee'};$b.Font=Font 10 $primary
-    $b.Add_Click({try{& $this.Tag}catch{Add-Log $_.Exception.Message;$state.Text='Action failed'}});$b.Tag=$click;$bar.Controls.Add($b);$script:buttons+=@($b)
+function Button([string]$name,[int]$width,[scriptblock]$click,[bool]$primary=$false,[bool]$featured=$false){
+    $b=New-Object System.Windows.Forms.Button;$b.Text=$name;$b.Width=$width;$b.Height=if($featured){51}else{34};$b.Margin=New-Object System.Windows.Forms.Padding(0,0,9,8);$b.FlatStyle='Flat';$b.FlatAppearance.BorderColor=Color '#365453';$b.BackColor=if($primary){Color '#dcb77a'}else{Color '#14272b'};$b.ForeColor=if($primary){Color '#112125'}else{Color '#d6e7df'};$b.Font=Font $(if($featured){12}else{10}) $primary;$b.Cursor=[System.Windows.Forms.Cursors]::Hand;$b.FlatAppearance.MouseOverBackColor=if($primary){Color '#f1d49b'}else{Color '#254346'}
+    $b.Add_Click({try{& $this.Tag}catch{Add-Log $_.Exception.Message;$state.Text='Action failed'}});$b.Tag=$click;if($featured){$primaryBar.Controls.Add($b)}else{$bar.Controls.Add($b)};$script:buttons+=@($b)
 }
-Button 'UPDATE + PLAY' 210 {Start-JobAction 'Caldera' '/lobby.html'} $true
-Button 'Play Offline' 145 {Start-JobAction 'Play' '/lobby.html'}
+Button 'UPDATE + PLAY' 268 {Start-JobAction 'Caldera' '/lobby.html'} $true $true
+Button 'Play Offline' 175 {Start-JobAction 'Play' '/lobby.html'} $false $true
+Button 'Champion Foundry' 185 {Open-View '/studio.html'} $false $true
 Button 'Sync + Review Mango' 190 {Start-JobAction 'Review' '/studio.html'}
 Button 'GitHub Sync' 122 {Start-JobAction 'Sync'}
 Button 'Check GitHub' 126 {Start-JobAction 'Check'}
@@ -113,14 +137,13 @@ Button 'Build Mango' 126 {Start-JobAction 'Build' '/studio.html'}
 Button 'Run Tests' 100 {Start-JobAction 'Test'}
 Button 'Setup' 80 {Start-JobAction 'Setup'}
 
-Button 'Foundry' 105 {Open-View '/studio.html'}
 Button 'Asset Library' 123 {Open-Library}
 Button 'Stop Server' 122 {Stop-Owned $script:server;$script:server=$null;Stop-Owned $script:library;$script:library=$null;Update-Status;Add-Log 'Stopped launcher-owned servers only.'}
 Button 'Logs' 80 {Start-Process explorer.exe ('"'+$logDir+'"')}
 Button 'Desktop Shortcut' 145 {$desktop=[Environment]::GetFolderPath('Desktop');$shell=New-Object -ComObject WScript.Shell;$link=$shell.CreateShortcut((Join-Path $desktop 'FruitLegends.lnk'));$link.TargetPath=Join-Path $PSHOME 'powershell.exe';$link.Arguments='-NoProfile -STA -WindowStyle Hidden -ExecutionPolicy Bypass -File "'+(Join-Path $root 'launcher.ps1')+'"';$link.WorkingDirectory=$root;$link.Save();Add-Log 'Desktop shortcut created.'}
 $statusRow=New-Object System.Windows.Forms.FlowLayoutPanel;$statusRow.Dock='Fill';$state=TextLabel 'Ready' 10 $true;$state.ForeColor=Color '#9fcda8';$statusRow.Controls.Add($state)
-$progress=New-Object System.Windows.Forms.ProgressBar;$progress.Width=150;$progress.Height=17;$progress.Style='Marquee';$progress.Visible=$false;$statusRow.Controls.Add($progress);$layout.Controls.Add($statusRow,0,4)
-$console=New-Object System.Windows.Forms.RichTextBox;$console.Dock='Fill';$console.ReadOnly=$true;$console.BackColor=Color '#0c1219';$console.ForeColor=Color '#c4d1de';$console.BorderStyle='None';$console.Font=New-Object System.Drawing.Font('Consolas',10);$console.DetectUrls=$false;$console.WordWrap=$false;$layout.Controls.Add($console,0,5)
+$progress=New-Object System.Windows.Forms.ProgressBar;$progress.Width=150;$progress.Height=17;$progress.Style='Marquee';$progress.Visible=$false;$statusRow.Controls.Add($progress);$layout.Controls.Add($statusRow,0,6)
+$console=New-Object System.Windows.Forms.RichTextBox;$console.Dock='Fill';$console.ReadOnly=$true;$console.BackColor=Color '#0c1219';$console.ForeColor=Color '#c4d1de';$console.BorderStyle='None';$console.Font=New-Object System.Drawing.Font('Consolas',10);$console.DetectUrls=$false;$console.WordWrap=$false;$layout.Controls.Add($console,0,7)
 $timer=New-Object System.Windows.Forms.Timer;$timer.Interval=350
 $timer.Add_Tick({
     if($script:busy -and $script:job){
@@ -138,7 +161,7 @@ $timer.Add_Tick({
             # An old worker may lack a receipt, but a new worker must prove completion.
             # A nonzero native result always overrides a success receipt.
             $success=($receiptCode -eq 0 -and ($null -eq $native -or $native -eq 0))
-            if($success){$state.Text="$($script:action) complete";Add-Log 'Worker completion verified.';if((Get-FileHash -LiteralPath (Join-Path $root 'launcher.ps1') -Algorithm SHA256).Hash -ne $script:loadedLauncherHash){Add-Log 'Launcher update installed. Close and reopen FruitLegends.cmd after your session to use the new controls.'};if($script:after){try{Open-View $script:after}catch{Add-Log $_.Exception.Message;$state.Text='Build succeeded; server launch failed'}}}
+            if($success){$state.Text="$($script:action) complete";Add-Log 'Worker completion verified.';if((Get-FileHash -LiteralPath (Join-Path $root 'launcher.ps1') -Algorithm SHA256).Hash -ne $script:loadedLauncherHash){$script:restartLauncher=$true;$script:restartView=$script:after;Add-Log 'Launcher updated; restarting with the new client.';$form.Close();return};if($script:after){try{Open-View $script:after}catch{Add-Log $_.Exception.Message;$state.Text='Build succeeded; server launch failed'}}}
             else{
                 $display=if($null -ne $native){[string]$native}else{'unavailable'}
                 $status=if($null -ne $receiptCode){[string]$receiptCode}else{'missing'}
@@ -156,4 +179,7 @@ $timer.Add_Tick({
 })
 $form.Add_FormClosing({param($sender,$e) if($script:busy){$e.Cancel=$true;[void][System.Windows.Forms.MessageBox]::Show('An update is running. Allow it to finish before closing.','FruitLegends');return};$timer.Stop();Stop-Owned $script:server;Stop-Owned $script:library})
 Update-Status;Add-Log 'Welcome to Caldera. Update + Play synchronizes GitHub, runs the updated preparation worker and regression suite, verifies the game server, then opens champion select. Play Offline skips GitHub.';Add-Log 'Local art and edits are never pushed or discarded. Only launcher-owned servers can be stopped.'
+$form.Add_Shown({if($ResumeView){try{Open-View $ResumeView;Add-Log 'Updated launcher resumed after verified preparation.'}catch{Add-Log $_.Exception.Message;$state.Text='Server launch failed'}}})
 $timer.Start();[void]$form.ShowDialog();$timer.Dispose();$form.Dispose();$launcherLock.Dispose()
+# Release the lock and owned servers before spawning the new version. No restart loop or repeated sync.
+if($script:restartLauncher){$argsList='-NoProfile -STA -WindowStyle Hidden -ExecutionPolicy Bypass -File "'+(Join-Path $root 'launcher.ps1')+'"';if($script:restartView){$argsList+=' -ResumeView '+$script:restartView};Start-Process -FilePath (Join-Path $PSHOME 'powershell.exe') -ArgumentList $argsList -WorkingDirectory $root}

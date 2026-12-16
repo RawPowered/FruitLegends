@@ -4,10 +4,11 @@ import {instantiateArt} from './art-pack.js';
 import {calderaComposition} from './caldera-composition.js';
 import {LANDFORMS,groundTint,skirtSample,volcanoSample,ringMesh,pavingWidth,riverCrossings} from './caldera-landforms.js';
 import {fluidVertex as vertexSource,fluidFragment as fragmentSource} from './caldera-fluid.js';
+import {normalizeCalderaLeaves} from './caldera-palette.js';
 
 export const CALDERA = Object.freeze({
-  name:'Dragonfruit Caldera', exposure:1.12, contrast:1.17, sky:.64, sun:1.85,
-  bounce:.25, shadowDarkness:.38, fog:.017, hdr:.24,
+  name:'Dragonfruit Caldera', exposure:1.20, contrast:1.12, sky:.73, sun:1.70,
+  bounce:.32, shadowDarkness:.32, fog:.015, hdr:.27,
   foliage:Object.freeze({low:110,high:280,ultra:440}),
   boundary:17.6, seed:712063
 });
@@ -18,24 +19,24 @@ export function calderaSites(forest,lanes,mode,quality='high'){
     (mode==='duel'||(Math.abs(x-riverX(z))>2.85&&Math.hypot(x,z-MAP.dragonZ)>4.05&&CAMPS.every(c=>Math.hypot(x-c.x,z-c.z)>2.55)));
   // Tall props correspond to actual simulation obstacle anchors; low dressing stays passable.
   for(const [i,o] of forest.entries()){
-    add(['canopy','palm','twisted','palmBend'][i%4],o.x,o.z,3.8+rng()*1.35,0);
+    add(i%3===0?'twisted':'canopy',o.x,o.z,2.6+rng()*.85,0);
     for(let j=0;j<4;j++){const a=j*Math.PI/2+i, x=o.x+Math.cos(a)*.8,z=o.z+Math.sin(a)*.8;
-      if(safe(x,z))add(['fern','broadleaf','bush','orchid'][j],x,z,.64+rng()*.54,.035);}
+      if(safe(x,z))add(['fern','broadleaf','berry','groundleaf'][j],x,z,.30+rng()*.44,.025);}
   }
-  const types=['fern','broadleaf','groundleaf','bush','orchid','hibiscus','flowers','berry'];
+  const types=['fern','broadleaf','groundleaf','berry','fern','groundleaf','flowers','bush'];
   for(let i=0;i<cap*32&&sites.length<cap+forest.length;i++){
     const anchor=forest.length&&i%4!==0?forest[i%forest.length]:null;
     const a=rng()*Math.PI*2,r=.7+rng()*2.8;
     const x=anchor?anchor.x+Math.cos(a)*r:rng()*36-18,z=anchor?anchor.z+Math.sin(a)*r:rng()*28-14;
     if(!safe(x,z)||sites.some(p=>Math.hypot(p.x-x,p.z-z)<.43))continue;
-    const type=types[i%types.length],height=(type==='bush'||type==='broadleaf'?.50:.25)+rng()*.55;
+    const type=types[i%types.length],height=(type==='bush'||type==='flowers'?.16:type==='broadleaf'?.38:.24)+rng()*(type==='bush'||type==='flowers'?.16:.38);
     add(type,x,z,height,.025+rng()*.025);
   }
   for(const s of [-1,1])for(let i=0;i<23;i++){
     const x=-26+i*2.4,z=s*(CALDERA.boundary+rng()*1.0);
     if(mode!=='duel'&&Math.abs(x-riverX(z))<3.0)continue;
     add('cliff',x,z,3.1+rng()*2.3);
-    if(i%2===0)add(i%4?'canopy':'palm',x,z+s*1.5,3.3+rng()*1.6);
+    if(i%2===0)add(i%4?'canopy':'twisted',x,z+s*1.5,3.3+rng()*1.6);
   }
   return sites;
 }
@@ -47,7 +48,8 @@ export const ASSETS=Object.freeze({
   arch:'arch.glb',steps:'steps.glb',pillar:'pillar.glb',crystal:'crystal.glb',crystalCluster:'crystalCluster.glb',standingStone:'standingStone.glb'
 });
 export async function loadCalderaAssets(B,scene,tropics,pack,onProgress=()=>{}){
-  const containers=new Map([...pack.containers,...tropics.containers]);
+  // A curated, consistent battlefield palette: do not mix in the old low-poly tropical pack.
+  const containers=new Map();
   const r=await fetch('/art/caldera/manifest.json',{cache:'no-store'});
   if(!r.ok)throw Error('Caldera manifest missing. Run Play from the updated launcher to install assets.');
   const m=await r.json();
@@ -60,6 +62,7 @@ export async function loadCalderaAssets(B,scene,tropics,pack,onProgress=()=>{}){
         if(!m.models.includes(key))throw Error('missing from manifest');
         const container=await B.SceneLoader.LoadAssetContainerAsync('/art/caldera/'+key+'/',file,scene);
         if(!container.meshes.some(mesh=>mesh.getTotalVertices()>0)){container.dispose();throw Error('empty model');}
+        await normalizeCalderaLeaves(B,scene,container,key);
         containers.set(key,container);
       }catch(e){errors.push(key+': '+e.message);}
       finally{onProgress(++done,entries.length,key);}
@@ -76,7 +79,7 @@ async function textured(B,scene,m,key,scale,tint){
   });
   const [color,normal,roughness]=await Promise.all([load('color',true),load('normal',false),load('roughness',false)]);
   m.albedoTexture=color;m.albedoColor=B.Color3.FromHexString(tint).toLinearSpace();
-  normal.level=.82;m.bumpTexture=normal;
+  normal.level=key==='stone'?.56:.72;m.bumpTexture=normal;
   m.metallicTexture=roughness;m.useRoughnessFromMetallicTextureAlpha=false;m.useRoughnessFromMetallicTextureGreen=true;m.useMetallnessFromMetallicTextureBlue=false;
 }
 export async function dressCaldera(B,scene,{ground,mat,lanes,mode,qualityName,quality,forest,shadows,camera,assets}){
@@ -92,10 +95,19 @@ export async function dressCaldera(B,scene,{ground,mat,lanes,mode,qualityName,qu
   ground.setVerticesData(B.VertexBuffer.ColorKind,groundColors);ground.useVertexColors=true;
   B.VertexData.ComputeNormals(positions,indices,normal);ground.setVerticesData(B.VertexBuffer.PositionKind,positions);ground.setVerticesData(B.VertexBuffer.NormalKind,normal);ground.refreshBoundingInfo();
   // Use the existing locally staged CC0 PBR maps; no runtime remote fetches.
-  await Promise.all([textured(B,scene,soil,'ground',19,'#9cbd86'),textured(B,scene,road,'stone',1.6,'#c0b6a1'),textured(B,scene,geology,'stone',3.2,'#555a67')]);
+  await Promise.all([textured(B,scene,soil,'ground',19,'#a9c695'),textured(B,scene,road,'stone',4.4,'#b6ad99'),textured(B,scene,geology,'stone',3.2,'#555a67')]);
   function place(m,mater,x,y,z,shadow=false){
     m.material=mater;m.position.set(x,y,z);m.isPickable=false;m.receiveShadows=true;
     if(shadow)shadows.addShadowCaster(m);counts.scenery++;return m;
+  }
+  // Shared world-space UV density for plazas and sanctuary, not a stretched texture per disc.
+  function paveDisc(name,radius,x,y,z,material,tessellation=64){
+    const mesh=B.MeshBuilder.CreateDisc(name,{radius,tessellation},scene);
+    const p=mesh.getVerticesData(B.VertexBuffer.PositionKind),uv=[];
+    for(let i=0;i<p.length;i+=3)uv.push((x+p[i])/2,(z+p[i+1])/2);
+    mesh.setVerticesData(B.VertexBuffer.UVKind,uv);
+    mesh.rotation.x=Math.PI/2;material.backFaceCulling=false;
+    return place(mesh,material,x,y,z);
   }
   function strip(name,start,end,step,point,width,y,material,waterUV=false){
     const ps=[],uv=[],ix=[],ns=[],colors=[];let n=0;
@@ -127,10 +139,10 @@ export async function dressCaldera(B,scene,{ground,mat,lanes,mode,qualityName,qu
       // Low edge strips stay outside the walkable lane.
       for(const s of [-1,1])strip('bridge edging',-3.25,3.25,.25,x=>[x,laneZ(lane,x)+s*2.04,true],.10,.11,trim);
     }
-    const court=place(B.MeshBuilder.CreateDisc('dragon sanctuary floor',{radius:2.95,tessellation:64},scene),road,0,.17,MAP.dragonZ);court.rotation.x=Math.PI/2;road.backFaceCulling=false;
+    const court=paveDisc('dragon sanctuary floor',2.95,0,.17,MAP.dragonZ,road);
     const molten=place(B.MeshBuilder.CreateTorus('molten sanctuary rim',{diameter:6.45,thickness:.13,tessellation:64},scene),lava,0,.115,MAP.dragonZ);fluid(molten,1);
     for(const c of CAMPS){
-      const floor=place(B.MeshBuilder.CreateDisc('neutral camp stone court',{radius:1.65,tessellation:40},scene),road,c.x,.012,c.z);floor.rotation.x=Math.PI/2;
+      const floor=paveDisc('neutral camp stone court',1.65,c.x,.012,c.z,road,40);
       place(B.MeshBuilder.CreateTorus('camp ritual inlay',{diameter:3.25,thickness:.035,tessellation:48},scene),warm,c.x,.035,c.z);
     }
     for(const s of [-1,1]){
@@ -149,14 +161,16 @@ export async function dressCaldera(B,scene,{ground,mat,lanes,mode,qualityName,qu
   landform('eroded caldera cliff strata',ringMesh(skirtSample,LANDFORMS.skirtSegments,LANDFORMS.skirtLayers,{invert:true,uvScale:18}),geology);
   if(mode!=='duel')landform('distant volcanic caldera massif',ringMesh(volcanoSample,LANDFORMS.volcanoSegments,LANDFORMS.volcanoLayers,{uvScale:8,closedCenter:true}),geology);
   for(const side of [-1,1]){
-    const base=place(B.MeshBuilder.CreateDisc('faction temple plaza',{radius:3.55,tessellation:64},scene),road,side*21,.048,.5);base.rotation.x=Math.PI/2;
+    const base=paveDisc('faction temple plaza',3.55,side*21,.048,.5,road);
   }
   const aliases={canopy:['canopy','tree','palm'],twisted:['twisted','palmBend','tree'],palm:['palm','canopy','tree'],palmBend:['palmBend','canopy','tree'],orchid:['orchid','flowers'],hibiscus:['hibiscus','flowers'],berry:['berry','bush'],groundleaf:['groundleaf','fern'],broadleaf:['broadleaf','fern'],cliff:['cliff','boulder','rock']};
   for(const p of calderaSites(forest,lanes,mode,qualityName)){
     const key=(aliases[p.type]||[p.type]).find(k=>assets.containers.has(k));
     if(!key){missing.add(p.type);continue;}
     const root=new B.TransformNode('caldera '+p.type,scene);
-    try{const art=instantiateArt(B,scene,assets,key,root,p.height,p.height>1.1?shadows:null);
+    try{const isInterior=Math.abs(p.x)<18.1&&Math.abs(p.z)<14.5;
+      const maxWidth=isInterior?(p.height>2?2.15:p.height<.5?.65:1.05):Infinity;
+      const art=instantiateArt(B,scene,assets,key,root,p.height,p.height>1.1?shadows:null,false,maxWidth);
       if(!art){root.dispose();missing.add(p.type);continue;}
       root.position.set(p.x,terrainHeight(p.x,p.z,lanes,mode)+(p.type==='cliff'?-1.8:0),p.z);root.rotation.y=p.angle;
       counts.imported++;if(!p.wind)root.freezeWorldMatrix();if(p.wind)wind.push({root,phase:rnd()*6.28,strength:p.wind});
@@ -172,7 +186,7 @@ export async function dressCaldera(B,scene,{ground,mat,lanes,mode,qualityName,qu
     }catch(e){root.dispose();missing.add(key);console.warn('Caldera ruin failed',key,e);}
   }
   const factionMaterials=['#46cfff','#ff4b38'].map((color,i)=>{
-    const m=mat('distant faction beacon '+i,color,.15,.24);m.emissiveColor=B.Color3.FromHexString(color).scale(.65);return m;
+    const m=mat('distant faction beacon '+i,color,.15,.24);m.emissiveColor=B.Color3.FromHexString(color).scale(.20);return m;
   });
   for(const p of calderaComposition(mode,qualityName))monument(p.key,p.x,p.z,p.height,p.angle,p.y,p.faction);
   for(const side of [-1,1]){
@@ -187,6 +201,8 @@ export async function dressCaldera(B,scene,{ground,mat,lanes,mode,qualityName,qu
       monument('canopy',x,26+(i%2)*2,3.6+i*.18,i*.9);
     }
   }
+  assets.objectiveStone=geology;
+  assets.objectiveMaterials=new Map();
   await Promise.all(compilation);
   if(missing.size)throw Error('Caldera scene could not instantiate: '+[...missing].join(', '));
   return {counts,missing,tick(t){for(const s of wind){s.root.rotation.z=Math.sin(t*1.15+s.phase)*s.strength;s.root.rotation.x=Math.cos(t*.77+s.phase)*s.strength*.65;}
@@ -196,9 +212,9 @@ export async function dressCaldera(B,scene,{ground,mat,lanes,mode,qualityName,qu
 
 // Required imported objective kit; missing art blocks match startup.
 export function buildCalderaFortification(B,scene,{root,u,mat,shadows,assets}){
-  const core=u.kind==='core',color=u.team?'#ff4b38':'#46cfff',stone=mat('caldera objective stone','#666c71',0,.83);
-  const gemMat=mat('caldera faction crystal',color,.12,.22);
-  const tint=B.Color3.FromHexString(color);gemMat.emissiveColor=tint.scale(.55);
+  const core=u.kind==='core',color=u.team?'#b82435':'#167eaa',stone=assets.objectiveStone||mat('caldera objective stone','#666c71',0,.83);
+  const cache=assets.objectiveMaterials||(assets.objectiveMaterials=new Map());
+  let gemMat=cache.get(u.team);if(!gemMat){gemMat=mat('caldera faction crystal',color,.27,.30);const tint=B.Color3.FromHexString(u.team?'#ff3c48':'#35c9ff');gemMat.emissiveColor=tint.scale(.16);cache.set(u.team,gemMat);}
   const add=(mesh,m,y)=>{mesh.parent=root;mesh.position.y=y;mesh.material=m;mesh.isPickable=false;mesh.receiveShadows=true;shadows.addShadowCaster(mesh);return mesh;};
   const deck=add(B.MeshBuilder.CreateCylinder('temple objective plinth',{height:.22,diameter:core?2.05:1.75,tessellation:12},scene),stone,.11);
   add(B.MeshBuilder.CreateCylinder('carved upper plinth',{height:.14,diameterTop:core?1.66:1.36,diameterBottom:core?1.94:1.64,tessellation:12},scene),stone,.28);
@@ -209,12 +225,14 @@ export function buildCalderaFortification(B,scene,{root,u,mat,shadows,assets}){
     anchor.parent=root;anchor.position.set(Math.cos(a)*.61,.32,Math.sin(a)*.61);anchor.rotation.y=a;
     const imported=instantiateArt(B,scene,assets,'standingStone',anchor,core?.72:.60,shadows);
     if(!imported){anchor.dispose();throw Error('Required objective stone buttress could not be instantiated');}
+    for(const mesh of imported.anchor.getChildMeshes(false))if(mesh.getTotalVertices()&&mesh.material&&!mesh.material.albedoTexture)mesh.material=stone;
   }
   const pillar=new B.TransformNode('objective pillar anchor',scene);pillar.parent=root;
   let imported=null;
   try{if(assets.containers.has('pillar'))imported=instantiateArt(B,scene,assets,'pillar',pillar,core?1.0:1.75,shadows);}catch(e){console.warn('Objective pillar fallback',e);}
   pillar.position.y=.36;
   if(!imported)throw Error('Required objective pillar could not be instantiated');
+  for(const mesh of imported.anchor.getChildMeshes(false))if(mesh.getTotalVertices()&&mesh.material&&!mesh.material.albedoTexture)mesh.material=stone;
   const gem=new B.TransformNode('caldera faction heart',scene);gem.parent=root;
   let art=null;try{
     const crystalKey=core?'crystalCluster':'crystal';

@@ -1,11 +1,10 @@
 import {stage,finishBoot,awaitReady} from './match-boot.js';
-import {loadTropics} from './tropics.js';
 import {CALDERA,dressCaldera,loadCalderaAssets,buildCalderaFortification} from './caldera.js';
 import {reviewView} from './caldera-landforms.js';
 import {loadProduction,instantiateProduction,actorKey} from './production-art.js';
 import {createPointer,chooseTarget,boundedPoint,POINTER_RULES} from './pointer.js';
 import {createFruitCombatArt,POWER_COLORS,ammoKind} from './fruit-combat-art.js';
-import {loadArtPack,attachPortrait} from './art-pack.js';
+import {attachPortrait} from './art-pack.js';
 import {icon,abilityIcon,portrait} from './hud-icons.js';
 import {installMatchInput} from './input.js';
 import {resourceFor,resourceItemText} from './resources.js';
@@ -41,7 +40,7 @@ const scene=new B.Scene(engine); scene.clearColor=new B.Color4(.095,.15,.23,1);s
 const V=(x,y,z)=>new B.Vector3(x,y,z);
 const camera=new B.FreeCamera('camera',V(0,15,-15),scene); camera.setTarget(V(0,0,0)); camera.fov=.66; camera.minZ=.1;camera.maxZ=160;
 scene.imageProcessingConfiguration.toneMappingEnabled=true;scene.imageProcessingConfiguration.toneMappingType=B.ImageProcessingConfiguration.TONEMAPPING_ACES;scene.imageProcessingConfiguration.exposure=CALDERA.exposure;scene.imageProcessingConfiguration.contrast=CALDERA.contrast;
-if(quality.glow){try{const glow=new B.GlowLayer('golden bloom',scene,{mainTextureRatio:.5,blurKernelSize:32});glow.intensity=.19;}catch(e){console.warn('Glow unavailable',e);}}
+if(quality.glow){try{const glow=new B.GlowLayer('golden bloom',scene,{mainTextureRatio:.5,blurKernelSize:32});glow.intensity=.12;}catch(e){console.warn('Glow unavailable',e);}}
 const hemi=new B.HemisphericLight('sky',V(0,1,0),scene);hemi.intensity=CALDERA.sky;hemi.diffuse=new B.Color3(.65,.80,1);hemi.groundColor=new B.Color3(.16,.22,.16);
 const sun=new B.DirectionalLight('sun',V(-.6,-1,.45),scene);sun.position=V(12,20,-10);sun.intensity=CALDERA.sun;sun.diffuse=new B.Color3(1,.84,.69);
 const fillLight=new B.HemisphericLight('warm bounce',V(.4,.25,-.8),scene);fillLight.diffuse=new B.Color3(.9,.78,.62);fillLight.intensity=CALDERA.bounce;
@@ -54,8 +53,7 @@ const requested=new URLSearchParams(location.search).get('mode');const mode=['du
 const ground=B.MeshBuilder.CreateGround('ground',{width:50,height:38,subdivisions:qualityName==='low'?100:144,updatable:true},scene);ground.material=grass;ground.receiveShadows=true;
 const forest=new Match('Mango',mode==='online'?'team':mode).obstacles;
 await stage(16,'Loading world geometry','Reading local asset packs');
-const [tropics,artPack]=await Promise.all([loadTropics(B,scene),loadArtPack(B,scene)]);
-const calderaAssets=await loadCalderaAssets(B,scene,tropics,artPack,(done,total,key)=>{void stage(18+Math.floor(done/total*32),'Loading world geometry',key+' · '+done+'/'+total);});
+const calderaAssets=await loadCalderaAssets(B,scene,null,null,(done,total,key)=>{void stage(18+Math.floor(done/total*32),'Loading world geometry',key+' · '+done+'/'+total);});
 await stage(52,'Building Caldera','PBR surfaces, vegetation, water and volcanic shaders');
 const environment=await dressCaldera(B,scene,{ground,mat,lanes,mode,qualityName,quality,forest,shadows,camera,assets:calderaAssets});
 const contact=installContactShadows(B,scene,lanes,mode);
