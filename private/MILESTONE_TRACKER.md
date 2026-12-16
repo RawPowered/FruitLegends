@@ -131,3 +131,6 @@
 
 # 0.32 — Actual female source reconstruction
 - Screenshot confirms 14,747-triangle legacy Broadside candidate still loaded. Inspected upstream actual GLB JSON and binary layout: 86 animations share one 14,429,220-byte buffer view; seven selected clips reference about 1,172,860 bytes. Previous compaction copied the entire view, exceeding runtime size budget. Correct exact animation accessor slicing, full neutral source backup, one-command sequential build, manifest identity verification, and reject old unapproved Broadside in Foundry. Native body indices split into fitted clothing materials preserving skin weights; hair/armor/saber initial geometry remains. Full local browser visual verification and source license review pending.
+
+# 0.33 — Mango couture and inspection
+- User screenshot confirms correct native female clone, but jagged whole-triangle seams and face-blocking angular hair. Replaced garment categorization with polygon clipping and skin interpolation; smoothed curved armor/leaf panels and spline hair, raised front hairline, added layered botanical trim and weapon ornaments. Added synthetic local HDR softbox and focused Foundry controls. Master untouched, other champions unchanged. Actual binary exercise and visual checks tracked separately; no production approval.

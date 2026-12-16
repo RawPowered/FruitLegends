@@ -6,6 +6,7 @@ import {spawnSync} from 'node:child_process';
 import {parseGLB,encodeGLB} from './prepare-dragon.mjs';
 import {buildEquipment,rigFrame} from './prepare-mango.mjs';
 import {inspectGLB} from './production-glb.mjs';
+import {makeStudioHDR} from './mango-studio-hdr.mjs';
 import {MeshoptDecoder} from './vendor/meshopt_decoder.mjs';
 export const CLIPS={idle:'Sword_Idle',walk:'Jog_Fwd_Loop',attack:'Sword_Regular_A',cast:'Sword_Heavy_Combo',guard:'Sword_Block',hit:'Hit_Chest',death:'Death01'};
 // Native animations retain all their original channels, including fingers and translations.
@@ -54,7 +55,7 @@ async function main(){
  await writeFile(master+'.tmp',bytes);await rename(master+'.tmp',master);await copyFile(source,resolve(baseDir,'female-source-full.glb'));await writeFile(resolve(baseDir,'female-master.json'),JSON.stringify({schema:1,source,input,stats,bones:[...rig.bones.keys()],license:'Verify source pack rights before release',purpose:'Reusable neutral master; never a match actor'},null,2)+'\n');
  console.log('Female master: '+master);console.log(JSON.stringify(stats,null,2));if(action==='base')return;
  }
- await mkdir(dir,{recursive:true});const report={schema:1,master,status:'failed'};
+ await mkdir(dir,{recursive:true});await writeFile(resolve(dir,'studio.hdr'),makeStudioHDR());const report={schema:1,master,status:'failed'};
  try{
  let current;try{current=JSON.parse(await readFile(resolve(root,'public/art/production/manifest.json'),'utf8')).actors?.mango;}catch(e){if(e.code!=='ENOENT')throw e;}
  if(current?.status==='approved')throw Error('Approved Mango preserved; no automatic overwrite.');
@@ -62,7 +63,7 @@ async function main(){
  const equipped=buildEquipment(base,{femaleFoundation:true,tailored:true,armorScale:Number(flags.fit??1),swordAngle:Number(flags.angle??0)}),bytes=encodeGLB(equipped),stats=inspectGLB(bytes);report.output=stats;
  if(stats.triangles>45000||stats.bytes>25*1024*1024)throw Error('Equipped GLB exceeds runtime budget: '+stats.bytes+' bytes / '+stats.triangles+' triangles.');
  const file=resolve(dir,'mango-native-female-'+stats.sha256.slice(0,16)+'.glb');await writeFile(file,bytes);
- const proc=spawnSync(process.execPath,[resolve(root,'tools/production-glb.mjs'),'mango',file,'--source=Female master / Golden Blade v2 / native human_female.glb; FruitLegends original equipment','--license=Source pack rights pending verification; original FruitLegends equipment','--yaw='+String(flags.yaw??0),...Object.keys(CLIPS).map(k=>'--'+k+'=FL_'+k)],{cwd:root,stdio:'inherit'});
+ const proc=spawnSync(process.execPath,[resolve(root,'tools/production-glb.mjs'),'mango',file,'--source=Female master / Golden Blade v3 / native human_female.glb; FruitLegends original equipment','--license=Source pack rights pending verification; original FruitLegends equipment','--yaw='+String(flags.yaw??0),...Object.keys(CLIPS).map(k=>'--'+k+'=FL_'+k)],{cwd:root,stdio:'inherit'});
  if(proc.error||proc.status!==0)throw proc.error||Error('Staging failed');report.status='candidate';report.file=file;report.stagedHash=stats.sha256;const staged=JSON.parse(await readFile(resolve(root,'public/art/production/manifest.json'),'utf8')).actors.mango;if(staged.sha256!==stats.sha256)throw Error('Staging manifest does not point to new Mango');console.log('Mango clone staged; '+equipped.triangles+' equipment triangles. Master untouched. Inspect in Foundry.');
  }catch(e){report.error=e.message;throw e;}finally{await writeFile(resolve(dir,'female-foundation-report.json'),JSON.stringify(report,null,2)+'\n');}
 }

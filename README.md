@@ -129,3 +129,6 @@ Run `npm run art:female:base` first, then `npm run art:mango:build`. Uses the ex
 
 ## 0.32 — Native female master / Golden Blade reconstruction
 Run `npm run art:mango` (now builds BOTH master and Mango in sequence; old Broadside generator is archived as art:mango:legacy). Original upstream human_female.glb inspection revealed 86 clips sharing a 14,429,220-byte buffer; exact selected accessor copying keeps 7 clips without unrelated bytes. Full female source is backed up separately. Mango clone uses fitted material panels on the existing weighted body geometry, not primitive shorts/boots; the sculpted armor, ponytail and saber remain separate authored additions. Foundry rejects unapproved Broadside Mango and shows source/hash filename; hit/death previews added. Run npm test only after the build succeeds. Local visual fit still required; source licensing remains unverified.
+
+## 0.33 — Golden Blade couture pass
+`npm run art:mango:build` upgrades the clone from the existing neutral master. The native body is cut at continuous costume seam planes, with interpolated UVs, normals and skin weights; no whole-triangle color boundaries. Smooth sculpted hair dome, spline locks, exposed face, layered leaf plates and saber ornaments. Local generated softbox HDR for Foundry, front/detail/full-body views. No external image or asset service; visual candidate only.
