@@ -20,7 +20,7 @@ export function scalpPoint(angle,t,relief=0,sampler=null){
  t=clamp(t,0,1);const y=hairline(angle)+(.145-hairline(angle))*Math.sin(t*Math.PI/2),[w,back,fore]=scalpProfile(y),f=Math.sin(angle),x=Math.cos(angle);
  const clearance=(.0035+.0018*Math.sin(Math.PI*t))*(1-.88*t)+relief;
  const center=(fore+back)*.5,r=(fore-back)*.5;
- const hit=sampler?.radial(angle,y);if(hit!==null&&hit!==undefined){const fitted=hit+clearance+.003;return [x*fitted,y+clearance*.32,-.006+f*fitted];}return [x*(w+clearance),y+clearance*.32,center+f*(r+clearance)];
+ const hit=sampler?.radial(angle,y);if(hit!==null&&hit!==undefined){const approx=Math.hypot(x*w,center+f*r+.006),fitted=Math.max(hit+.003,approx)+clearance;return [x*fitted,y+clearance*.32,-.006+f*fitted];}return [x*(w+clearance),y+clearance*.32,center+f*(r+clearance)];
 }
 // Swept crown locks: flattened ridges hugging the measured scalp, with roots
 // spaced around the hairline and gathered toward the rear of the crown.

@@ -27,7 +27,8 @@ export function createBodySampler(asset,frame){
  for(let i=0;i<n;i+=3){const tri=[point(ix(i)[0]),point(ix(i+1)[0]),point(ix(i+2)[0])];if(tri.every(p=>p[1]>-.23&&p[1]<.10&&Math.abs(p[0])<.18))body.push(tri);const q=tri.map(p=>sub(p,headOffset));if(q.every(p=>p[1]>.006&&Math.abs(p[0])<.08))scalp.push(q);}
  if(!scalp.length||!body.length)throw Error('Missing fitted body surface');
  const slices=new Map();
- function radial(angle,y){const k=Math.round(y/.0015),yy=k*.0015;if(!slices.has(k))slices.set(k,scalp.map(t=>sliceTriangle(t,yy)).filter(Boolean));let far=0;for(const seg of slices.get(k)){const r=radialHit(seg,angle);if(r!==null)far=Math.max(far,r);}return far||null;}
+ function sliceRadius(angle,k){const yy=k*.0015;if(!slices.has(k))slices.set(k,scalp.map(t=>sliceTriangle(t,yy)).filter(Boolean));let far=0;for(const seg of slices.get(k)){const r=radialHit(seg,angle);if(r!==null)far=Math.max(far,r);}return far||null;}
+ function radial(angle,y){const k=Math.floor(y/.0015),t=y/.0015-k,a=sliceRadius(angle,k),b=sliceRadius(angle,k+1);return a===null?b:b===null?a:a+(b-a)*t;}
  function depth(x,y){let far=-Infinity;for(const tri of body){const d=projectedDepth(tri,x,y);if(d!==null)far=Math.max(far,d);}return Number.isFinite(far)?far:null;}
  return {radial,depth};
 }
