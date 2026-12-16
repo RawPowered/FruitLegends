@@ -18,7 +18,8 @@ $script:busy=$false
 $script:jobOut=''
 $script:jobErr=''
 $script:lastLog=''
-$script:launcherVersion='1.0'
+$script:launcherVersion='1.1'
+$script:receipt=''
 function Color([string]$hex){[System.Drawing.ColorTranslator]::FromHtml($hex)}
 function Font([float]$size,[bool]$bold=$false){$style=if($bold){[System.Drawing.FontStyle]::Bold}else{[System.Drawing.FontStyle]::Regular};New-Object System.Drawing.Font('Segoe UI',$size,$style)}
 function TextLabel([string]$value,[int]$size=10,[bool]$bold=$false){$l=New-Object System.Windows.Forms.Label;$l.Text=$value;$l.Font=Font $size $bold;$l.ForeColor=Color '#e5e8ee';$l.AutoSize=$true;$l}
@@ -57,7 +58,7 @@ function Open-Library {
 function Set-Busy([bool]$value){$script:busy=$value;foreach($b in $script:buttons){$b.Enabled=!$value};$progress.Visible=$value}
 function Start-JobAction([string]$action,[string]$after=''){
     if($script:busy){return}
-    if($action -in @('Sync','Review','Build','Setup')){
+    if($action -in @('Sync','Review','Build','Setup','Caldera')){
         Stop-Owned $script:server;$script:server=$null
         Stop-Owned $script:library;$script:library=$null
         if(Port-Open 8090){Add-Log 'An external game server is running. It is not controlled by this launcher and will not be stopped.'}
@@ -66,16 +67,17 @@ function Start-JobAction([string]$action,[string]$after=''){
     $stamp=Get-Date -Format 'yyyyMMdd-HHmmss-fff'
     $script:jobOut=Join-Path $logDir "$stamp-$action.out.log"
     $script:jobErr=Join-Path $logDir "$stamp-$action.err.log"
+    $script:receipt=Join-Path $logDir "$stamp-$action.exit"
     $script:lastLog='';$console.Clear();$state.Text="Running $action..."
     $worker=Join-Path $root 'tools\launcher-worker.ps1'
-    $argsList='-NoProfile -NonInteractive -ExecutionPolicy Bypass -File "'+$worker+'" -Action '+$action
-    try{$script:job=Start-Process -FilePath 'powershell.exe' -ArgumentList $argsList -WorkingDirectory $root -WindowStyle Hidden -RedirectStandardOutput $script:jobOut -RedirectStandardError $script:jobErr -PassThru;Set-Busy $true}catch{$state.Text='Could not start operation';Add-Log $_.Exception.Message;Set-Busy $false}
+    $argsList='-NoProfile -NonInteractive -ExecutionPolicy Bypass -File "'+$worker+'" -Action '+$action+' -ReceiptPath "'+$script:receipt+'"'
+    try{$script:job=Start-Process -FilePath 'powershell.exe' -ArgumentList $argsList -WorkingDirectory $root -WindowStyle Hidden -RedirectStandardOutput $script:jobOut -RedirectStandardError $script:jobErr -PassThru; $null=$script:job.Handle; Set-Busy $true}catch{$state.Text='Could not start operation';Add-Log $_.Exception.Message;Set-Busy $false}
 }
 $form=New-Object System.Windows.Forms.Form
 $form.Text='FruitLegends | Development Launcher';$form.Size=New-Object System.Drawing.Size(1000,720);$form.MinimumSize=New-Object System.Drawing.Size(900,630);$form.StartPosition='CenterScreen';$form.BackColor=Color '#111820';$form.Font=Font 10
 $layout=New-Object System.Windows.Forms.TableLayoutPanel
 $layout.Dock='Fill';$layout.Padding=New-Object System.Windows.Forms.Padding(22,18,22,18);$layout.ColumnCount=1;$layout.RowCount=6
-foreach($h in @(74,50,45,86,30)){[void]$layout.RowStyles.Add((New-Object System.Windows.Forms.RowStyle([System.Windows.Forms.SizeType]::Absolute,$h)))}
+foreach($h in @(74,50,45,126,30)){[void]$layout.RowStyles.Add((New-Object System.Windows.Forms.RowStyle([System.Windows.Forms.SizeType]::Absolute,$h)))}
 [void]$layout.RowStyles.Add((New-Object System.Windows.Forms.RowStyle([System.Windows.Forms.SizeType]::Percent,100)))
 $form.Controls.Add($layout)
 $header=New-Object System.Windows.Forms.FlowLayoutPanel;$header.Dock='Fill';$header.FlowDirection='TopDown';$header.WrapContents=$false
@@ -89,13 +91,14 @@ function Button([string]$name,[int]$width,[scriptblock]$click,[bool]$primary=$fa
     $b=New-Object System.Windows.Forms.Button;$b.Text=$name;$b.Width=$width;$b.Height=34;$b.Margin=New-Object System.Windows.Forms.Padding(0,0,8,7);$b.FlatStyle='Flat';$b.FlatAppearance.BorderColor=Color '#435261';$b.BackColor=if($primary){Color '#dba952'}else{Color '#222e3b'};$b.ForeColor=if($primary){Color '#161d25'}else{Color '#e5e8ee'};$b.Font=Font 10 $primary
     $b.Add_Click({try{& $this.Tag}catch{Add-Log $_.Exception.Message;$state.Text='Action failed'}});$b.Tag=$click;$bar.Controls.Add($b);$script:buttons+=@($b)
 }
-Button 'Sync + Review Mango' 190 {Start-JobAction 'Review' '/studio.html'} $true
+Button 'Sync + Play Caldera' 190 {Start-JobAction 'Caldera' '/?mode=team&art=preview&quality=ultra&hero=Mango'} $true
+Button 'Sync + Review Mango' 190 {Start-JobAction 'Review' '/studio.html'}
 Button 'GitHub Sync' 122 {Start-JobAction 'Sync'}
 Button 'Check GitHub' 126 {Start-JobAction 'Check'}
 Button 'Build Mango' 126 {Start-JobAction 'Build' '/studio.html'}
 Button 'Run Tests' 100 {Start-JobAction 'Test'}
 Button 'Setup' 80 {Start-JobAction 'Setup'}
-Button 'Play' 80 {Open-View '/?art=preview&quality=ultra&hero=Mango'}
+Button 'Play' 80 {Open-View '/?mode=team&art=preview&quality=ultra&hero=Mango'}
 Button 'Foundry' 105 {Open-View '/studio.html'}
 Button 'Asset Library' 123 {Open-Library}
 Button 'Stop Server' 122 {Stop-Owned $script:server;$script:server=$null;Stop-Owned $script:library;$script:library=$null;Update-Status;Add-Log 'Stopped launcher-owned servers only.'}
@@ -107,11 +110,27 @@ $console=New-Object System.Windows.Forms.RichTextBox;$console.Dock='Fill';$conso
 $timer=New-Object System.Windows.Forms.Timer;$timer.Interval=350
 $timer.Add_Tick({
     if($script:busy -and $script:job){
-        $out=Read-Log $script:jobOut;$err=Read-Log $script:jobErr;$combined=$out+$(if($err){"`r`n--- Errors / stderr ---`r`n"+$err})
+        $out=Read-Log $script:jobOut;$err=Read-Log $script:jobErr;$combined=$out+$(if($err){"`r`n--- Diagnostic output / stderr ---`r`n"+$err})
         if($combined -ne $script:lastLog){$script:lastLog=$combined;$console.Text=$combined;$console.SelectionStart=$console.TextLength;$console.ScrollToCaret()}
-        if($script:job.HasExited){$exitCode=$script:job.ExitCode;$script:job.Dispose();$script:job=$null;Set-Busy $false;Update-Status
-            if($exitCode -eq 0){$state.Text="$($script:action) complete";if($script:after){try{Open-View $script:after}catch{Add-Log $_.Exception.Message;$state.Text='Build succeeded; server launch failed'}}}
-            else{$state.Text="$($script:action) failed (exit $exitCode)";Add-Log 'Operation stopped. Review the error; no automatic reset or rollback was performed.'}
+        if($script:job.HasExited){
+            $script:job.WaitForExit()
+            $native=$null;try{$native=$script:job.ExitCode}catch{}
+            $receiptCode=$null
+            try{if(Test-Path -LiteralPath $script:receipt){$raw=(Get-Content -LiteralPath $script:receipt -Raw).Trim();if($raw -in @('0','1')){$receiptCode=[int]$raw}}}catch{}
+            $out=Read-Log $script:jobOut;$err=Read-Log $script:jobErr
+            $console.Text=$out+$(if($err){"`r`n--- Diagnostic output / stderr ---`r`n"+$err})
+            $console.SelectionStart=$console.TextLength;$console.ScrollToCaret()
+            $script:job.Dispose();$script:job=$null;Set-Busy $false;Update-Status
+            # An old worker may lack a receipt, but a new worker must prove completion.
+            # A nonzero native result always overrides a success receipt.
+            $success=($receiptCode -eq 0 -and ($null -eq $native -or $native -eq 0))
+            if($success){$state.Text="$($script:action) complete";Add-Log 'Worker completion verified.';if($script:after){try{Open-View $script:after}catch{Add-Log $_.Exception.Message;$state.Text='Build succeeded; server launch failed'}}}
+            else{
+                $display=if($null -ne $native){[string]$native}else{'unavailable'}
+                $status=if($null -ne $receiptCode){[string]$receiptCode}else{'missing'}
+                $state.Text="$($script:action) not confirmed (exit $display; receipt $status)"
+                Add-Log 'Operation not confirmed. Review diagnostic logs; no automatic reset or rollback was performed.'
+            }
         }
     }
     if($script:destination){
@@ -121,5 +140,5 @@ $timer.Add_Tick({
     }
 })
 $form.Add_FormClosing({param($sender,$e) if($script:busy){$e.Cancel=$true;[void][System.Windows.Forms.MessageBox]::Show('An update is running. Allow it to finish before closing.','FruitLegends');return};$timer.Stop();Stop-Owned $script:server;Stop-Owned $script:library})
-Update-Status;Add-Log 'Ready. Sync + Review Mango pulls GitHub updates, prepares assets, runs tests and opens Foundry.';Add-Log 'Local art and edits are never pushed or discarded. Only launcher-owned servers can be stopped.'
+Update-Status;Add-Log 'Ready. Sync + Play Caldera updates GitHub, stages map assets, runs tests and opens the battlefield. Mango review remains separate.';Add-Log 'Local art and edits are never pushed or discarded. Only launcher-owned servers can be stopped.'
 $timer.Start();[void]$form.ShowDialog();$timer.Dispose();$form.Dispose();$launcherLock.Dispose()

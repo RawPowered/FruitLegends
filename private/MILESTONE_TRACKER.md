@@ -166,3 +166,6 @@
 
 # 0.37.1 — Caldera ancient architecture
 - Removed old pineapple/citrus objective renderer from gameplay; use imported pillar and crystal with faction emissive materials, with neutral temporary plinth/crystal fallback only if assets unavailable. Added boundary arch/steps/pillar scenery and selected standing stones on existing obstacle anchors. Six exact CC0 GLB sources pinned and Git-blob validated by installer. Native download, shader compile, mesh decode and gameplay visual checks remain pending; not a final fortress kit or complete map.
+
+# 0.37.2 — launcher completion and Caldera launch
+- User Windows screenshot at 0.37.1 shows successful GitHub fast-forward, 175/175 tests passing, worker SUCCESS, but launcher reports blank exit code as failure. Added per-run completion receipt, retained process handle, explicit WaitForExit and final log refresh. Distinguish Git progress stderr from failure; no success based solely on output strings. Added Sync + Play Caldera action checking 15 local models and glTF dependencies, staging missing map and PBR assets, running tests and opening ultra team match. Mango build remains independent. Native Windows verification of this patch and rendering still pending.
