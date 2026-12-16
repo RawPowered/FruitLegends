@@ -1,5 +1,5 @@
 # Runs outside the launcher UI process. Native commands fail closed.
-param([ValidateSet('Check','Sync','Review','Build','Test','Setup','Caldera')][string]$Action='Review',[string]$ReceiptPath='')
+param([ValidateSet('Check','Sync','Review','Build','Test','Setup','Caldera','Play')][string]$Action='Review',[string]$ReceiptPath='')
 $ErrorActionPreference='Stop'
 Set-Location (Split-Path -Parent $PSScriptRoot)
 $env:GIT_TERMINAL_PROMPT='0'
@@ -77,12 +77,13 @@ function Complete-Operation([int]$Code) {
     }
 }
 function Ensure-Caldera {
+    Write-Host 'Checking Caldera environment assets...'
     $manifest='public/art/caldera/manifest.json'
     $expected=@{
-        canopy='CommonTree_3.gltf'; twisted='TwistedTree_2.gltf'; fern='Fern_1.gltf';
-        bush='Bush_Common_Flowers.gltf'; flowers='Flower_4_Group.gltf'; broadleaf='Plant_7_Big.gltf';
-        groundleaf='Grass_Common_Short.gltf'; cliff='Rock_Medium_2.gltf'; berry='Bush_Common.gltf';
-        arch='arch.glb'; steps='steps.glb'; pillar='pillar.glb'; crystal='crystal.glb';
+        canopy='CommonTree_3.gltf'; twisted='TwistedTree_2.gltf'; fern='Fern_1.gltf'
+        bush='Bush_Common_Flowers.gltf'; flowers='Flower_4_Group.gltf'; broadleaf='Plant_7_Big.gltf'
+        groundleaf='Grass_Common_Short.gltf'; cliff='Rock_Medium_2.gltf'; berry='Bush_Common.gltf'
+        arch='arch.glb'; steps='steps.glb'; pillar='pillar.glb'; crystal='crystal.glb'
         crystalCluster='crystalCluster.glb'; standingStone='standingStone.glb'
     }
     $ready=$false
@@ -94,19 +95,34 @@ function Ensure-Caldera {
             $file=Join-Path $dir $expected[$key]
             if($key -notin $m.models -or !(Test-Path -LiteralPath $file -PathType Leaf)){$ready=$false;break}
             if($file.EndsWith('.gltf')){
-                $g=Get-Content -LiteralPath $file -Raw | ConvertFrom-Json
-                foreach($uri in @($g.buffers | ForEach-Object {$_.uri})+@($g.images | ForEach-Object {$_.uri})){
+                $data=Get-Content -LiteralPath $file -Raw | ConvertFrom-Json
+                foreach($uri in (@($data.buffers | ForEach-Object {$_.uri})+@($data.images | ForEach-Object {$_.uri}))){
                     if($uri -and !$uri.StartsWith('data:')){
                         $name=[uri]::UnescapeDataString($uri)
-                        if($name -notmatch '^[A-Za-z0-9_. -]++" | "+(Get-Date -Format 'yyyy-MM-dd HH:mm:ss'))
+                        if($name -notmatch '^[A-Za-z0-9_. -]+$' -or $name.Contains('..') -or !(Test-Path -LiteralPath (Join-Path $dir $name) -PathType Leaf)){$ready=$false}
+                    }
+                }
+            }
+        }
+    }catch{$ready=$false}
+    if(!$ready){Invoke-Checked 'powershell.exe' @('-NoProfile','-NonInteractive','-ExecutionPolicy','Bypass','-File','install-caldera.ps1')}
+    else{Write-Host 'All 15 Caldera model files and dependencies present.'}
+    $missing=$false
+    foreach($key in @('ground','stone')){foreach($kind in @('color','normal','roughness')){if(!(Test-Path -LiteralPath "public/environment/$key-$kind.jpg" -PathType Leaf)){$missing=$true}}}
+    if($missing -or !(Test-Path 'public/environment/manifest.json')){Invoke-Checked 'powershell.exe' @('-NoProfile','-NonInteractive','-ExecutionPolicy','Bypass','-File','install-environment.ps1')}
+    if(!(Test-Path 'public/environment/lighting.json') -or !(Test-Path 'public/environment/meadow_2_1k.hdr')){Invoke-Checked 'powershell.exe' @('-NoProfile','-NonInteractive','-ExecutionPolicy','Bypass','-File','install-lighting.ps1')}
+}
+try {
+    Write-Host ("FruitLegends | "+$Action+" | "+(Get-Date -Format 'yyyy-MM-dd HH:mm:ss'))
     switch ($Action) {
         'Check' { Sync-Repo $false }
         'Sync' { Sync-Repo $true; Ensure-Dependencies; Invoke-Checked 'npm.cmd' @('test') }
         'Caldera' { Sync-Repo $true; Ensure-Dependencies; Ensure-Caldera; Invoke-Checked 'npm.cmd' @('test') }
+        'Play' { Ensure-Dependencies; Ensure-Caldera }
         'Review' { Sync-Repo $true; Ensure-Dependencies; Build-Mango; Invoke-Checked 'npm.cmd' @('test') }
         'Build' { Ensure-Dependencies; Build-Mango; Invoke-Checked 'npm.cmd' @('test') }
         'Test' { Ensure-Dependencies; Invoke-Checked 'npm.cmd' @('test') }
-        'Setup' { Ensure-Dependencies; Invoke-Checked 'npm.cmd' @('test') }
+        'Setup' { Ensure-Dependencies; Ensure-Caldera; Invoke-Checked 'npm.cmd' @('test') }
     }
     Complete-Operation 0
     Write-Host 'SUCCESS'
@@ -114,33 +130,5 @@ function Ensure-Caldera {
 } catch {
     [Console]::Error.WriteLine($_.Exception.Message)
     try { Complete-Operation 1 } catch { [Console]::Error.WriteLine('Could not write completion receipt: '+$_.Exception.Message) }
-    exit 1
-}
- -or $name -match '\.\.' -or !(Test-Path -LiteralPath (Join-Path $dir $name) -PathType Leaf)){$ready=$false}
-                    }
-                }
-            }
-        }
-    }catch{$ready=$false}
-    if(!$ready){Invoke-Checked 'powershell.exe' @('-NoProfile','-NonInteractive','-ExecutionPolicy','Bypass','-File','install-caldera.ps1')}
-    else{Write-Host 'Caldera asset manifest and local files ready.'}
-    if(!(Test-Path -LiteralPath 'public/environment/manifest.json') -or !(Test-Path -LiteralPath 'public/environment/stone-normal.jpg') -or !(Test-Path -LiteralPath 'public/environment/ground-color.jpg')){
-        Invoke-Checked 'powershell.exe' @('-NoProfile','-NonInteractive','-ExecutionPolicy','Bypass','-File','install-environment.ps1')
-    }
-}
-try {
-    Write-Host ("FruitLegends | "+$Action+" | "+(Get-Date -Format 'yyyy-MM-dd HH:mm:ss'))
-    switch ($Action) {
-        'Check' { Sync-Repo $false }
-        'Sync' { Sync-Repo $true; Ensure-Dependencies; Invoke-Checked 'npm.cmd' @('test') }
-        'Review' { Sync-Repo $true; Ensure-Dependencies; Build-Mango; Invoke-Checked 'npm.cmd' @('test') }
-        'Build' { Ensure-Dependencies; Build-Mango; Invoke-Checked 'npm.cmd' @('test') }
-        'Test' { Ensure-Dependencies; Invoke-Checked 'npm.cmd' @('test') }
-        'Setup' { Ensure-Dependencies; Invoke-Checked 'npm.cmd' @('test') }
-    }
-    Write-Host 'SUCCESS'
-    exit 0
-} catch {
-    [Console]::Error.WriteLine($_.Exception.Message)
     exit 1
 }

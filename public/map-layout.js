@@ -23,7 +23,7 @@ export function terrainHeight(x,z,lanes=[-10,0,10],mode='orchard'){
  let mask=smooth((d-2.5)/1.6)*smooth((21-Math.abs(x))/4);
  if(mode!=='duel'){mask*=smooth((Math.abs(x-riverX(z))-2.8)/1.4)*smooth((Math.hypot(x,z-5)-4.1)/1.7);
  for(const c of CAMPS)mask*=smooth((Math.hypot(x-c.x,z-c.z)-2.5)/1.4);}
- const mound=.07+.045*Math.sin(x*.63+z*.45)+.035*Math.cos(z*.85-x*.25);
+ const mound=.30+.18*Math.sin(x*.63+z*.45)+.14*Math.cos(z*.85-x*.25);
  return Math.max(0,mask*mound);
 }
 export function regionAt(x,z,mode='orchard'){

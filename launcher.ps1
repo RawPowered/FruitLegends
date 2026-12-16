@@ -18,7 +18,7 @@ $script:busy=$false
 $script:jobOut=''
 $script:jobErr=''
 $script:lastLog=''
-$script:launcherVersion='1.1'
+$script:launcherVersion='2.0'
 $script:receipt=''
 function Color([string]$hex){[System.Drawing.ColorTranslator]::FromHtml($hex)}
 function Font([float]$size,[bool]$bold=$false){$style=if($bold){[System.Drawing.FontStyle]::Bold}else{[System.Drawing.FontStyle]::Regular};New-Object System.Drawing.Font('Segoe UI',$size,$style)}
@@ -31,7 +31,7 @@ function Add-Log([string]$s){$console.AppendText($s+"`r`n");$console.SelectionSt
 function Update-Status {
     try {$pkg=Get-Content (Join-Path $root 'package.json') -Raw | ConvertFrom-Json;$sha=(& git rev-parse --short HEAD 2>$null | Out-String).Trim();$branch=(& git branch --show-current 2>$null | Out-String).Trim();$version.Text="GENESIS $($pkg.version)  /  $branch  /  $sha"}catch{$version.Text='Repository unavailable'}
     $manifest=Join-Path $root 'public/art/production/manifest.json'
-    try{$m=(Get-Content $manifest -Raw | ConvertFrom-Json).actors.mango;$asset.Text="Mango: $($m.status)  |  $($m.stats.triangles) triangles  |  $($m.source)"}catch{$asset.Text='Mango: no staged candidate. Use Build Mango.'}
+    try{$m=(Get-Content $manifest -Raw | ConvertFrom-Json).actors.mango;$asset.Text="Local champion art: Mango $($m.status)  |  $($m.stats.triangles) triangles"}catch{$asset.Text='Local champion art: Mango candidate not staged. Development build available.'}
     $serverLabel.Text=if(Is-Running $script:server){'Game server: running (launcher-owned)'}elseif(Port-Open 8090){'Game server: external process on port 8090'}else{'Game server: stopped'}
 }
 function Start-Game {
@@ -58,7 +58,7 @@ function Open-Library {
 function Set-Busy([bool]$value){$script:busy=$value;foreach($b in $script:buttons){$b.Enabled=!$value};$progress.Visible=$value}
 function Start-JobAction([string]$action,[string]$after=''){
     if($script:busy){return}
-    if($action -in @('Sync','Review','Build','Setup','Caldera')){
+    if($action -in @('Sync','Review','Build','Setup','Caldera','Play')){
         Stop-Owned $script:server;$script:server=$null
         Stop-Owned $script:library;$script:library=$null
         if(Port-Open 8090){Add-Log 'An external game server is running. It is not controlled by this launcher and will not be stopped.'}
@@ -74,16 +74,16 @@ function Start-JobAction([string]$action,[string]$after=''){
     try{$script:job=Start-Process -FilePath 'powershell.exe' -ArgumentList $argsList -WorkingDirectory $root -WindowStyle Hidden -RedirectStandardOutput $script:jobOut -RedirectStandardError $script:jobErr -PassThru; $null=$script:job.Handle; Set-Busy $true}catch{$state.Text='Could not start operation';Add-Log $_.Exception.Message;Set-Busy $false}
 }
 $form=New-Object System.Windows.Forms.Form
-$form.Text='FruitLegends | Development Launcher';$form.Size=New-Object System.Drawing.Size(1000,720);$form.MinimumSize=New-Object System.Drawing.Size(900,630);$form.StartPosition='CenterScreen';$form.BackColor=Color '#111820';$form.Font=Font 10
+$form.Text='FruitLegends | Game Client';$form.Size=New-Object System.Drawing.Size(1000,720);$form.MinimumSize=New-Object System.Drawing.Size(900,630);$form.StartPosition='CenterScreen';$form.BackColor=Color '#111820';$form.Font=Font 10
 $layout=New-Object System.Windows.Forms.TableLayoutPanel
 $layout.Dock='Fill';$layout.Padding=New-Object System.Windows.Forms.Padding(22,18,22,18);$layout.ColumnCount=1;$layout.RowCount=6
 foreach($h in @(74,50,45,126,30)){[void]$layout.RowStyles.Add((New-Object System.Windows.Forms.RowStyle([System.Windows.Forms.SizeType]::Absolute,$h)))}
 [void]$layout.RowStyles.Add((New-Object System.Windows.Forms.RowStyle([System.Windows.Forms.SizeType]::Percent,100)))
 $form.Controls.Add($layout)
 $header=New-Object System.Windows.Forms.FlowLayoutPanel;$header.Dock='Fill';$header.FlowDirection='TopDown';$header.WrapContents=$false
-$title=TextLabel 'FRUITLEGENDS' 25 $true;$title.ForeColor=Color '#f3c36d';$header.Controls.Add($title)
+$title=TextLabel 'FRUIT LEGENDS   /   CALDERA' 25 $true;$title.ForeColor=Color '#f3c36d';$header.Controls.Add($title)
 $version=TextLabel 'Loading repository...' 10;$header.Controls.Add($version);$layout.Controls.Add($header,0,0)
-$asset=TextLabel 'Mango: loading...' 10;$asset.AutoSize=$false;$asset.Dock='Fill';$asset.AutoEllipsis=$true;$layout.Controls.Add($asset,0,1)
+$asset=TextLabel 'Local content: checking...' 10;$asset.AutoSize=$false;$asset.Dock='Fill';$asset.AutoEllipsis=$true;$layout.Controls.Add($asset,0,1)
 $serverLabel=TextLabel 'Game server: stopped' 10;$layout.Controls.Add($serverLabel,0,2)
 $bar=New-Object System.Windows.Forms.FlowLayoutPanel;$bar.Dock='Fill';$bar.WrapContents=$true;$layout.Controls.Add($bar,0,3)
 $script:buttons=@()
@@ -91,14 +91,15 @@ function Button([string]$name,[int]$width,[scriptblock]$click,[bool]$primary=$fa
     $b=New-Object System.Windows.Forms.Button;$b.Text=$name;$b.Width=$width;$b.Height=34;$b.Margin=New-Object System.Windows.Forms.Padding(0,0,8,7);$b.FlatStyle='Flat';$b.FlatAppearance.BorderColor=Color '#435261';$b.BackColor=if($primary){Color '#dba952'}else{Color '#222e3b'};$b.ForeColor=if($primary){Color '#161d25'}else{Color '#e5e8ee'};$b.Font=Font 10 $primary
     $b.Add_Click({try{& $this.Tag}catch{Add-Log $_.Exception.Message;$state.Text='Action failed'}});$b.Tag=$click;$bar.Controls.Add($b);$script:buttons+=@($b)
 }
-Button 'Sync + Play Caldera' 190 {Start-JobAction 'Caldera' '/?mode=team&art=preview&quality=ultra&hero=Mango'} $true
+Button 'PLAY FRUIT LEGENDS' 210 {Start-JobAction 'Play' '/lobby.html'} $true
+Button 'Update + Play' 145 {Start-JobAction 'Caldera' '/lobby.html'}
 Button 'Sync + Review Mango' 190 {Start-JobAction 'Review' '/studio.html'}
 Button 'GitHub Sync' 122 {Start-JobAction 'Sync'}
 Button 'Check GitHub' 126 {Start-JobAction 'Check'}
 Button 'Build Mango' 126 {Start-JobAction 'Build' '/studio.html'}
 Button 'Run Tests' 100 {Start-JobAction 'Test'}
 Button 'Setup' 80 {Start-JobAction 'Setup'}
-Button 'Play' 80 {Open-View '/?mode=team&art=preview&quality=ultra&hero=Mango'}
+
 Button 'Foundry' 105 {Open-View '/studio.html'}
 Button 'Asset Library' 123 {Open-Library}
 Button 'Stop Server' 122 {Stop-Owned $script:server;$script:server=$null;Stop-Owned $script:library;$script:library=$null;Update-Status;Add-Log 'Stopped launcher-owned servers only.'}
@@ -140,5 +141,5 @@ $timer.Add_Tick({
     }
 })
 $form.Add_FormClosing({param($sender,$e) if($script:busy){$e.Cancel=$true;[void][System.Windows.Forms.MessageBox]::Show('An update is running. Allow it to finish before closing.','FruitLegends');return};$timer.Stop();Stop-Owned $script:server;Stop-Owned $script:library})
-Update-Status;Add-Log 'Ready. Sync + Play Caldera updates GitHub, stages map assets, runs tests and opens the battlefield. Mango review remains separate.';Add-Log 'Local art and edits are never pushed or discarded. Only launcher-owned servers can be stopped.'
+Update-Status;Add-Log 'Welcome to Caldera. Play validates the local installation and opens champion select. Update + Play also synchronizes GitHub and runs the regression suite.';Add-Log 'Local art and edits are never pushed or discarded. Only launcher-owned servers can be stopped.'
 $timer.Start();[void]$form.ShowDialog();$timer.Dispose();$form.Dispose();$launcherLock.Dispose()

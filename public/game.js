@@ -1,3 +1,4 @@
+import {stage,finishBoot,awaitReady} from './match-boot.js';
 import {loadTropics} from './tropics.js';
 import {CALDERA,dressCaldera,loadCalderaAssets,buildCalderaFortification} from './caldera.js';
 import {loadProduction,instantiateProduction,actorKey} from './production-art.js';
@@ -30,6 +31,9 @@ import {connectRoom} from './online.js';
 import {Match,RULES,LANES,kitFor,skillFor,ITEMS,distance} from './simulation.js';
 
 const B=window.BABYLON, canvas=document.querySelector('#game');
+if(!B?.MeshoptCompression)throw Error('Babylon Meshopt support is unavailable');
+B.MeshoptCompression.Configuration.decoder={url:'/vendor/meshopt_decoder.js'};
+await stage(8,'Initializing graphics','Preparing local rendering engine');
 const qualityName=qualityFor(new URLSearchParams(location.search).get('quality'));const quality=QUALITY[qualityName];
 const engine=new B.Engine(canvas,true,{stencil:true});engine.setHardwareScalingLevel(quality.scale);
 const scene=new B.Scene(engine); scene.clearColor=new B.Color4(.095,.15,.23,1);scene.fogMode=B.Scene.FOGMODE_EXP2;scene.fogDensity=CALDERA.fog;scene.fogColor=new B.Color3(.16,.23,.32);
@@ -48,15 +52,18 @@ const ball=(n,sx,sy,sz,m,x,y,z,parent)=>{const o=B.MeshBuilder.CreateSphere(n,{d
 const requested=new URLSearchParams(location.search).get('mode');const mode=['duel','orchard','team','online'].includes(requested)?requested:'team';const lanes=mode==='duel'?[0]:LANES;
 const ground=B.MeshBuilder.CreateGround('ground',{width:50,height:38,subdivisions:100,updatable:true},scene);ground.material=grass;ground.receiveShadows=true;
 const forest=new Match('Mango',mode==='online'?'team':mode).obstacles;
-const tropics=await loadTropics(B,scene);
-const artPack=await loadArtPack(B,scene);
-const calderaAssets=await loadCalderaAssets(B,scene,tropics,artPack);
-const environment=dressCaldera(B,scene,{ground,mat,lanes,mode,qualityName,quality,forest,shadows,camera,assets:calderaAssets});
+await stage(16,'Loading world geometry','Reading local asset packs');
+const [tropics,artPack]=await Promise.all([loadTropics(B,scene),loadArtPack(B,scene)]);
+const calderaAssets=await loadCalderaAssets(B,scene,tropics,artPack,(done,total,key)=>{void stage(18+Math.floor(done/total*32),'Loading world geometry',key+' · '+done+'/'+total);});
+await stage(52,'Building Caldera','PBR surfaces, vegetation, water and volcanic shaders');
+const environment=await dressCaldera(B,scene,{ground,mat,lanes,mode,qualityName,quality,forest,shadows,camera,assets:calderaAssets});
 const contact=installContactShadows(B,scene,lanes,mode);
 installOptionalAO(B,scene,camera,qualityName,new URLSearchParams(location.search).get('ao')!=='0');
-let lightStatus='CALDERA SKY';void loadOrchardHDR(B,scene,qualityName,CALDERA.hdr).then(s=>{if(s!=='DAYLIGHT')lightStatus=s;});
+await stage(65,'Preparing lighting','Environment reflections and shadows');
+const lightStatus=await loadOrchardHDR(B,scene,qualityName,CALDERA.hdr);if(qualityName!=='low'&&lightStatus==='DAYLIGHT')throw Error('Required environment lighting could not be loaded. Repair assets in the launcher.');
 const juiceFX=createJuiceFX(B,scene,lanes,mode);const powerFX=createFruitCombatArt(B,scene,qualityName);
 const importedGarden=environment.counts.imported;
+await stage(72,'Loading champions','Reading staged actor meshes and animations');
 const trial=mode!=='online'&&new URLSearchParams(location.search).get('art')==='preview';const production=await loadProduction(B,scene,{trialKeys:trial?['dragon','mango','pear','grape','cherry','strawberry']:[]});
 const selection=championName(new URLSearchParams(location.search).get('hero'));
 let match;try{match=mode==='online'?await connectRoom(new URLSearchParams(location.search).get('room')||'orchard',selection):new Match(selection,mode);}catch(e){document.getElementById('notice').textContent='Cannot join: '+e.message;document.getElementById('assetStatus').textContent='Change room code or return to local training';document.getElementById('joinRoom').onclick=()=>{location.search='?mode=online&room='+encodeURIComponent(document.getElementById('roomCode').value);};document.getElementById('modeSelect').onchange=e=>{location.search='?mode='+e.target.value;};throw e;}const views=new Map(), effects=[], labels=document.querySelector('#labels'), p=match.player, SKILLS=kitFor(p);
@@ -169,6 +176,12 @@ function hud(){if(match.winner!==null&&!inputEnded){inputEnded=true;input.suspen
 
  if(match.time>noticeUntil&&match.winner===null)$('notice').textContent='';
 }
+await stage(84,'Preparing match','Instantiating starting champions and structures');
+for(const u of match.units){if(u.hp<=0)continue;const v=makeView(u);v.root.position.set(u.x,surfaceHeight(u.x,u.z,lanes,mode),u.z);v.customArt?.tick(0,false,u,v);}
+camera.position.set(p.x,zoom,p.z-zoom);camera.setTarget(V(p.x,0,p.z));
+await stage(92,'Compiling graphics','Waiting for textures, materials and the first rendered frame');
+await awaitReady(scene);scene.render();await awaitReady(scene);
+await finishBoot();
 engine.runRenderLoop(()=>{const dt=Math.min(.1,engine.getDeltaTime()/1000);accum+=dt;while(accum>=1/RULES.hz){match.step();accum-=1/RULES.hz;}for(const e of match.drain())event(e);
  const ids=new Set(match.units.map(u=>u.id));for(const [id,v] of views)if(!ids.has(id)){v.customArt?.dispose?.();v.root.dispose();v.label.remove();views.delete(id);}
  for(const u of match.units){const v=views.get(u.id)||makeView(u);v.root.setEnabled(u.hp>0);v.label.hidden=u.hp<=0;if(u.hp<=0){v.x=u.x;v.z=u.z;continue;}const blend=1-Math.exp(-22*dt);if(Math.hypot(v.x-u.x,v.z-u.z)>5){v.x=u.x;v.z=u.z;}else{v.x+=(u.x-v.x)*blend;v.z+=(u.z-v.z)*blend;}v.root.position.set(v.x,surfaceHeight(v.x,v.z,lanes,mode),v.z);if(v.structureGem)v.structureGem.rotation.y=match.time*.35;v.root.rotation.y+=Math.atan2(Math.sin(u.facing-v.root.rotation.y),Math.cos(u.facing-v.root.rotation.y))*blend;if(v.customArt)v.customArt.tick(dt,Math.hypot(v.x-u.x,v.z-u.z)>.012||!!u.goal&&!u.wind,u,v);v.attack=Math.max(0,v.attack-dt);v.hit=Math.max(0,v.hit-dt);v.skillFX=Math.max(0,(v.skillFX||0)-dt);v.title.textContent=u.kind==='summon'?'':u.kind==='wild'?'':u.kind==='boss'?u.name:u.kind==='hero'?String(u.level):u.kind==='core'&&match.protected(u)?'PROTECTED':'';v.fill.style.width=(100*u.hp/u.maxHp)+'%';}

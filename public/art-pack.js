@@ -17,11 +17,11 @@ export async function loadArtPack(B,scene){
 export function instantiateArt(B,scene,pack,key,parent,height,shadow,animated=false){
  const c=pack.containers.get(key);if(!c)return null;
  const instance=c.instantiateModelsToScene(n=>'fruit-art '+key+' '+n,false,{doNotInstantiate:animated});
- const anchor=new B.TransformNode('imported '+key,scene);anchor.parent=parent;for(const n of instance.rootNodes)n.parent=anchor;
+ const anchor=new B.TransformNode('imported '+key,scene);for(const n of instance.rootNodes)n.parent=anchor;
  const meshes=anchor.getChildMeshes(false),lo=new B.Vector3(Infinity,Infinity,Infinity),hi=new B.Vector3(-Infinity,-Infinity,-Infinity);
  for(const mesh of meshes){if(!mesh.getTotalVertices())continue;mesh.computeWorldMatrix(true);const b=mesh.getBoundingInfo().boundingBox;lo.minimizeInPlace(b.minimumWorld);hi.maximizeInPlace(b.maximumWorld);mesh.isPickable=false;mesh.receiveShadows=true;if(shadow)shadow.addShadowCaster(mesh);}
  const span=hi.y-lo.y;if(!Number.isFinite(span)||span<.0001){anchor.dispose();for(const a of instance.animationGroups)a.dispose();for(const s of instance.skeletons)s.dispose();return null;}
- const s=height/span;anchor.scaling.setAll(s);anchor.position.set(-(lo.x+hi.x)*s*.5,-lo.y*s,-(lo.z+hi.z)*s*.5);for(const a of instance.animationGroups)a.stop();
+ const s=height/span;anchor.scaling.setAll(s);anchor.position.set(-(lo.x+hi.x)*s*.5,-lo.y*s,-(lo.z+hi.z)*s*.5);anchor.parent=parent;for(const a of instance.animationGroups)a.stop();
  let current=null;const clip=regex=>instance.animationGroups.find(a=>regex.test(a.name.toLowerCase())),idle=clip(/idle|breath/),walk=clip(/walk|run|fly/),attack=clip(/attack|bite|cast/);
  return {anchor,height,tick(dt,moving,u){if(!animated)return;const next=(u.wind?attack:moving?walk:idle)||idle||instance.animationGroups[0];if(next&&next!==current){current?.stop();current=next;current.start(true,1);}},dispose(){for(const a of instance.animationGroups)a.dispose();for(const s of instance.skeletons)s.dispose();anchor.dispose();}};
 }
