@@ -128,3 +128,6 @@
 
 # 0.31.3 — Shared female foundation
 - User selected exact neutral female donor as reusable female master. Added local compact native GLB pipeline preserving selected seven original animation channels, rig, skin and textures, independent Mango clone with initial fitted corset/shorts/boots, sculpted orange ponytail and split cloth, existing gold armor and saber. Source and master stay unchanged during clone. Local file not available here; mesh fit, skinning, clip playback and size need native verification. License confirmation pending; no production approval.
+
+# 0.32 — Actual female source reconstruction
+- Screenshot confirms 14,747-triangle legacy Broadside candidate still loaded. Inspected upstream actual GLB JSON and binary layout: 86 animations share one 14,429,220-byte buffer view; seven selected clips reference about 1,172,860 bytes. Previous compaction copied the entire view, exceeding runtime size budget. Correct exact animation accessor slicing, full neutral source backup, one-command sequential build, manifest identity verification, and reject old unapproved Broadside in Foundry. Native body indices split into fitted clothing materials preserving skin weights; hair/armor/saber initial geometry remains. Full local browser visual verification and source license review pending.
