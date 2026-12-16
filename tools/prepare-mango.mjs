@@ -70,7 +70,7 @@ export function buildEquipment(asset,{armorScale=1,swordAngle=0,weaponOnly=false
  const normals=rings.map(([y,rx,rz],k)=>Array.from({length:sides+1},(_,i)=>{const t=start+sweep*i/sides,prev=rings[Math.max(0,k-1)],next=rings[Math.min(rings.length-1,k+1)],dy=next[0]-prev[0],drx=next[1]-prev[1],drz=next[2]-prev[2];const radial=add(mul(a,Math.cos(t)/Math.max(rx,.001)),mul(c,Math.sin(t)/Math.max(rz,.001)));const slope=-(Math.cos(t)**2*drx/Math.max(rx,.001)+Math.sin(t)**2*drz/Math.max(rz,.001))/Math.max(dy,.0001);return unit(add(radial,mul(axis,slope)));}));
  for(let k=0;k<rows.length-1;k++)for(let i=0;i<sides;i++){patchUV(k,i,rows.length-1,sides);smoothQuad(m,b,rows[k][i],rows[k][i+1],rows[k+1][i+1],rows[k+1][i],normals[k][i],normals[k][i+1],normals[k+1][i+1],normals[k+1][i]);}
  }
- function gridNormals(rows){return rows.map((row,i)=>row.map((_,k)=>{const du=sub(row[Math.min(row.length-1,k+1)],row[Math.max(0,k-1)]),dv=sub(rows[Math.min(rows.length-1,i+1)][k],rows[Math.max(0,i-1)][k]),n=cross(du,dv);return len(n)>1e-9?unit(n):front;}));}
+ function gridNormals(rows,closed=false){return rows.map((row,i)=>row.map((_,k)=>{const m=row.length-1,k0=closed?(k%m+m-1)%m:Math.max(0,k-1),k1=closed?(k+1)%m:Math.min(m,k+1),du=sub(row[k1],row[k0]),dv=sub(rows[Math.min(rows.length-1,i+1)][k],rows[Math.max(0,i-1)][k]),n=cross(du,dv);return len(n)>1e-9?unit(n):front;}));}
  function frame(a,b){const axis=unit(sub(b,a));let x=cross(axis,front);if(len(x)<.01)x=cross(axis,left);x=unit(x);return [axis,x,unit(cross(axis,x))];}
  function leaf(b,o,a,c,n,l,w,material='leaf'){
  const rows=[],normals=[],steps=9,cols=6;
@@ -109,7 +109,7 @@ export function buildEquipment(asset,{armorScale=1,swordAngle=0,weaponOnly=false
  const ankle=p(foot),toe=f.bones.has(side+'Toes')?p(side+'Toes'):add(ankle,mul(front,.082*sc)),fl=len(sub(toe,ankle))/sc;
  const fa=unit(sub(toe,ankle));let sa=cross(up,fa);if(len(sa)<.01)sa=left;sa=unit(sa);const va=unit(cross(fa,sa));
  if(!tailored)shell('dark',foot,ankle,fa,sa,va,[[-.038,.030,.034],[0,.044,.041],[fl*.65,.047,.028],[fl*1.25,.037,.019],[fl*1.45,.007,.007]],24);else {
- const sides=28,local=bootSections(side==='left'?1:-1,sides),rows=local.map(row=>row.map(q=>at(ankle,...q))),ns=gridNormals(rows);
+ const sides=28,local=bootSections(side==='left'?1:-1,sides),rows=local.map(row=>row.map(q=>at(ankle,...q))),ns=gridNormals(rows,true);
  motionPart='boot';
  for(let i=0;i<rows.length-1;i++)for(let k=0;k<sides;k++){patchUV(i,k,rows.length-1,sides);smoothQuad(bootMaterial(i,k,sides),foot,rows[i][k],rows[i][k+1],rows[i+1][k+1],rows[i+1][k],ns[i][k],ns[i][k+1],ns[i+1][k+1],ns[i+1][k]);}
  for(const i of [0,rows.length-1]){const center=rows[i].slice(0,-1).reduce(add).map(x=>x/sides);for(let k=0;k<sides;k++)tri('bronze',foot,center,rows[i][k],rows[i][k+1]);}

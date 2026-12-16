@@ -10,7 +10,7 @@ const rows=[
 export function bootSections(side=1,sides=28){
  if(![-1,1].includes(side)||!Number.isInteger(sides)||sides<12)throw Error('Invalid boot section parameters');
  return rows.map(([z,w,bottom,top])=>Array.from({length:sides+1},(_,k)=>{
- const a=k/sides*Math.PI*2,s=Math.sin(a),x=side*.007*Math.max(0,Math.min(1,z/.085))+w*Math.cos(a);
+ const a=(k%sides)/sides*Math.PI*2,s=Math.sin(a),x=side*.007*Math.max(0,Math.min(1,z/.085))+w*Math.cos(a);
  const y=(bottom+top)*.5+(top-bottom)*.5*(s<0?-Math.pow(-s,.32):Math.pow(s,.82));
  return [x,y,z];
  }));
