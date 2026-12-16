@@ -13,12 +13,12 @@ try{
  const page=await browser.newPage({viewport:{width:1280,height:960},deviceScaleFactor:1}),errors=[];
  page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')console.error(m.text());});
  await page.goto(base+'/studio.html?review=1',{waitUntil:'domcontentloaded',timeout:90000});
- await page.waitForFunction(()=>!!window.__mangoReview,{timeout:120000});
+ await page.waitForFunction(()=>!!window.__mangoReview,null,{timeout:120000});
  const evidence=[];
  for(const [view,pose,phase] of [['front','idle',.25],['threeQuarter','idle',.25],['rear','idle',.25],['side','idle',.25],['face','idle',.25],['game','idle',.25],['threeQuarter','walk',.3],['threeQuarter','attack',.45],['threeQuarter','cast',.5],['rear','walk',.6]]){
- const info=await page.evaluate(async ([v,p,t])=>window.__mangoReview.capture(v,p,t),[view,pose,phase]);
- if(!/Golden Blade v8/.test(info.source))throw Error('Unexpected candidate: '+info.source);
- const file=view+'-'+pose+'-'+phase+'.png';await page.screenshot({path:out+'/'+file,timeout:90000});evidence.push({...info,file});
+ console.log('Capturing '+view+' / '+pose+' / '+phase);const info=await page.evaluate(async ([v,p,t])=>Promise.race([window.__mangoReview.capture(v,p,t),new Promise((_,reject)=>setTimeout(()=>reject(Error('Scene capture timed out')),45000))]),[view,pose,phase]);
+ if(!/Golden Blade v9/.test(info.source))throw Error('Unexpected candidate: '+info.source);
+ const file=view+'-'+pose+'-'+phase+'.png';await page.screenshot({path:out+'/'+file,timeout:90000});evidence.push({...info,file});await writeFile(out+'/evidence.json',JSON.stringify({evidence,errors},null,2));
  }
  await writeFile(out+'/evidence.json',JSON.stringify({evidence,errors},null,2));
  if(errors.length)throw Error('Browser errors: '+errors.join('; '));
