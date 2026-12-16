@@ -99,3 +99,6 @@
 
 # 0.27.1 — Native validation correction
 - Windows native Node strict assertion exposed negative zero in a stationary legacy weapon pose. Compare magnitude to zero; both signed zeros represent the same stationary angle. No pose or gameplay changes. All six rig tests pass in a JS harness using Object.is strict equality. Full native Node suite remains to be rerun locally.
+
+# 0.28 — Catalog-guided dragon intake
+- User local catalog confirms 2,084 entries, 1,148 previews, 66 Broadside rigged anime entries and Mesh2Motion dragon sample plus 12 separate clips. Added strict node-name and rest-transform-compatible GLB animation assembly with per-clip rejection and automatic candidate-only staging; approved dragons are preserved. Added library URL search and category filters. Source files are local; actual dragon binary assembly and visuals remain unverified. Two native tests authored; pure matching smoke checks executed.

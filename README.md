@@ -99,3 +99,6 @@ Extract downloaded packs into `$HOME/FruitLegends-AssetLibrary`, then run `npm r
 
 ### 0.27.1 — Validation correction
 Fixed the legacy rig test's signed-zero comparison exposed by native Node strict assertions. Run `npm.cmd test` to verify the complete native suite.
+
+## 0.28 — Catalog-guided assets
+`npm run art:dragon` reads the local Mesh2Motion dragon sample and its 12 animation GLBs, combines compatible clips without importing donor geometry, reports rejected clips and stages the result as a dragon candidate (does not overwrite an approved dragon). Inspect in `/studio.html`; fruit-themed remodeling and approval still required. No new downloads. The local library supports direct filtered links such as `http://127.0.0.1:8091/?q=free-3d-anime-characters-glb&category=Champions`. Broadside and Mesh2Motion art assets are CC0 according to their publishers.
