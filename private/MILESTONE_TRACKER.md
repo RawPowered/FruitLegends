@@ -105,3 +105,6 @@
 
 # 0.28.1 — Dragon animation import repair
 - Visible base dragon, zero merged clips, animation-only 422 and missing Dragonfruit search confirmed by user. Upstream GLB inspection identified meshopt fallback buffers and normalized integer quaternion accessors. Vendored MIT meshoptimizer v1.0; decode and unpack clips to ordinary float buffers; fail without overwriting if core clips missing. Prepared actor manifest indexed under separate contained path, animation-only files marked, idle preview automatic, studio wind stable between cycles. Syntax checked; local binary and browser tests pending.
+
+# 0.29 — Tropics visual trial
+- Imports 12 actual local Kenney nature models, replaces procedural tree anchors with palm varieties and reduces fruit/leaf clutter when pack ready. Weathered paving with irregular edges and fine cracks. Recolors dragon embedded PNG preserving UVs, skin and all 12 clips; optional local dragon-only trial, normal/online approval unchanged. Dragon fit capped at 6.6 world units. Actual local art and browser review pending. Human anime champions remain unretargeted. Tests authored; syntax and placement smoke checked.

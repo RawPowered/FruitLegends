@@ -14,7 +14,7 @@ export function fruitSkin(B,scene,kind){
  const m=new B.PBRMaterial(kind+' ripe skin',scene);m.albedoColor=B.Color3.White();m.albedoTexture=tex;m.bumpTexture=normal;m.metallic=0;m.roughness=rough;m.clearCoat.isEnabled=true;m.clearCoat.intensity=.27;m.clearCoat.roughness=.22;return m;
 }
 export function shapeMesh(B,m,kind){const p=m.getVerticesData(B.VertexBuffer.PositionKind),ix=m.getIndices();for(let i=0;i<p.length;i+=3){const q=fruitShape(kind,p[i],p[i+1],p[i+2]);p[i]=q[0];p[i+1]=q[1];p[i+2]=q[2];}const n=[];B.VertexData.ComputeNormals(p,ix,n);m.setVerticesData(B.VertexBuffer.PositionKind,p);m.setVerticesData(B.VertexBuffer.NormalKind,n);m.refreshBoundingInfo();return m;}
-export function createWonderland(B,scene,{quality,mode,lanes,forest,shadows,mat,skins}){
+export function createWonderland(B,scene,{quality,mode,lanes,forest,shadows,mat,skins,tropical=false}){
  const rand=seeded(81229),V=(x,y,z)=>new B.Vector3(x,y,z),groups=new Map(),floats=[],motes=[],wakes=[],last=new Map();
  const melon=fruitSkin(B,scene,'watermelon'),flesh=mat('watermelon flesh','#dc5267',0,.48),white=mat('white rind','#cbd9a1',0,.65),seed=mat('fruit seed','#4a2727',0,.42),leaf=mat('leaf satin','#76aa43',0,.62),stem=mat('woody vine','#705133',0,.91),rock=mat('deep orchard rock','#4a5749',0,.95),moss=mat('orchard moss','#526b3e',0,.93),appleFlesh=mat('apple flesh','#eed39a',0,.46),appleRind=mat('apple peel','#b74224',0,.34);
  const fruitM={...skins,watermelon:melon};
@@ -31,7 +31,7 @@ export function createWonderland(B,scene,{quality,mode,lanes,forest,shadows,mat,
  else{berry(kind,o.x,1.13+size*.15,o.z,size);for(let j=0;j<3;j++)petal(o.x,1.32,o.z,1.02,j*2.1);}
  }
  // Giant fruit geology: rear scenery is tall; front scenery is low so it won't hide the fight.
- for(const side of [-1,1])for(let i=0;i<quality.landmarks/2;i++){const x=-28+i*56/(quality.landmarks/2-1),z=side*(19.6+rand()*2);if(mode!=='duel'&&Math.abs(x-riverX(z))<4)continue;const s=2.7+rand()*2,kind=side>0?['strawberry','blueberry','apple'][i%3]:['watermelon','strawberry','blueberry'][i%3],h=side>0?1.45:.38;
+ for(const side of [-1,1])for(let i=0;i<(tropical?quality.landmarks/4:quality.landmarks/2);i++){const x=-28+i*56/((tropical?quality.landmarks/4:quality.landmarks/2)-1),z=side*(19.6+rand()*2);if(mode!=='duel'&&Math.abs(x-riverX(z))<4)continue;const s=2.7+rand()*2,kind=side>0?['strawberry','blueberry','apple'][i%3]:['watermelon','strawberry','blueberry'][i%3],h=side>0?1.45:.38;
  boulder(x,-.4,z,2.5,1+h,2.35);boulder(x,.12,z,2.1,.5,1.95,moss);berry(kind,x,h+s*.32,z,s);}
  // Watermelon cross-section terraces on the rear ridge: green peel, pale rind, pink flesh and seed arcs.
  for(const x of [-25,25]){const z=18.4,r=2.5,angle=x<0?-.17:.17;for(const [d,h,material,yy] of [[r*2,.36,melon,.55],[r*1.90,.37,white,.58],[r*1.72,.39,flesh,.61]]){const m=put(B.MeshBuilder.CreateCylinder('cut melon terrace',{diameter:d,height:h,tessellation:48},scene),material,x,yy,z);m.rotation.z=angle;}for(let i=0;i<15;i++){const a=i*2.399,rr=.4+(i%4)*.32;boulder(x+Math.cos(a)*rr,.84+Math.cos(a)*rr*Math.sin(angle),z+Math.sin(a)*rr,.075,.035,.13,seed);}}

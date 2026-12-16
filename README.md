@@ -105,3 +105,6 @@ Fixed the legacy rig test's signed-zero comparison exposed by native Node strict
 
 ### 0.28.1 — Dragon import repair
 Run `npm run art:dragon` then restart `npm run art:library`. Mesh2Motion compressed clips are decoded locally with the vendored MIT meshoptimizer decoder. Core clips must be present before candidate staging. Search `dragonfruit` in the library for the prepared candidate; select its animation dropdown. Animation-only donor files contain no visible mesh. Existing approved actors are preserved.
+
+## 0.29 — Tropics visual trial
+Run `npm run art:tropics` to copy 12 curated CC0 nature GLBs from the local library and prepare a crimson Dragonfruit candidate with existing clips. Open `http://127.0.0.1:8090/?art=preview&quality=ultra` in a local game. Only the dragon candidate is allowed in this explicitly opted-in local trial; approved actors and online mode retain their normal gate. Tropics scenery loads automatically once its pack exists; no collision or combat rules changed. Prepared assets stay ignored by Git. Anime champion retargeting still pending.

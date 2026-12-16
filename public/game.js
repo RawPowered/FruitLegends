@@ -1,3 +1,4 @@
+import {loadTropics,dressTropics} from './tropics.js';
 import {loadProduction,instantiateProduction} from './production-art.js';
 import {createPointer,chooseTarget,boundedPoint,POINTER_RULES} from './pointer.js';
 import {createFruitCombatArt,POWER_COLORS,ammoKind} from './fruit-combat-art.js';
@@ -46,11 +47,12 @@ const ball=(n,sx,sy,sz,m,x,y,z,parent)=>{const o=B.MeshBuilder.CreateSphere(n,{d
 const requested=new URLSearchParams(location.search).get('mode');const mode=['duel','orchard','team','online'].includes(requested)?requested:'team';const lanes=mode==='duel'?[0]:LANES;
 const ground=B.MeshBuilder.CreateGround('ground',{width:50,height:38,subdivisions:100,updatable:true},scene);ground.material=grass;ground.receiveShadows=true;
 const forest=new Match('Mango',mode==='online'?'team':mode).obstacles;
-const environment=dressOrchard(B,scene,{V,mat,grass,stone,wood,leaf,gold,ground,lanes,forest,shadows,mode,quality});
+const tropics=await loadTropics(B,scene);const scenicForest=tropics.ready?[]:forest;
+const environment=dressOrchard(B,scene,{V,mat,grass,stone,wood,leaf,gold,ground,lanes,forest:scenicForest,shadows,mode,quality,tropical:tropics.ready});
 paintLandscape(B,scene,ground,grass,lanes,mode,quality);
 if(qualityName!=='low')void loadBarkDetail(B,scene,environment.bark);
 const juiceShader=installJuiceShader(B,scene,environment.riverMesh,camera,quality);
-const wonderland=createWonderland(B,scene,{quality,mode,lanes,forest,shadows,mat,skins:environment.fruitMats});
+const wonderland=createWonderland(B,scene,{quality,mode,lanes,forest:scenicForest,shadows,mat,skins:environment.fruitMats,tropical:tropics.ready});
 buildFruitArchitecture(B,scene,{quality,mode,lanes,mat,shadows,skins:environment.fruitMats});
 const garden=installGarden(B,scene,{qualityName,mode,lanes,mat,shadows});
 const realm=installRealm(B,scene,{qualityName,mode,lanes,mat,shadows,skins:environment.fruitMats});
@@ -58,8 +60,8 @@ const contact=installContactShadows(B,scene,lanes,mode);
 installOptionalAO(B,scene,camera,qualityName,new URLSearchParams(location.search).get('ao')==='1');
 let lightStatus='DAYLIGHT';void loadOrchardHDR(B,scene,qualityName,DAYLIGHT.hdr).then(s=>{lightStatus=s;});
 const juiceFX=createJuiceFX(B,scene,lanes,mode);const powerFX=createFruitCombatArt(B,scene,qualityName);
-const artPack=await loadArtPack(B,scene);const importedGarden=dressImportedGarden(B,scene,artPack,{lanes,mode,qualityName,shadows,forest});
-const production=await loadProduction(B,scene);
+const artPack=await loadArtPack(B,scene);const importedGarden=tropics.ready?dressTropics(B,scene,tropics,{forest,lanes,mode,qualityName,shadows}):dressImportedGarden(B,scene,artPack,{lanes,mode,qualityName,shadows,forest});
+const trial=mode!=='online'&&new URLSearchParams(location.search).get('art')==='preview';const production=await loadProduction(B,scene,{trialKeys:trial?['dragon']:[]});
 const selection=championName(new URLSearchParams(location.search).get('hero'));
 let match;try{match=mode==='online'?await connectRoom(new URLSearchParams(location.search).get('room')||'orchard',selection):new Match(selection,mode);}catch(e){document.getElementById('notice').textContent='Cannot join: '+e.message;document.getElementById('assetStatus').textContent='Change room code or return to local training';document.getElementById('joinRoom').onclick=()=>{location.search='?mode=online&room='+encodeURIComponent(document.getElementById('roomCode').value);};document.getElementById('modeSelect').onchange=e=>{location.search='?mode='+e.target.value;};throw e;}const views=new Map(), effects=[], labels=document.querySelector('#labels'), p=match.player, SKILLS=kitFor(p);
 let aim={x:p.x,z:0}, attackMode=false, zoom=13, locked=true, focusPoint={x:p.x,z:p.z}, lastHUD=0, accum=0, shopOpen=false;const projectileViews=new Map(),hazardViews=new Map();
@@ -68,7 +70,7 @@ const wildSkins=environment.fruitMats,wildLeaf=mat('wild calyx','#3f733d'),wildS
 const neutralMat=mat('dragon magenta','#cc497c'),teamMat=u=>u.team===2?neutralMat:u.team?red:blue;
 const acidMat=new B.StandardMaterial('acid hazard',scene);acidMat.diffuseColor=new B.Color3(.9,.08,.36);acidMat.emissiveColor=new B.Color3(.45,.015,.15);acidMat.alpha=.48;acidMat.backFaceCulling=false;
 const glowBlue=new B.StandardMaterial('azure spell',scene);glowBlue.emissiveColor=new B.Color3(.14,.62,.95);glowBlue.diffuseColor=new B.Color3(.2,.5,.8);const glowRed=new B.StandardMaterial('scarlet spell',scene);glowRed.emissiveColor=new B.Color3(.9,.22,.1);const glowGold=new B.StandardMaterial('gold spell',scene);glowGold.emissiveColor=new B.Color3(1,.65,.16);
-function assetStatus(){$('assetStatus').textContent=artPack.status+' · '+importedGarden+' IMPORTED PLANTS · '+production.entries.size+' APPROVED MODELS · '+ART_REVISION;$('assetStatus').title='Approved production models replace legacy sculptures per actor; missing models remain transitional.';}
+function assetStatus(){$('assetStatus').textContent=artPack.status+' · '+importedGarden+' IMPORTED PLANTS · '+production.entries.size+(trial?' ACTOR MODELS (TRIAL) · ':' APPROVED MODELS · ')+ART_REVISION;$('assetStatus').title='Approved production models replace legacy sculptures per actor; missing models remain transitional.';}
 function makeView(u){
  const root=new B.TransformNode('unit'+u.id,scene);let structureGem=null,customArt=null;
  if(['hero','minion','wild','boss','summon'].includes(u.kind))customArt=instantiateProduction(B,scene,production,u,root,shadows)||createSculptedArt(B,scene,{u,root,mat,shadows,qualityName});
