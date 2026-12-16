@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {buildEquipment,rigFrame} from '../tools/prepare-mango.mjs';
+import {buildEquipment,rigFrame,weldEquipment} from '../tools/prepare-mango.mjs';
 function fixture(){
  const nodes=[{name:'Root',children:[1,2]},{name:'Body',skin:0,mesh:0},{name:'hips',translation:[0,.9,0],children:[3,5,8,11,14]},{name:'spine',translation:[0,.2,0],children:[4]},{name:'head',translation:[0,.4,0]},{name:'leftUpperArm',translation:[.18,.35,0],children:[6]},{name:'leftLowerArm',translation:[.24,0,0],children:[7]},{name:'leftHand',translation:[.24,0,0]},{name:'rightUpperArm',translation:[-.18,.35,0],children:[9]},{name:'rightLowerArm',translation:[-.24,0,0],children:[10]},{name:'rightHand',translation:[-.24,0,0]},{name:'leftUpperLeg',translation:[.09,0,0],children:[12]},{name:'leftLowerLeg',translation:[0,-.42,0],children:[13]},{name:'leftFoot',translation:[0,-.42,0]},{name:'rightUpperLeg',translation:[-.09,0,0],children:[15]},{name:'rightLowerLeg',translation:[0,-.42,0],children:[16]},{name:'rightFoot',translation:[0,-.42,0]}];
  return {j:{nodes,scenes:[{nodes:[0]}],skins:[{joints:Array.from({length:15},(_,i)=>i+2)}],meshes:[{}],buffers:[{byteLength:0}],animations:[{name:'FL_idle'}]},bin:Buffer.alloc(0)};
@@ -13,3 +13,5 @@ test('blade-only variant contains no torso, leg or shoulder weights',()=>{const 
 test('female foundation clone adds hair and clothing without changing base',()=>{const a=fixture(),out=buildEquipment(a,{femaleFoundation:true});assert.equal(a.j.nodes.length,17);assert.ok(out.j.materials.some(m=>m.name==='Mango / hair'));assert.ok(out.j.materials.some(m=>m.name==='Mango / cloth'));assert.equal(out.j.extras.fruitLegendsMango.femaleFoundation,true);});
 
 test('female regalia has amber, embroidery and ornament materials',()=>{const a=fixture(),out=buildEquipment(a,{femaleFoundation:true});for(const name of ['amber','filigree','petal','silk'])assert.ok(out.j.materials.some(m=>m.name==='Mango / '+name),name);assert.equal(out.j.extras.fruitLegendsMango.revision,'golden-blade-07');});
+
+test('weld keeps UV seams while removing exact repeated corners',()=>{const g={pos:[0,0,0,0,0,0,0,0,0],nor:[0,1,0,0,1,0,0,1,0],joints:[0,0,0,0,0,0,0,0,0,0,0,0],weights:[1,0,0,0,1,0,0,0,1,0,0,0],motion:Array(9).fill(0),colors:Array(12).fill(1),uv:[0,0,0,0,1,0]};const w=weldEquipment(g);assert.deepEqual(w.indices,[0,0,1]);assert.equal(w.pos.length,6);assert.deepEqual(w.uv,[0,0,1,0]);});

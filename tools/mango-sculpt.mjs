@@ -36,12 +36,12 @@ export function sculptClone(result,frame){
  const pa=j.accessors[pi],na=j.accessors[ni],pv=j.bufferViews[pa.bufferView],nv=j.bufferViews[na.bufferView];if(pa.componentType!==5126||na.componentType!==5126)throw Error('Unexpected sculpt vertex format');
  const read=(a,v,i)=>[0,1,2].map(k=>bin.readFloatLE((v.byteOffset||0)+(a.byteOffset||0)+i*(v.byteStride||12)+k*4));
  const write=(a,v,i,xyz)=>xyz.forEach((x,k)=>bin.writeFloatLE(x,(v.byteOffset||0)+(a.byteOffset||0)+i*(v.byteStride||12)+k*4));
- const lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity],eps=frame.height*1e-4,warp=v=>localPoint(world,deform(framePoint(world,v)));
+ const lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity],eps=frame.height*1e-4,warp=v=>localPoint(world,deform(framePoint(world,v))),targets=(p.targets||[]).filter(t=>t.POSITION!==undefined).map(t=>{const a=j.accessors[t.POSITION];return {a,v:j.bufferViews[a.bufferView],lo:[Infinity,Infinity,Infinity],hi:[-Infinity,-Infinity,-Infinity]};});
  for(let i=0;i<pa.count;i++){const pos=read(pa,pv,i),normal=read(na,nv,i),d=warp(pos);
  const cols=[0,1,2].map(k=>{const u=pos.slice(),v=pos.slice();u[k]+=eps;v[k]-=eps;return mul(sub(warp(u),warp(v)),.5/eps);});
  const [a,b,c]=cols,nn=unit(add(add(mul(cross(b,c),normal[0]),mul(cross(c,a),normal[1])),mul(cross(a,b),normal[2])));
- write(pa,pv,i,d);write(na,nv,i,nn);for(let k=0;k<3;k++){lo[k]=Math.min(lo[k],d[k]);hi[k]=Math.max(hi[k],d[k]);}}
- pa.min=lo;pa.max=hi;delete na.min;delete na.max;
+ for(const t of targets){const delta=read(t.a,t.v,i),corrected=sub(warp(add(pos,delta)),d);write(t.a,t.v,i,corrected);for(let k=0;k<3;k++){t.lo[k]=Math.min(t.lo[k],corrected[k]);t.hi[k]=Math.max(t.hi[k],corrected[k]);}}write(pa,pv,i,d);write(na,nv,i,nn);for(let k=0;k<3;k++){lo[k]=Math.min(lo[k],d[k]);hi[k]=Math.max(hi[k],d[k]);}}
+ pa.min=lo;pa.max=hi;delete na.min;delete na.max;for(const t of targets){t.a.min=t.lo;t.a.max=t.hi;}
  }}
  const skin=j.materials.find(m=>m.name==='MI_Superhero_Female');if(skin){if(skin.normalTexture)skin.normalTexture.scale=.025;delete skin.pbrMetallicRoughness.metallicRoughnessTexture;skin.pbrMetallicRoughness.roughnessFactor=.62;skin.pbrMetallicRoughness.metallicFactor=0;skin.extensions={...skin.extensions,KHR_materials_specular:{specularFactor:.34}};j.extensionsUsed=[...new Set([...(j.extensionsUsed||[]),'KHR_materials_specular'])];}
  const brows=j.materials.find(m=>m.name==='MI_Hair_2');if(brows){brows.pbrMetallicRoughness.baseColorFactor=[.28,.105,.045,1];if(brows.normalTexture)brows.normalTexture.scale=.25;}

@@ -32,6 +32,18 @@ export function rigFrame(j){
  if(height<.01||height>1000)throw Error('Unreasonable rig height');
  return {get,p,bones,up,left,front,height,meshNode,skin,parents,world};
 }
+// Preserve UV seams, hard normals, skin weights and morph deltas while welding
+// duplicate corners. Quantization is used only for lookup, never for emitted data.
+export function weldEquipment(g){
+ const layout={pos:3,nor:3,joints:4,weights:4,motion:3,colors:4,uv:2},out=Object.fromEntries(Object.keys(layout).map(k=>[k,[]])),seen=new Map(),indices=[];
+ const n=g.pos.length/3;if(!Number.isInteger(n)||Object.entries(layout).some(([k,w])=>g[k].length!==n*w))throw Error('Inconsistent equipment vertex attributes');
+ for(let i=0;i<n;i++){
+ const row=Object.entries(layout).map(([k,w])=>g[k].slice(i*w,(i+1)*w));const key=row.flat().map(v=>Math.round(v*1e7)).join(',');
+ let v=seen.get(key);if(v===undefined){v=out.pos.length/3;seen.set(key,v);Object.keys(layout).forEach((k,j)=>out[k].push(...row[j]));}indices.push(v);
+ }
+ return {...out,indices};
+}
+
 export function buildEquipment(asset,{armorScale=1,swordAngle=0,weaponOnly=false,femaleFoundation=false,tailored=false}={}){
  if(!Number.isFinite(armorScale)||armorScale<.8||armorScale>1.35||!Number.isFinite(swordAngle)||Math.abs(swordAngle)>180)throw Error('Invalid equipment calibration');
  const j=structuredClone(asset.j);if(j.extras?.fruitLegendsMango)throw Error('Start with original anime-trial GLB');
@@ -179,12 +191,12 @@ export function buildEquipment(asset,{armorScale=1,swordAngle=0,weaponOnly=false
  const parts=[asset.bin];let offset=asset.bin.length;j.bufferViews||=[];j.accessors||=[];j.materials||=[];j.meshes||=[];
  function accessor(values,type,componentType,target=34962){const stride={SCALAR:1,VEC2:2,VEC3:3,VEC4:4}[type],bytes=Buffer.alloc(values.length*(componentType===5123?2:4));values.forEach((v,i)=>componentType===5123?bytes.writeUInt16LE(v,i*2):componentType===5125?bytes.writeUInt32LE(v,i*4):bytes.writeFloatLE(v,i*4));const pad=(4-offset%4)%4;if(pad){parts.push(Buffer.alloc(pad));offset+=pad;}const view=j.bufferViews.length;j.bufferViews.push({buffer:0,byteOffset:offset,byteLength:bytes.length,target});parts.push(bytes);offset+=bytes.length;const a={bufferView:view,componentType,count:values.length/stride,type};if(type==='VEC3'){a.min=[Infinity,Infinity,Infinity];a.max=[-Infinity,-Infinity,-Infinity];for(let i=0;i<values.length;i++){const k=i%3;a.min[k]=Math.min(a.min[k],values[i]);a.max[k]=Math.max(a.max[k],values[i]);}}return j.accessors.push(a)-1;}
  if(tailored)tailorBody(asset,j,f,PALETTE,accessor);
- const primitives=[];for(const [key,g] of groups){const [color,metal,rough,emissive]=PALETTE[key],material=j.materials.push({name:'Mango / '+key,doubleSided:true,pbrMetallicRoughness:{baseColorFactor:[...color,1],metallicFactor:metal,roughnessFactor:rough},...(emissive?{emissiveFactor:emissive}:{})})-1;
+ const primitives=[];for(const [key,raw] of groups){const g=femaleFoundation&&tailored?weldEquipment(raw):raw;const [color,metal,rough,emissive]=PALETTE[key],material=j.materials.push({name:'Mango / '+key,doubleSided:true,pbrMetallicRoughness:{baseColorFactor:[...color,1],metallicFactor:metal,roughnessFactor:rough},...(emissive?{emissiveFactor:emissive}:{})})-1;
  if(femaleFoundation&&tailored){
  const m=j.materials[material];if(['amber','gem','nectar'].includes(key))m.extensions={KHR_materials_clearcoat:{clearcoatFactor:.75,clearcoatRoughnessFactor:.16}};
  if(['silk','tabard','ivory','cloth'].includes(key))m.extensions={...m.extensions,KHR_materials_sheen:{sheenColorFactor:key==='silk'?[.48,.15,.035]:[.25,.21,.16],sheenRoughnessFactor:.58}};
  }
- const primitive={material,attributes:{POSITION:accessor(g.pos,'VEC3',5126),NORMAL:accessor(g.nor,'VEC3',5126),JOINTS_0:accessor(g.joints,'VEC4',5123),WEIGHTS_0:accessor(g.weights,'VEC4',5126)}};if(femaleFoundation&&tailored){primitive.attributes.COLOR_0=accessor(g.colors,'VEC4',5126);primitive.attributes.TEXCOORD_0=accessor(g.uv,'VEC2',5126);primitive.targets=[{POSITION:accessor(g.motion,'VEC3',5126)}];}primitives.push(primitive);}
+ const primitive={material,attributes:{POSITION:accessor(g.pos,'VEC3',5126),NORMAL:accessor(g.nor,'VEC3',5126),JOINTS_0:accessor(g.joints,'VEC4',5123),WEIGHTS_0:accessor(g.weights,'VEC4',5126)}};if(femaleFoundation&&tailored){primitive.attributes.COLOR_0=accessor(g.colors,'VEC4',5126);primitive.attributes.TEXCOORD_0=accessor(g.uv,'VEC2',5126);primitive.indices=accessor(g.indices,'SCALAR',5125,34963);primitive.targets=[{POSITION:accessor(g.motion,'VEC3',5126)}];}primitives.push(primitive);}
  if(femaleFoundation&&tailored)j.extensionsUsed=[...new Set([...(j.extensionsUsed||[]),'KHR_materials_clearcoat','KHR_materials_sheen'])];
  const src=j.nodes[f.meshNode],node={name:'Mango Golden Blade Equipment',mesh:j.meshes.push({name:'Golden Blade armor and saber',primitives,...(femaleFoundation&&tailored?{weights:[0],extras:{targetNames:['Mango breeze']}}:{})})-1,skin:f.skin};
  for(const k of ['matrix','translation','rotation','scale'])if(src[k])node[k]=src[k].slice();
