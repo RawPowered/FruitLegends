@@ -5,6 +5,7 @@ import {fileURLToPath,pathToFileURL} from 'node:url';
 import {spawnSync} from 'node:child_process';
 import {parseGLB,encodeGLB} from './prepare-dragon.mjs';
 import {addMangoMotion} from './mango-motion.mjs';
+import {finishComplexion,pruneTextures} from './mango-finishing.mjs';
 import {applyMangoSurfaces} from './mango-surfaces.mjs';
 import {sculptClone} from './mango-sculpt.mjs';
 import {refineIdle} from './mango-idle.mjs';
@@ -64,10 +65,10 @@ async function main(){
  let current;try{current=JSON.parse(await readFile(resolve(root,'public/art/production/manifest.json'),'utf8')).actors?.mango;}catch(e){if(e.code!=='ENOENT')throw e;}
  if(current?.status==='approved')throw Error('Approved Mango preserved; no automatic overwrite.');
  const original=await readFile(master),base=parseGLB(original);report.masterHash=inspectGLB(original).sha256;if(base.j.extras?.fruitLegendsMango||!base.j.meshes.some(m=>m.name==='Superhero_Female'))throw Error('Wrong master: expected native Superhero_Female body.');
- const equipment=buildEquipment(base,{femaleFoundation:true,tailored:true,armorScale:Number(flags.fit??1),swordAngle:Number(flags.angle??0)}),fullSource=parseGLB(await readFile(resolve(baseDir,'female-source-full.glb'))),equipped=applyMangoSurfaces(addMangoMotion(refineIdle(sculptClone(equipment,rigFrame(base.j)),fullSource))),bytes=encodeGLB(equipped),stats=inspectGLB(bytes);report.relaxedIdleChannels=equipped.j.extras.fruitLegendsMango.relaxedIdleChannels;report.output=stats;report.breezeClips=equipped.j.extras.fruitLegendsMango.breezeClips;
+ const equipment=buildEquipment(base,{femaleFoundation:true,tailored:true,armorScale:Number(flags.fit??1),swordAngle:Number(flags.angle??0)}),fullSource=parseGLB(await readFile(resolve(baseDir,'female-source-full.glb'))),finished=finishComplexion(applyMangoSurfaces(addMangoMotion(refineIdle(sculptClone(equipment,rigFrame(base.j)),fullSource)))),equipped={...compactNative({...finished,j:pruneTextures(finished.j)},null,Object.fromEntries(Object.keys(CLIPS).map(k=>[k,'FL_'+k]))),triangles:finished.triangles},bytes=encodeGLB(equipped),stats=inspectGLB(bytes);report.relaxedIdleChannels=equipped.j.extras.fruitLegendsMango.relaxedIdleChannels;report.output=stats;report.breezeClips=equipped.j.extras.fruitLegendsMango.breezeClips;
  if(stats.triangles>45000||stats.bytes>25*1024*1024)throw Error('Equipped GLB exceeds runtime budget: '+stats.bytes+' bytes / '+stats.triangles+' triangles.');
  const file=resolve(dir,'mango-native-female-'+stats.sha256.slice(0,16)+'.glb');await writeFile(file,bytes);
- const proc=spawnSync(process.execPath,[resolve(root,'tools/production-glb.mjs'),'mango',file,'--source=Female master / Golden Blade v7 / native human_female.glb; FruitLegends original equipment','--license=Source pack rights pending verification; original FruitLegends equipment','--yaw='+String(flags.yaw??0),...Object.keys(CLIPS).map(k=>'--'+k+'=FL_'+k)],{cwd:root,stdio:'inherit'});
+ const proc=spawnSync(process.execPath,[resolve(root,'tools/production-glb.mjs'),'mango',file,'--source=Female master / Golden Blade v8 / native human_female.glb; FruitLegends original equipment','--license=Source pack rights pending verification; original FruitLegends equipment','--yaw='+String(flags.yaw??0),...Object.keys(CLIPS).map(k=>'--'+k+'=FL_'+k)],{cwd:root,stdio:'inherit'});
  if(proc.error||proc.status!==0)throw proc.error||Error('Staging failed');report.status='candidate';report.file=file;report.stagedHash=stats.sha256;const staged=JSON.parse(await readFile(resolve(root,'public/art/production/manifest.json'),'utf8')).actors.mango;if(staged.sha256!==stats.sha256)throw Error('Staging manifest does not point to new Mango');console.log('Mango clone staged; '+equipped.triangles+' equipment triangles. Master untouched. Inspect in Foundry.');
  }catch(e){report.error=e.message;throw e;}finally{await writeFile(resolve(dir,'female-foundation-report.json'),JSON.stringify(report,null,2)+'\n');}
 }
