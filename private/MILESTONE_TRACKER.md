@@ -93,3 +93,6 @@
 
 # 0.26 — Production art intake
 - Human champions, fruit minions, fruit fauna, Tropics direction approved. Added local GLB candidate/approval workflow, role-specific budgets, separate studio preview, independent model clones, animation selection driven by simulation. Optional fal Meshy generation script requires local FAL_KEY, client package and explicit invocation; never automatically bills or uploads. No new humanoid or monster mesh generated or visually approved. Existing procedural fallback remains. Tests authored; browser and external generation unverified.
+
+# 0.27 — Local asset library
+- Read-only source-model discovery, GLB/VRM metadata, catalog JSON, local browser orbit and animation preview, category/rig/clip filters and explicit candidate staging command. Loopback-only server with allowlisted model IDs, path containment, external dependency rejection and preview size cap. No raw assets copied to Git or activated in game. Native Node and actual Windows/browser library scan pending; three native tests authored, pure metadata checks executed.
