@@ -96,3 +96,6 @@ Human champions, fruit minions and fruit-inspired wildlife; first map Tropics. S
 
 ## 0.27 — Local asset library
 Extract downloaded packs into `$HOME/FruitLegends-AssetLibrary`, then run `npm run art:library` from the game repository. Visit http://127.0.0.1:8091/. Search/filter models, preview self-contained GLB/VRM candidates and select existing animation clips. GLTF/FBX are inventoried but require conversion for preview. Enter a verified asset license to copy the candidate staging command; run it from the game root in a second terminal. VRM needs conversion before staging. No candidate changes gameplay without the separate approval gate. Raw assets stay outside Git. Catalog JSON is written to the library root. Stop with Ctrl+C; restart after adding models. No remote dependencies or model uploads.
+
+### 0.27.1 — Validation correction
+Fixed the legacy rig test's signed-zero comparison exposed by native Node strict assertions. Run `npm.cmd test` to verify the complete native suite.

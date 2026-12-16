@@ -96,3 +96,6 @@
 
 # 0.27 — Local asset library
 - Read-only source-model discovery, GLB/VRM metadata, catalog JSON, local browser orbit and animation preview, category/rig/clip filters and explicit candidate staging command. Loopback-only server with allowlisted model IDs, path containment, external dependency rejection and preview size cap. No raw assets copied to Git or activated in game. Native Node and actual Windows/browser library scan pending; three native tests authored, pure metadata checks executed.
+
+# 0.27.1 — Native validation correction
+- Windows native Node strict assertion exposed negative zero in a stationary legacy weapon pose. Compare magnitude to zero; both signed zeros represent the same stationary angle. No pose or gameplay changes. All six rig tests pass in a JS harness using Object.is strict equality. Full native Node suite remains to be rerun locally.
