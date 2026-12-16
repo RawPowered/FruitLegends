@@ -1,0 +1,78 @@
+# Runs outside the launcher UI process. Native commands fail closed.
+param([ValidateSet('Check','Sync','Review','Build','Test','Setup')][string]$Action='Review')
+$ErrorActionPreference='Stop'
+Set-Location (Split-Path -Parent $PSScriptRoot)
+$env:GIT_TERMINAL_PROMPT='0'
+function Invoke-Checked([string]$Exe,[string[]]$ArgsList) {
+    Write-Host ('> '+$Exe+' '+($ArgsList -join ' '))
+    & $Exe @ArgsList
+    if ($LASTEXITCODE -ne 0) { throw "$Exe failed (exit $LASTEXITCODE). See the output above." }
+}
+function Read-Git([string[]]$ArgsList) {
+    $value = & git @ArgsList
+    if ($LASTEXITCODE -ne 0) { throw "git $($ArgsList -join ' ') failed (exit $LASTEXITCODE)." }
+    return ($value -join "`n").Trim()
+}
+function Check-Branch {
+    $branch=Read-Git @('branch','--show-current')
+    if ($branch -ne 'main') { throw "Current branch is '$branch'. Switch to main yourself before syncing. No changes were made." }
+}
+function Sync-Repo([bool]$Apply) {
+    Check-Branch
+    if ($Apply) {
+        $dirty=Read-Git @('status','--porcelain','--untracked-files=normal')
+        if ($dirty) { Write-Host $dirty; throw 'Local changes detected. Commit, stash or move them yourself before syncing. Nothing was discarded.' }
+    }
+    Invoke-Checked 'git' @('fetch','--no-tags','origin','+refs/heads/main:refs/remotes/origin/main')
+    $local=Read-Git @('rev-parse','HEAD')
+    $remote=Read-Git @('rev-parse','refs/remotes/origin/main')
+    Write-Host "Local:  $local"
+    Write-Host "GitHub: $remote"
+    if ($local -eq $remote) { Write-Host 'Already up to date.'; return }
+    & git merge-base --is-ancestor HEAD refs/remotes/origin/main
+    if ($LASTEXITCODE -ne 0) { throw 'Local history is ahead of or diverges from GitHub. No merge, reset or push was performed.' }
+    Invoke-Checked 'git' @('log','--oneline','HEAD..refs/remotes/origin/main')
+    if ($Apply) {
+        # Recheck after network activity. merge --ff-only is the final safety gate.
+        if (Read-Git @('status','--porcelain','--untracked-files=normal')) { throw 'Local changes appeared during fetch. Sync stopped.' }
+        Invoke-Checked 'git' @('merge','--ff-only','refs/remotes/origin/main')
+        Write-Host 'GitHub fast-forward complete.'
+    } else { Write-Host 'Updates are available. Click Sync + Review or GitHub Sync to apply.' }
+}
+function Ensure-Dependencies {
+    $major=[int]((& node --version).TrimStart('v').Split('.')[0])
+    if ($major -lt 22) { throw 'Node.js 22+ is required.' }
+    $state=Join-Path '.local' 'launcher-dependencies.txt'
+    $pkg=Get-Content package.json -Raw | ConvertFrom-Json
+    $deps=($pkg.dependencies | ConvertTo-Json -Compress)
+    $lock=if(Test-Path package-lock.json){(Get-FileHash package-lock.json -Algorithm SHA256).Hash}else{'no-lock'}
+    $fingerprint="$lock|$deps|$major"
+    $previous=if(Test-Path $state){Get-Content $state -Raw}else{''}
+    if ($previous.Trim() -ne $fingerprint -or !(Test-Path 'node_modules/babylonjs/babylon.js') -or !(Test-Path 'node_modules/babylonjs-loaders/babylonjs.loaders.min.js')) {
+        if(Test-Path package-lock.json){Invoke-Checked 'npm.cmd' @('ci','--no-audit','--no-fund')}else{Invoke-Checked 'npm.cmd' @('install','--no-audit','--no-fund')}
+        New-Item -ItemType Directory -Path '.local' -Force | Out-Null
+        Set-Content -Path $state -Value $fingerprint -Encoding UTF8
+    } else { Write-Host 'Dependencies already ready.' }
+}
+function Build-Mango {
+    $master='public/art/source-models/foundations/female-master.glb'
+    $source='public/art/source-models/foundations/female-source-full.glb'
+    if ((Test-Path $master) -and (Test-Path $source)) { Invoke-Checked 'npm.cmd' @('run','art:mango:build') }
+    else { Invoke-Checked 'npm.cmd' @('run','art:mango') }
+}
+try {
+    Write-Host ("FruitLegends | "+$Action+" | "+(Get-Date -Format 'yyyy-MM-dd HH:mm:ss'))
+    switch ($Action) {
+        'Check' { Sync-Repo $false }
+        'Sync' { Sync-Repo $true; Ensure-Dependencies; Invoke-Checked 'npm.cmd' @('test') }
+        'Review' { Sync-Repo $true; Ensure-Dependencies; Build-Mango; Invoke-Checked 'npm.cmd' @('test') }
+        'Build' { Ensure-Dependencies; Build-Mango; Invoke-Checked 'npm.cmd' @('test') }
+        'Test' { Ensure-Dependencies; Invoke-Checked 'npm.cmd' @('test') }
+        'Setup' { Ensure-Dependencies; Invoke-Checked 'npm.cmd' @('test') }
+    }
+    Write-Host 'SUCCESS'
+    exit 0
+} catch {
+    [Console]::Error.WriteLine($_.Exception.Message)
+    exit 1
+}
