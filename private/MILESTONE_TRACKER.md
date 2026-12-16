@@ -90,3 +90,6 @@
 
 # Genesis 0.25 — Wildheart
 - Four fruit-bodied champion silhouettes with conforming facial patches, unique armor and weapons, updated Cherry peel chassis and cannon, preserved dragon redesign. Original SVG movement/attack/attack-move cursors, projected body hit testing, valid bounded ground aim, right-click hold movement and optional native pointer lock with virtual cursor and safe release. 12/12 sculpture/pointer tests passed in JS harness; module parsed. No browser visual or real pointer-lock validation. Models remain procedural, not final concept-quality assets.
+
+# 0.26 — Production art intake
+- Human champions, fruit minions, fruit fauna, Tropics direction approved. Added local GLB candidate/approval workflow, role-specific budgets, separate studio preview, independent model clones, animation selection driven by simulation. Optional fal Meshy generation script requires local FAL_KEY, client package and explicit invocation; never automatically bills or uploads. No new humanoid or monster mesh generated or visually approved. Existing procedural fallback remains. Tests authored; browser and external generation unverified.

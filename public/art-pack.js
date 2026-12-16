@@ -6,7 +6,7 @@ export function gardenSites(lanes,mode,quality='high'){
  for(let n=0;n<count*35&&sites.length<count;n++){const x=rnd()*39-19.5,z=rnd()*29-14.5;if(corridor(x,z,lanes,.75)||Math.abs(x)>18||mode!=='duel'&&(Math.abs(x-riverX(z))<3||Math.hypot(x,z-5)<4.2||CAMPS.some(c=>Math.hypot(x-c.x,z-c.z)<2.65))||sites.some(p=>Math.hypot(p.x-x,p.z-z)<1.05))continue;const type=sites.length%5===0?'bush':sites.length%3===0?'fern':'flowers';sites.push({type,x,z,height:type==='bush'?.62:type==='fern'?.48:.28,angle:rnd()*Math.PI*2});}
  return sites;
 }
-export function portraitPath(name){const k=String(name).toLowerCase();return ['mango','pear','grape','cherry','dragon'].includes(k)?'/art/portraits/'+k+'.webp':null;}
+export function portraitPath(name){const k=String(name).toLowerCase();return ['mango','pear','grape','cherry','strawberry','dragon'].includes(k)?'/art/portraits/'+k+'.webp':null;}
 export function attachPortrait(el,name){const url=portraitPath(name);if(!url)return;const img=document.createElement('img');img.alt='';img.className='conceptPortrait';img.onload=()=>el.replaceChildren(img);img.src=url;}
 export async function loadArtPack(B,scene){
  const containers=new Map();try{const r=await fetch('/art/manifest.json',{cache:'no-store'});if(!r.ok)return {containers,status:'ART PACK NOT INSTALLED'};const m=await r.json();if(m.schema!==1||m.revision!==PACK_REVISION)throw Error('Art pack revision mismatch');

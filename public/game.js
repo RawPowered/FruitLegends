@@ -1,3 +1,4 @@
+import {loadProduction,instantiateProduction} from './production-art.js';
 import {createPointer,chooseTarget,boundedPoint,POINTER_RULES} from './pointer.js';
 import {createFruitCombatArt,POWER_COLORS,ammoKind} from './fruit-combat-art.js';
 import {loadArtPack,dressImportedGarden,attachPortrait} from './art-pack.js';
@@ -58,6 +59,7 @@ installOptionalAO(B,scene,camera,qualityName,new URLSearchParams(location.search
 let lightStatus='DAYLIGHT';void loadOrchardHDR(B,scene,qualityName,DAYLIGHT.hdr).then(s=>{lightStatus=s;});
 const juiceFX=createJuiceFX(B,scene,lanes,mode);const powerFX=createFruitCombatArt(B,scene,qualityName);
 const artPack=await loadArtPack(B,scene);const importedGarden=dressImportedGarden(B,scene,artPack,{lanes,mode,qualityName,shadows,forest});
+const production=await loadProduction(B,scene);
 const selection=championName(new URLSearchParams(location.search).get('hero'));
 let match;try{match=mode==='online'?await connectRoom(new URLSearchParams(location.search).get('room')||'orchard',selection):new Match(selection,mode);}catch(e){document.getElementById('notice').textContent='Cannot join: '+e.message;document.getElementById('assetStatus').textContent='Change room code or return to local training';document.getElementById('joinRoom').onclick=()=>{location.search='?mode=online&room='+encodeURIComponent(document.getElementById('roomCode').value);};document.getElementById('modeSelect').onchange=e=>{location.search='?mode='+e.target.value;};throw e;}const views=new Map(), effects=[], labels=document.querySelector('#labels'), p=match.player, SKILLS=kitFor(p);
 let aim={x:p.x,z:0}, attackMode=false, zoom=13, locked=true, focusPoint={x:p.x,z:p.z}, lastHUD=0, accum=0, shopOpen=false;const projectileViews=new Map(),hazardViews=new Map();
@@ -66,10 +68,10 @@ const wildSkins=environment.fruitMats,wildLeaf=mat('wild calyx','#3f733d'),wildS
 const neutralMat=mat('dragon magenta','#cc497c'),teamMat=u=>u.team===2?neutralMat:u.team?red:blue;
 const acidMat=new B.StandardMaterial('acid hazard',scene);acidMat.diffuseColor=new B.Color3(.9,.08,.36);acidMat.emissiveColor=new B.Color3(.45,.015,.15);acidMat.alpha=.48;acidMat.backFaceCulling=false;
 const glowBlue=new B.StandardMaterial('azure spell',scene);glowBlue.emissiveColor=new B.Color3(.14,.62,.95);glowBlue.diffuseColor=new B.Color3(.2,.5,.8);const glowRed=new B.StandardMaterial('scarlet spell',scene);glowRed.emissiveColor=new B.Color3(.9,.22,.1);const glowGold=new B.StandardMaterial('gold spell',scene);glowGold.emissiveColor=new B.Color3(1,.65,.16);
-function assetStatus(){$('assetStatus').textContent=artPack.status+' · '+importedGarden+' IMPORTED PLANTS · '+ART_REVISION;$('assetStatus').title='Every combat creature uses the built-in articulated art library; no legacy GLBs loaded.';}
+function assetStatus(){$('assetStatus').textContent=artPack.status+' · '+importedGarden+' IMPORTED PLANTS · '+production.entries.size+' APPROVED MODELS · '+ART_REVISION;$('assetStatus').title='Approved production models replace legacy sculptures per actor; missing models remain transitional.';}
 function makeView(u){
  const root=new B.TransformNode('unit'+u.id,scene);let structureGem=null,customArt=null;
- if(['hero','minion','wild','boss','summon'].includes(u.kind))customArt=createSculptedArt(B,scene,{u,root,mat,shadows,qualityName});
+ if(['hero','minion','wild','boss','summon'].includes(u.kind))customArt=instantiateProduction(B,scene,production,u,root,shadows)||createSculptedArt(B,scene,{u,root,mat,shadows,qualityName});
  else structureGem=buildFruitFortification(B,scene,{root,u,mat,shadows,art:environment,teamMaterial:teamMat(u)});
  const ring=B.MeshBuilder.CreateTorus('ring',{diameter:(u.radius+.16)*2,thickness:u.id===p.id?.055:.022,tessellation:32},scene);ring.parent=root;ring.position.y=.12;ring.material=teamMat(u);ring.isPickable=false;
  const label=document.createElement('div');label.className='unit '+(u.team===2?'neutral':u.team!==p.team?'enemy':'ally')+' '+u.kind;const title=document.createElement('span'),track=document.createElement('i'),fill=document.createElement('b');track.append(fill);label.append(title,track);labels.append(label);
@@ -169,7 +171,7 @@ function hud(){if(match.winner!==null&&!inputEnded){inputEnded=true;input.suspen
  if(match.time>noticeUntil&&match.winner===null)$('notice').textContent='';
 }
 engine.runRenderLoop(()=>{const dt=Math.min(.1,engine.getDeltaTime()/1000);accum+=dt;while(accum>=1/RULES.hz){match.step();accum-=1/RULES.hz;}for(const e of match.drain())event(e);
- const ids=new Set(match.units.map(u=>u.id));for(const [id,v] of views)if(!ids.has(id)){v.root.dispose();v.label.remove();views.delete(id);}
+ const ids=new Set(match.units.map(u=>u.id));for(const [id,v] of views)if(!ids.has(id)){v.customArt?.dispose?.();v.root.dispose();v.label.remove();views.delete(id);}
  for(const u of match.units){const v=views.get(u.id)||makeView(u);v.root.setEnabled(u.hp>0);v.label.hidden=u.hp<=0;if(u.hp<=0){v.x=u.x;v.z=u.z;continue;}const blend=1-Math.exp(-22*dt);if(Math.hypot(v.x-u.x,v.z-u.z)>5){v.x=u.x;v.z=u.z;}else{v.x+=(u.x-v.x)*blend;v.z+=(u.z-v.z)*blend;}v.root.position.set(v.x,surfaceHeight(v.x,v.z,lanes,mode),v.z);if(v.structureGem)v.structureGem.rotation.y=match.time*.35;v.root.rotation.y+=Math.atan2(Math.sin(u.facing-v.root.rotation.y),Math.cos(u.facing-v.root.rotation.y))*blend;if(v.customArt)v.customArt.tick(dt,Math.hypot(v.x-u.x,v.z-u.z)>.012||!!u.goal&&!u.wind,u,v);v.attack=Math.max(0,v.attack-dt);v.hit=Math.max(0,v.hit-dt);v.skillFX=Math.max(0,(v.skillFX||0)-dt);v.title.textContent=u.kind==='summon'?'':u.kind==='wild'?'':u.kind==='boss'?u.name:u.kind==='hero'?String(u.level):u.kind==='core'&&match.protected(u)?'PROTECTED':'';v.fill.style.width=(100*u.hp/u.maxHp)+'%';}
  const liveHazards=new Set(match.hazards.map(h=>h.id));for(const [id,m] of hazardViews)if(!liveHazards.has(id)){m.dispose();hazardViews.delete(id);}for(const h of match.hazards)if(!hazardViews.has(h.id)){const m=B.MeshBuilder.CreateDisc('acid pool',{radius:h.radius,tessellation:40},scene);m.rotation.x=Math.PI/2;m.position=V(h.x,.14,h.z);m.material=acidMat;m.isPickable=false;hazardViews.set(h.id,m);}
  const activeShots=new Set(match.projectiles.map(q=>q.id));for(const [id,m] of projectileViews)if(!activeShots.has(id)){m.dispose();projectileViews.delete(id);}for(const q of match.projectiles){let m=projectileViews.get(q.id);if(!m){m=powerFX.projectile(q.source);projectileViews.set(q.id,m);}m.tick(q,dt);}
