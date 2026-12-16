@@ -149,3 +149,5 @@
 
 # 0.35.1 — Windows development launcher
 - Added double-click WinForms launcher with one-button GitHub sync + Mango review, nonblocking child worker, per-operation log files, clean-main fast-forward policy, dependency fingerprint, explicit build/test/setup, game/Foundry/library launch, desktop shortcut and launcher-owned server lifecycle. No asset uploads or automatic push/reset/stash. External server left intact. Existing game logic and character assets untouched. Native Windows UI and end-to-end launch verification outstanding.
+
+- Follow-up: verified all launcher entrypoints exist on main and asset library port is 8091. The repo does not track package-lock.json; allow only that generated untracked file, prevent overwriting ignored files during merge, use npm install for an untracked lockfile, recompute fingerprint after install and prevent multiple launcher instances with an exclusive local file handle. Windows execution still unverified.

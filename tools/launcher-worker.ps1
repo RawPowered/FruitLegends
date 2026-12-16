@@ -17,10 +17,16 @@ function Check-Branch {
     $branch=Read-Git @('branch','--show-current')
     if ($branch -ne 'main') { throw "Current branch is '$branch'. Switch to main yourself before syncing. No changes were made." }
 }
+function Read-LocalChanges {
+    # npm install produces an untracked local lockfile in this repo. Leave it in
+    # place; git merge will refuse if an incoming tracked file would collide.
+    $status=Read-Git @('status','--porcelain','--untracked-files=normal')
+    return (($status -split "`n" | Where-Object {$_ -and $_ -ne '?? package-lock.json'}) -join "`n").Trim()
+}
 function Sync-Repo([bool]$Apply) {
     Check-Branch
     if ($Apply) {
-        $dirty=Read-Git @('status','--porcelain','--untracked-files=normal')
+        $dirty=Read-LocalChanges
         if ($dirty) { Write-Host $dirty; throw 'Local changes detected. Commit, stash or move them yourself before syncing. Nothing was discarded.' }
     }
     Invoke-Checked 'git' @('fetch','--no-tags','origin','+refs/heads/main:refs/remotes/origin/main')
@@ -34,8 +40,8 @@ function Sync-Repo([bool]$Apply) {
     Invoke-Checked 'git' @('log','--oneline','HEAD..refs/remotes/origin/main')
     if ($Apply) {
         # Recheck after network activity. merge --ff-only is the final safety gate.
-        if (Read-Git @('status','--porcelain','--untracked-files=normal')) { throw 'Local changes appeared during fetch. Sync stopped.' }
-        Invoke-Checked 'git' @('merge','--ff-only','refs/remotes/origin/main')
+        if (Read-LocalChanges) { throw 'Local changes appeared during fetch. Sync stopped.' }
+        Invoke-Checked 'git' @('merge','--ff-only','--no-overwrite-ignore','refs/remotes/origin/main')
         Write-Host 'GitHub fast-forward complete.'
     } else { Write-Host 'Updates are available. Click Sync + Review or GitHub Sync to apply.' }
 }
@@ -49,7 +55,10 @@ function Ensure-Dependencies {
     $fingerprint="$lock|$deps|$major"
     $previous=if(Test-Path $state){Get-Content $state -Raw}else{''}
     if ($previous.Trim() -ne $fingerprint -or !(Test-Path 'node_modules/babylonjs/babylon.js') -or !(Test-Path 'node_modules/babylonjs-loaders/babylonjs.loaders.min.js')) {
-        if(Test-Path package-lock.json){Invoke-Checked 'npm.cmd' @('ci','--no-audit','--no-fund')}else{Invoke-Checked 'npm.cmd' @('install','--no-audit','--no-fund')}
+        $trackedLock=Read-Git @('ls-files','--','package-lock.json')
+        if($trackedLock -and (Test-Path package-lock.json)){Invoke-Checked 'npm.cmd' @('ci','--no-audit','--no-fund')}else{Invoke-Checked 'npm.cmd' @('install','--no-audit','--no-fund')}
+        $lock=if(Test-Path package-lock.json){(Get-FileHash package-lock.json -Algorithm SHA256).Hash}else{'no-lock'}
+        $fingerprint="$lock|$deps|$major"
         New-Item -ItemType Directory -Path '.local' -Force | Out-Null
         Set-Content -Path $state -Value $fingerprint -Encoding UTF8
     } else { Write-Host 'Dependencies already ready.' }

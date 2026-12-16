@@ -5,8 +5,10 @@ Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
 [System.Windows.Forms.Application]::EnableVisualStyles()
 $root=$PSScriptRoot
+# Hold a per-repository lock for the life of the launcher to prevent overlapping sync/build jobs.
 $logDir=Join-Path $root '.local\launcher'
 New-Item -ItemType Directory -Path $logDir -Force | Out-Null
+try{$launcherLock=[System.IO.File]::Open((Join-Path $logDir 'launcher.lock'),[System.IO.FileMode]::OpenOrCreate,[System.IO.FileAccess]::ReadWrite,[System.IO.FileShare]::None)}catch{[void][System.Windows.Forms.MessageBox]::Show('FruitLegends launcher is already open, or its local folder is inaccessible.','FruitLegends');exit 1}
 $script:job=$null
 $script:server=$null
 $script:library=$null
@@ -98,7 +100,7 @@ Button 'Foundry' 105 {Open-View '/studio.html'}
 Button 'Asset Library' 123 {Open-Library}
 Button 'Stop Server' 122 {Stop-Owned $script:server;$script:server=$null;Stop-Owned $script:library;$script:library=$null;Update-Status;Add-Log 'Stopped launcher-owned servers only.'}
 Button 'Logs' 80 {Start-Process explorer.exe ('"'+$logDir+'"')}
-Button 'Desktop Shortcut' 145 {$desktop=[Environment]::GetFolderPath('Desktop');$shell=New-Object -ComObject WScript.Shell;$link=$shell.CreateShortcut((Join-Path $desktop 'FruitLegends.lnk'));$link.TargetPath=Join-Path $root 'FruitLegends.cmd';$link.WorkingDirectory=$root;$link.Save();Add-Log 'Desktop shortcut created.'}
+Button 'Desktop Shortcut' 145 {$desktop=[Environment]::GetFolderPath('Desktop');$shell=New-Object -ComObject WScript.Shell;$link=$shell.CreateShortcut((Join-Path $desktop 'FruitLegends.lnk'));$link.TargetPath=Join-Path $PSHOME 'powershell.exe';$link.Arguments='-NoProfile -STA -WindowStyle Hidden -ExecutionPolicy Bypass -File "'+(Join-Path $root 'launcher.ps1')+'"';$link.WorkingDirectory=$root;$link.Save();Add-Log 'Desktop shortcut created.'}
 $statusRow=New-Object System.Windows.Forms.FlowLayoutPanel;$statusRow.Dock='Fill';$state=TextLabel 'Ready' 10 $true;$state.ForeColor=Color '#9fcda8';$statusRow.Controls.Add($state)
 $progress=New-Object System.Windows.Forms.ProgressBar;$progress.Width=150;$progress.Height=17;$progress.Style='Marquee';$progress.Visible=$false;$statusRow.Controls.Add($progress);$layout.Controls.Add($statusRow,0,4)
 $console=New-Object System.Windows.Forms.RichTextBox;$console.Dock='Fill';$console.ReadOnly=$true;$console.BackColor=Color '#0c1219';$console.ForeColor=Color '#c4d1de';$console.BorderStyle='None';$console.Font=New-Object System.Drawing.Font('Consolas',10);$console.DetectUrls=$false;$console.WordWrap=$false;$layout.Controls.Add($console,0,5)
@@ -120,4 +122,4 @@ $timer.Add_Tick({
 })
 $form.Add_FormClosing({param($sender,$e) if($script:busy){$e.Cancel=$true;[void][System.Windows.Forms.MessageBox]::Show('An update is running. Allow it to finish before closing.','FruitLegends');return};$timer.Stop();Stop-Owned $script:server;Stop-Owned $script:library})
 Update-Status;Add-Log 'Ready. Sync + Review Mango pulls GitHub updates, prepares assets, runs tests and opens Foundry.';Add-Log 'Local art and edits are never pushed or discarded. Only launcher-owned servers can be stopped.'
-$timer.Start();[void]$form.ShowDialog();$timer.Dispose();$form.Dispose()
+$timer.Start();[void]$form.ShowDialog();$timer.Dispose();$form.Dispose();$launcherLock.Dispose()
