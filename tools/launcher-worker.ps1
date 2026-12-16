@@ -1,5 +1,5 @@
 # Runs outside the launcher UI process. Native commands fail closed.
-param([ValidateSet('Check','Sync','Review','Build','Test','Setup','Caldera','Play')][string]$Action='Review',[string]$ReceiptPath='')
+param([ValidateSet('Check','Sync','Review','Build','Test','Setup','Caldera','Play','Prepare')][string]$Action='Review',[string]$ReceiptPath='')
 $ErrorActionPreference='Stop'
 Set-Location (Split-Path -Parent $PSScriptRoot)
 $env:GIT_TERMINAL_PROMPT='0'
@@ -117,7 +117,13 @@ try {
     switch ($Action) {
         'Check' { Sync-Repo $false }
         'Sync' { Sync-Repo $true; Ensure-Dependencies; Invoke-Checked 'npm.cmd' @('test') }
-        'Caldera' { Sync-Repo $true; Ensure-Dependencies; Ensure-Caldera; Invoke-Checked 'npm.cmd' @('test') }
+        'Caldera' {
+            Sync-Repo $true
+            # The running script was parsed before the fast-forward. Re-enter the
+            # newly downloaded worker so this update uses its preparation logic.
+            Invoke-Checked 'powershell.exe' @('-NoProfile','-NonInteractive','-ExecutionPolicy','Bypass','-File',(Join-Path $PSScriptRoot 'launcher-worker.ps1'),'-Action','Prepare')
+        }
+        'Prepare' { Ensure-Dependencies; Ensure-Caldera; Invoke-Checked 'npm.cmd' @('test') }
         'Play' { Ensure-Dependencies; Ensure-Caldera }
         'Review' { Sync-Repo $true; Ensure-Dependencies; Build-Mango; Invoke-Checked 'npm.cmd' @('test') }
         'Build' { Ensure-Dependencies; Build-Mango; Invoke-Checked 'npm.cmd' @('test') }

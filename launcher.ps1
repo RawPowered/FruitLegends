@@ -18,7 +18,9 @@ $script:busy=$false
 $script:jobOut=''
 $script:jobErr=''
 $script:lastLog=''
-$script:launcherVersion='2.0'
+$script:launcherVersion='2.1'
+$script:instance=''
+$script:loadedLauncherHash=(Get-FileHash -LiteralPath $PSCommandPath -Algorithm SHA256).Hash
 $script:receipt=''
 function Color([string]$hex){[System.Drawing.ColorTranslator]::FromHtml($hex)}
 function Font([float]$size,[bool]$bold=$false){$style=if($bold){[System.Drawing.FontStyle]::Bold}else{[System.Drawing.FontStyle]::Regular};New-Object System.Drawing.Font('Segoe UI',$size,$style)}
@@ -35,12 +37,23 @@ function Update-Status {
     $serverLabel.Text=if(Is-Running $script:server){'Game server: running (launcher-owned)'}elseif(Port-Open 8090){'Game server: external process on port 8090'}else{'Game server: stopped'}
 }
 function Start-Game {
-    if(Port-Open 8090){if(!(Is-Running $script:server)){Add-Log 'Port 8090 is already in use; using existing service. Restart it yourself after updates if necessary.'};return}
+    if(Port-Open 8090){if(!(Is-Running $script:server)){throw 'Port 8090 is occupied by an external process. Stop that process yourself before launching FruitLegends. No external process was stopped.'};return}
     if(!(Test-Path (Join-Path $root 'node_modules/babylonjs/babylon.js'))){throw 'Dependencies missing. Use Setup or Sync + Review first.'}
     $env:PORT='8090'
     $node=(Get-Command node.exe -ErrorAction Stop).Source
-    $script:server=Start-Process -FilePath $node -ArgumentList 'server.mjs' -WorkingDirectory $root -WindowStyle Hidden -RedirectStandardOutput (Join-Path $logDir 'server.out.log') -RedirectStandardError (Join-Path $logDir 'server.err.log') -PassThru
+    $script:instance=[guid]::NewGuid().ToString('N')
+    $env:FL_LAUNCH_INSTANCE=$script:instance
+    try{$script:server=Start-Process -FilePath $node -ArgumentList 'server.mjs' -WorkingDirectory $root -WindowStyle Hidden -RedirectStandardOutput (Join-Path $logDir 'server.out.log') -RedirectStandardError (Join-Path $logDir 'server.err.log') -PassThru}
+    finally{Remove-Item Env:FL_LAUNCH_INSTANCE -ErrorAction SilentlyContinue}
     Add-Log 'Starting FruitLegends on port 8090.'
+}
+function Game-Ready {
+    if(!(Is-Running $script:server)){return $false}
+    try{
+        $health=Invoke-RestMethod -Uri 'http://127.0.0.1:8090/api/health' -TimeoutSec 1 -ErrorAction Stop
+        $expected=(Get-Content (Join-Path $root 'package.json') -Raw | ConvertFrom-Json).version
+        return ($health.service -eq 'FruitLegends' -and $health.version -eq $expected -and $health.instance -eq $script:instance)
+    }catch{return $false}
 }
 function Open-View([string]$path){
     Start-Game
@@ -91,8 +104,8 @@ function Button([string]$name,[int]$width,[scriptblock]$click,[bool]$primary=$fa
     $b=New-Object System.Windows.Forms.Button;$b.Text=$name;$b.Width=$width;$b.Height=34;$b.Margin=New-Object System.Windows.Forms.Padding(0,0,8,7);$b.FlatStyle='Flat';$b.FlatAppearance.BorderColor=Color '#435261';$b.BackColor=if($primary){Color '#dba952'}else{Color '#222e3b'};$b.ForeColor=if($primary){Color '#161d25'}else{Color '#e5e8ee'};$b.Font=Font 10 $primary
     $b.Add_Click({try{& $this.Tag}catch{Add-Log $_.Exception.Message;$state.Text='Action failed'}});$b.Tag=$click;$bar.Controls.Add($b);$script:buttons+=@($b)
 }
-Button 'PLAY FRUIT LEGENDS' 210 {Start-JobAction 'Play' '/lobby.html'} $true
-Button 'Update + Play' 145 {Start-JobAction 'Caldera' '/lobby.html'}
+Button 'UPDATE + PLAY' 210 {Start-JobAction 'Caldera' '/lobby.html'} $true
+Button 'Play Offline' 145 {Start-JobAction 'Play' '/lobby.html'}
 Button 'Sync + Review Mango' 190 {Start-JobAction 'Review' '/studio.html'}
 Button 'GitHub Sync' 122 {Start-JobAction 'Sync'}
 Button 'Check GitHub' 126 {Start-JobAction 'Check'}
@@ -125,7 +138,7 @@ $timer.Add_Tick({
             # An old worker may lack a receipt, but a new worker must prove completion.
             # A nonzero native result always overrides a success receipt.
             $success=($receiptCode -eq 0 -and ($null -eq $native -or $native -eq 0))
-            if($success){$state.Text="$($script:action) complete";Add-Log 'Worker completion verified.';if($script:after){try{Open-View $script:after}catch{Add-Log $_.Exception.Message;$state.Text='Build succeeded; server launch failed'}}}
+            if($success){$state.Text="$($script:action) complete";Add-Log 'Worker completion verified.';if((Get-FileHash -LiteralPath (Join-Path $root 'launcher.ps1') -Algorithm SHA256).Hash -ne $script:loadedLauncherHash){Add-Log 'Launcher update installed. Close and reopen FruitLegends.cmd after your session to use the new controls.'};if($script:after){try{Open-View $script:after}catch{Add-Log $_.Exception.Message;$state.Text='Build succeeded; server launch failed'}}}
             else{
                 $display=if($null -ne $native){[string]$native}else{'unavailable'}
                 $status=if($null -ne $receiptCode){[string]$receiptCode}else{'missing'}
@@ -136,10 +149,11 @@ $timer.Add_Tick({
     }
     if($script:destination){
         $p=if($script:destination -eq 'library'){8091}else{8090}
-        if(Port-Open $p){$url=if($p -eq 8091){'http://127.0.0.1:8091/'}else{'http://127.0.0.1:8090'+$script:destination};$script:destination='';Start-Process $url;Update-Status}
+        $ready=if($p -eq 8091){Port-Open $p}else{Game-Ready}
+        if($ready){$url=if($p -eq 8091){'http://127.0.0.1:8091/'}else{'http://127.0.0.1:8090'+$script:destination};$script:destination='';Start-Process $url;Update-Status}
         elseif((Get-Date) -gt $script:launchDeadline){$script:destination='';Add-Log 'Server did not become ready. Check server logs.';$state.Text='Server startup failed';Update-Status}
     }
 })
 $form.Add_FormClosing({param($sender,$e) if($script:busy){$e.Cancel=$true;[void][System.Windows.Forms.MessageBox]::Show('An update is running. Allow it to finish before closing.','FruitLegends');return};$timer.Stop();Stop-Owned $script:server;Stop-Owned $script:library})
-Update-Status;Add-Log 'Welcome to Caldera. Play validates the local installation and opens champion select. Update + Play also synchronizes GitHub and runs the regression suite.';Add-Log 'Local art and edits are never pushed or discarded. Only launcher-owned servers can be stopped.'
+Update-Status;Add-Log 'Welcome to Caldera. Update + Play synchronizes GitHub, runs the updated preparation worker and regression suite, verifies the game server, then opens champion select. Play Offline skips GitHub.';Add-Log 'Local art and edits are never pushed or discarded. Only launcher-owned servers can be stopped.'
 $timer.Start();[void]$form.ShowDialog();$timer.Dispose();$form.Dispose();$launcherLock.Dispose()

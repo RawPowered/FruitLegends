@@ -1,6 +1,7 @@
 import {MAP,laneZ,riverX,corridor,CAMPS,terrainHeight} from './map-layout.js';
 import {seeded} from './world-quality.js';
 import {instantiateArt} from './art-pack.js';
+import {calderaComposition} from './caldera-composition.js';
 
 export const CALDERA = Object.freeze({
   name:'Dragonfruit Caldera', exposure:1.18, contrast:1.13, sky:.68, sun:1.65,
@@ -150,16 +151,19 @@ export async function dressCaldera(B,scene,{ground,mat,lanes,mode,qualityName,qu
     }catch(e){root.dispose();missing.add(p.type);console.warn('Caldera asset failed',key,e);}
   }
   // Architectural kit: monumental silhouettes beyond the playable limits; interior standing stones only on existing obstacle anchors.
-  function monument(key,x,z,height,angle=0){
+  function monument(key,x,z,height,angle=0,elevation=0,faction=null){
     if(!assets.containers.has(key)){missing.add(key);return;}
     const root=new B.TransformNode('caldera ruin '+key,scene);
-    try{const art=instantiateArt(B,scene,assets,key,root,height,shadows);if(!art){root.dispose();missing.add(key);return;}
-      root.position.set(x,terrainHeight(x,z,lanes,mode),z);root.rotation.y=angle;counts.imported++;
+    try{const art=instantiateArt(B,scene,assets,key,root,height,shadows,faction!==null);if(!art){root.dispose();missing.add(key);return;}
+      if(faction!==null){const material=factionMaterials[faction];for(const mesh of art.anchor.getChildMeshes(false))if(mesh.getTotalVertices())mesh.material=material;}
+      root.position.set(x,terrainHeight(x,z,lanes,mode)+elevation,z);root.rotation.y=angle;counts.imported++;
     }catch(e){root.dispose();missing.add(key);console.warn('Caldera ruin failed',key,e);}
   }
+  const factionMaterials=['#46cfff','#ff4b38'].map((color,i)=>{
+    const m=mat('distant faction beacon '+i,color,.15,.24);m.emissiveColor=B.Color3.FromHexString(color).scale(.65);return m;
+  });
+  for(const p of calderaComposition(mode,qualityName))monument(p.key,p.x,p.z,p.height,p.angle,p.y,p.faction);
   for(const side of [-1,1]){
-    for(const z of [-7,7])monument('arch',side*24.6,z,3.8,side*Math.PI/2);
-    monument('steps',side*25.4,0,1.3,side*Math.PI/2);
     for(const x of [-16,-8,8,16])monument('pillar',x,side*18.2,2.75,0);
     if(mode!=='duel')monument('arch',side*4.5,side*18.6,3.3,side*Math.PI);
   }
