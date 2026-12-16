@@ -34,4 +34,4 @@ async function inspectArt(){
  select(selected);
 }
 void inspectArt();
-$('enter').onclick=()=>{const q=new URLSearchParams({hero:selected,mode:$('format').value,quality:$('quality').value,art:'preview'});location.href='/?'+q;};
+$('enter').onclick=()=>{const q=new URLSearchParams({hero:selected,mode:$('format').value,quality:$('quality').value,art:'preview'});const view=$('view').value;if(view)q.set('view',view);location.href='/?'+q;};

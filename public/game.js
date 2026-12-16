@@ -1,6 +1,7 @@
 import {stage,finishBoot,awaitReady} from './match-boot.js';
 import {loadTropics} from './tropics.js';
 import {CALDERA,dressCaldera,loadCalderaAssets,buildCalderaFortification} from './caldera.js';
+import {reviewView} from './caldera-landforms.js';
 import {loadProduction,instantiateProduction,actorKey} from './production-art.js';
 import {createPointer,chooseTarget,boundedPoint,POINTER_RULES} from './pointer.js';
 import {createFruitCombatArt,POWER_COLORS,ammoKind} from './fruit-combat-art.js';
@@ -36,13 +37,13 @@ B.MeshoptCompression.Configuration.decoder={url:'/vendor/meshopt_decoder.js'};
 await stage(8,'Initializing graphics','Preparing local rendering engine');
 const qualityName=qualityFor(new URLSearchParams(location.search).get('quality'));const quality=QUALITY[qualityName];
 const engine=new B.Engine(canvas,true,{stencil:true});engine.setHardwareScalingLevel(quality.scale);
-const scene=new B.Scene(engine); scene.clearColor=new B.Color4(.095,.15,.23,1);scene.fogMode=B.Scene.FOGMODE_EXP2;scene.fogDensity=CALDERA.fog;scene.fogColor=new B.Color3(.16,.23,.32);
+const scene=new B.Scene(engine); scene.clearColor=new B.Color4(.095,.15,.23,1);scene.fogMode=B.Scene.FOGMODE_EXP2;scene.fogDensity=CALDERA.fog;scene.fogColor=new B.Color3(.105,.17,.25);
 const V=(x,y,z)=>new B.Vector3(x,y,z);
 const camera=new B.FreeCamera('camera',V(0,15,-15),scene); camera.setTarget(V(0,0,0)); camera.fov=.66; camera.minZ=.1;camera.maxZ=160;
 scene.imageProcessingConfiguration.toneMappingEnabled=true;scene.imageProcessingConfiguration.toneMappingType=B.ImageProcessingConfiguration.TONEMAPPING_ACES;scene.imageProcessingConfiguration.exposure=CALDERA.exposure;scene.imageProcessingConfiguration.contrast=CALDERA.contrast;
-if(quality.glow){try{const glow=new B.GlowLayer('golden bloom',scene,{mainTextureRatio:.5,blurKernelSize:32});glow.intensity=.24;}catch(e){console.warn('Glow unavailable',e);}}
+if(quality.glow){try{const glow=new B.GlowLayer('golden bloom',scene,{mainTextureRatio:.5,blurKernelSize:32});glow.intensity=.19;}catch(e){console.warn('Glow unavailable',e);}}
 const hemi=new B.HemisphericLight('sky',V(0,1,0),scene);hemi.intensity=CALDERA.sky;hemi.diffuse=new B.Color3(.65,.80,1);hemi.groundColor=new B.Color3(.16,.22,.16);
-const sun=new B.DirectionalLight('sun',V(-.6,-1,.45),scene);sun.position=V(12,20,-10);sun.intensity=CALDERA.sun;sun.diffuse=new B.Color3(1,.79,.58);
+const sun=new B.DirectionalLight('sun',V(-.6,-1,.45),scene);sun.position=V(12,20,-10);sun.intensity=CALDERA.sun;sun.diffuse=new B.Color3(1,.84,.69);
 const fillLight=new B.HemisphericLight('warm bounce',V(.4,.25,-.8),scene);fillLight.diffuse=new B.Color3(.9,.78,.62);fillLight.intensity=CALDERA.bounce;
 const shadows=new B.ShadowGenerator(quality.shadow,sun);shadows.useBlurExponentialShadowMap=true;shadows.blurKernel=quality.blur;shadows.bias=.0015;shadows.normalBias=.045;shadows.setDarkness(CALDERA.shadowDarkness);
 const mat=(name,color,metal=0,rough=.7)=>{const m=new B.PBRMaterial(name,scene);m.albedoColor=B.Color3.FromHexString(color).toLinearSpace();m.metallic=metal;m.roughness=rough;return m};
@@ -50,7 +51,7 @@ const grass=mat('grass','#44613a'), stone=mat('stone','#9c967b'), gold=mat('gold
 const box=(n,w,h,d,m,x,y,z,parent)=>{const o=B.MeshBuilder.CreateBox(n,{width:w,height:h,depth:d},scene);o.parent=parent||null;o.position=V(x,y,z);o.material=m;o.isPickable=false;shadows.addShadowCaster(o);return o};
 const ball=(n,sx,sy,sz,m,x,y,z,parent)=>{const o=B.MeshBuilder.CreateSphere(n,{diameter:1,segments:16},scene);o.parent=parent||null;o.scaling=V(sx,sy,sz);o.position=V(x,y,z);o.material=m;o.isPickable=false;shadows.addShadowCaster(o);return o};
 const requested=new URLSearchParams(location.search).get('mode');const mode=['duel','orchard','team','online'].includes(requested)?requested:'team';const lanes=mode==='duel'?[0]:LANES;
-const ground=B.MeshBuilder.CreateGround('ground',{width:50,height:38,subdivisions:100,updatable:true},scene);ground.material=grass;ground.receiveShadows=true;
+const ground=B.MeshBuilder.CreateGround('ground',{width:50,height:38,subdivisions:qualityName==='low'?100:144,updatable:true},scene);ground.material=grass;ground.receiveShadows=true;
 const forest=new Match('Mango',mode==='online'?'team':mode).obstacles;
 await stage(16,'Loading world geometry','Reading local asset packs');
 const [tropics,artPack]=await Promise.all([loadTropics(B,scene),loadArtPack(B,scene)]);
@@ -67,7 +68,8 @@ await stage(72,'Loading champions','Reading staged actor meshes and animations')
 const trial=mode!=='online'&&new URLSearchParams(location.search).get('art')==='preview';const production=await loadProduction(B,scene,{trialKeys:trial?['dragon','mango','pear','grape','cherry','strawberry']:[]});
 const selection=championName(new URLSearchParams(location.search).get('hero'));
 let match;try{match=mode==='online'?await connectRoom(new URLSearchParams(location.search).get('room')||'orchard',selection):new Match(selection,mode);}catch(e){document.getElementById('notice').textContent='Cannot join: '+e.message;document.getElementById('assetStatus').textContent='Change room code or return to local training';document.getElementById('joinRoom').onclick=()=>{location.search='?mode=online&room='+encodeURIComponent(document.getElementById('roomCode').value);};document.getElementById('modeSelect').onchange=e=>{location.search='?mode='+e.target.value;};throw e;}const views=new Map(), effects=[], labels=document.querySelector('#labels'), p=match.player, SKILLS=kitFor(p);
-let aim={x:p.x,z:0}, attackMode=false, zoom=14, locked=true, focusPoint={x:p.x,z:p.z}, lastHUD=0, accum=0, shopOpen=false;const projectileViews=new Map(),hazardViews=new Map();
+const artView=mode==='online'?null:reviewView(new URLSearchParams(location.search).get('view'));
+let aim={x:p.x,z:0}, attackMode=false, zoom=artView?.zoom??14, locked=!artView, focusPoint=artView?{x:artView.x,z:artView.z}:{x:p.x,z:p.z}, lastHUD=0, accum=0, shopOpen=false;const projectileViews=new Map(),hazardViews=new Map();
 const $=id=>document.getElementById(id);
 const wildLeaf=mat('wild calyx','#3f733d'),wildSeed=mat('wild berry seed','#e3be79');
 const neutralMat=mat('dragon magenta','#cc497c'),teamMat=u=>u.team===2?neutralMat:u.team?red:blue;
@@ -178,7 +180,7 @@ function hud(){if(match.winner!==null&&!inputEnded){inputEnded=true;input.suspen
 }
 await stage(84,'Preparing match','Instantiating starting champions and structures');
 for(const u of match.units){if(u.hp<=0)continue;const v=makeView(u);v.root.position.set(u.x,surfaceHeight(u.x,u.z,lanes,mode),u.z);v.customArt?.tick(0,false,u,v);}
-camera.position.set(p.x,zoom,p.z-zoom);camera.setTarget(V(p.x,0,p.z));
+camera.position.set(focusPoint.x,zoom,focusPoint.z-zoom);camera.setTarget(V(focusPoint.x,0,focusPoint.z));
 await stage(92,'Compiling graphics','Waiting for textures, materials and the first rendered frame');
 await awaitReady(scene);scene.render();await awaitReady(scene);
 await finishBoot();
