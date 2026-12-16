@@ -1,5 +1,5 @@
 import {surfaceHeight} from './map-layout.js';
-export const DAYLIGHT=Object.freeze({exposure:1.02,contrast:1.13,sky:.64,sun:1.62,bounce:.18,hdr:.22,shadowDarkness:.38,fog:.0035});
+export const DAYLIGHT=Object.freeze({exposure:1.04,contrast:1.16,sky:.58,sun:1.80,bounce:.22,hdr:.26,shadowDarkness:.28,fog:.0035});
 export function contactRadius(u){return u.kind==='core'?1.15:u.kind==='tower'?1.04:u.kind==='boss'?1.5:u.kind==='hero'?.64:u.kind==='wild'?(u.leader?.48:.31):.29;}
 export function installContactShadows(B,scene,lanes,mode){
  const tex=new B.DynamicTexture('soft ground contact',{width:128,height:128},scene,true),c=tex.getContext();c.clearRect(0,0,128,128);const g=c.createRadialGradient(64,64,8,64,64,63);g.addColorStop(0,'rgba(255,255,255,.86)');g.addColorStop(.45,'rgba(255,255,255,.48)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(0,0,128,128);tex.hasAlpha=true;tex.update();

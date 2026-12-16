@@ -108,3 +108,6 @@
 
 # 0.29 — Tropics visual trial
 - Imports 12 actual local Kenney nature models, replaces procedural tree anchors with palm varieties and reduces fruit/leaf clutter when pack ready. Weathered paving with irregular edges and fine cracks. Recolors dragon embedded PNG preserving UVs, skin and all 12 clips; optional local dragon-only trial, normal/online approval unchanged. Dragon fit capped at 6.6 world units. Actual local art and browser review pending. Human anime champions remain unretargeted. Tests authored; syntax and placement smoke checked.
+
+# 0.30 — Human champion trial and Tropics palette
+- User screenshots verify imported low-poly scenery but unchanged mascots. Added local Broadside roster candidates and rotational Quaternius retargeting with semantic joint mapping, per-clip coverage gate, candidate-only staging, approved-model preservation and local trial routing. Library staging command supports selected Broadside models. Candidate choices are provisional by catalog filename, not visually verified. No root translation or finger retargeting; animation poses need inspection. Adjusted foliage tint, terrain contrast, clutter density, camera and daylight. Syntax and pure quaternion checks executed; native local model conversion/browser verification pending.

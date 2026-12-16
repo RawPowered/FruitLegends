@@ -33,10 +33,10 @@ const qualityName=qualityFor(new URLSearchParams(location.search).get('quality')
 const engine=new B.Engine(canvas,true,{stencil:true});engine.setHardwareScalingLevel(quality.scale);
 const scene=new B.Scene(engine); scene.clearColor=new B.Color4(.52,.73,.68,1);scene.fogMode=B.Scene.FOGMODE_EXP2;scene.fogDensity=DAYLIGHT.fog;scene.fogColor=new B.Color3(.63,.76,.66);
 const V=(x,y,z)=>new B.Vector3(x,y,z);
-const camera=new B.FreeCamera('camera',V(0,15,-15),scene); camera.setTarget(V(0,0,0)); camera.fov=.72; camera.minZ=.1;camera.maxZ=160;
+const camera=new B.FreeCamera('camera',V(0,15,-15),scene); camera.setTarget(V(0,0,0)); camera.fov=.66; camera.minZ=.1;camera.maxZ=160;
 scene.imageProcessingConfiguration.toneMappingEnabled=true;scene.imageProcessingConfiguration.toneMappingType=B.ImageProcessingConfiguration.TONEMAPPING_ACES;scene.imageProcessingConfiguration.exposure=DAYLIGHT.exposure;scene.imageProcessingConfiguration.contrast=DAYLIGHT.contrast;
 if(quality.glow){try{const glow=new B.GlowLayer('golden bloom',scene,{mainTextureRatio:.5,blurKernelSize:32});glow.intensity=.18;}catch(e){console.warn('Glow unavailable',e);}}
-const hemi=new B.HemisphericLight('sky',V(0,1,0),scene);hemi.intensity=DAYLIGHT.sky;hemi.diffuse=new B.Color3(.86,.95,1);hemi.groundColor=new B.Color3(.34,.44,.25);
+const hemi=new B.HemisphericLight('sky',V(0,1,0),scene);hemi.intensity=DAYLIGHT.sky;hemi.diffuse=new B.Color3(.86,.95,1);hemi.groundColor=new B.Color3(.24,.34,.19);
 const sun=new B.DirectionalLight('sun',V(-.6,-1,.45),scene);sun.position=V(12,20,-10);sun.intensity=DAYLIGHT.sun;sun.diffuse=new B.Color3(1,.94,.79);
 const fillLight=new B.HemisphericLight('warm bounce',V(.4,.25,-.8),scene);fillLight.diffuse=new B.Color3(.9,.78,.62);fillLight.intensity=DAYLIGHT.bounce;
 const shadows=new B.ShadowGenerator(quality.shadow,sun);shadows.useBlurExponentialShadowMap=true;shadows.blurKernel=quality.blur;shadows.bias=.0015;shadows.normalBias=.045;shadows.setDarkness(DAYLIGHT.shadowDarkness);
@@ -61,10 +61,10 @@ installOptionalAO(B,scene,camera,qualityName,new URLSearchParams(location.search
 let lightStatus='DAYLIGHT';void loadOrchardHDR(B,scene,qualityName,DAYLIGHT.hdr).then(s=>{lightStatus=s;});
 const juiceFX=createJuiceFX(B,scene,lanes,mode);const powerFX=createFruitCombatArt(B,scene,qualityName);
 const artPack=await loadArtPack(B,scene);const importedGarden=tropics.ready?dressTropics(B,scene,tropics,{forest,lanes,mode,qualityName,shadows}):dressImportedGarden(B,scene,artPack,{lanes,mode,qualityName,shadows,forest});
-const trial=mode!=='online'&&new URLSearchParams(location.search).get('art')==='preview';const production=await loadProduction(B,scene,{trialKeys:trial?['dragon']:[]});
+const trial=mode!=='online'&&new URLSearchParams(location.search).get('art')==='preview';const production=await loadProduction(B,scene,{trialKeys:trial?['dragon','mango','pear','grape','cherry','strawberry']:[]});
 const selection=championName(new URLSearchParams(location.search).get('hero'));
 let match;try{match=mode==='online'?await connectRoom(new URLSearchParams(location.search).get('room')||'orchard',selection):new Match(selection,mode);}catch(e){document.getElementById('notice').textContent='Cannot join: '+e.message;document.getElementById('assetStatus').textContent='Change room code or return to local training';document.getElementById('joinRoom').onclick=()=>{location.search='?mode=online&room='+encodeURIComponent(document.getElementById('roomCode').value);};document.getElementById('modeSelect').onchange=e=>{location.search='?mode='+e.target.value;};throw e;}const views=new Map(), effects=[], labels=document.querySelector('#labels'), p=match.player, SKILLS=kitFor(p);
-let aim={x:p.x,z:0}, attackMode=false, zoom=13, locked=true, focusPoint={x:p.x,z:p.z}, lastHUD=0, accum=0, shopOpen=false;const projectileViews=new Map(),hazardViews=new Map();
+let aim={x:p.x,z:0}, attackMode=false, zoom=14, locked=true, focusPoint={x:p.x,z:p.z}, lastHUD=0, accum=0, shopOpen=false;const projectileViews=new Map(),hazardViews=new Map();
 const $=id=>document.getElementById(id);
 const wildSkins=environment.fruitMats,wildLeaf=mat('wild calyx','#3f733d'),wildSeed=mat('wild berry seed','#e3be79');
 const neutralMat=mat('dragon magenta','#cc497c'),teamMat=u=>u.team===2?neutralMat:u.team?red:blue;

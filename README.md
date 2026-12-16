@@ -108,3 +108,6 @@ Run `npm run art:dragon` then restart `npm run art:library`. Mesh2Motion compres
 
 ## 0.29 — Tropics visual trial
 Run `npm run art:tropics` to copy 12 curated CC0 nature GLBs from the local library and prepare a crimson Dragonfruit candidate with existing clips. Open `http://127.0.0.1:8090/?art=preview&quality=ultra` in a local game. Only the dragon candidate is allowed in this explicitly opted-in local trial; approved actors and online mode retain their normal gate. Tropics scenery loads automatically once its pack exists; no collision or combat rules changed. Prepared assets stay ignored by Git. Anime champion retargeting still pending.
+
+## 0.30 — Human champion trial
+Run `npm run art:champions` to attempt the five provisional Broadside candidates from the local library with seven role-specific Quaternius clips. A single candidate can be prepared with `npm run art:champions -- mango Golden-Broadside-3866.glb`. Failed skeleton matching refuses staging and retains existing fallback. Approved actors remain untouched. Inspect `/studio.html` or the local library, and open `http://127.0.0.1:8090/?art=preview&quality=ultra` for the local trial. These are uncustomized anime foundations, not final champion outfits; rotational retargeting needs visual review.

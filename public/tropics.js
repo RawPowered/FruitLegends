@@ -4,7 +4,7 @@ import {seeded} from './world-quality.js';
 import {instantiateArt} from './art-pack.js';
 export const TROPICS_PROPS=Object.freeze({palm:'tree_palmDetailedTall.glb',palmShort:'tree_palmDetailedShort.glb',palmBend:'tree_palmBend.glb',broadleaf:'plant_flatTall.glb',groundleaf:'grass_leafsLarge.glb',bush:'plant_bushDetailed.glb',orchid:'flower_purpleB.glb',hibiscus:'flower_redB.glb',lily:'lily_large.glb',cliff:'rock_tallA.glb',boulder:'rock_largeB.glb',rock:'rock_largeD.glb'});
 export function tropicalSites(forest,lanes,mode,qualityName='high'){
- const rng=seeded(163907),sites=[],limit=qualityName==='low'?55:qualityName==='ultra'?145:100;
+ const rng=seeded(163907),sites=[],limit=qualityName==='low'?45:qualityName==='ultra'?105:75;
  for(const [i,o] of forest.entries())sites.push({type:['palm','palmBend','palmShort'][i%3],x:o.x,z:o.z,height:2.4+rng()*.65,angle:rng()*Math.PI*2});
  function safe(x,z){return !corridor(x,z,lanes,.6)&&Math.abs(x)<18.5&&Math.abs(z)<14.5&&(mode==='duel'||Math.abs(x-riverX(z))>3&&Math.hypot(x,z-5)>4.2&&!CAMPS.some(c=>Math.hypot(x-c.x,z-c.z)<2.5))&&!forest.some(o=>Math.hypot(x-o.x,z-o.z)<.85);}
  for(let i=0;i<limit*30&&sites.length<limit+forest.length;i++){const x=rng()*37-18.5,z=rng()*29-14.5;if(!safe(x,z)||sites.some(p=>Math.hypot(p.x-x,p.z-z)<.65))continue;
@@ -20,6 +20,6 @@ export async function loadTropics(B,scene){
 }
 export function dressTropics(B,scene,pack,{forest,lanes,mode,qualityName,shadows}){
  if(!pack.ready)return 0;let count=0;
- for(const p of tropicalSites(forest,lanes,mode,qualityName)){if(!pack.containers.has(p.type))continue;const root=new B.TransformNode('Tropics '+p.type,scene);try{const art=instantiateArt(B,scene,pack,p.type,root,p.height,p.height>.6?shadows:null);if(!art){root.dispose();continue;}root.position.set(p.x,terrainHeight(p.x,p.z,lanes,mode),p.z);root.rotation.y=p.angle;count++;}catch(e){root.dispose();console.warn('Tropics prop failed',p.type,e);}}
+ for(const p of tropicalSites(forest,lanes,mode,qualityName)){if(!pack.containers.has(p.type))continue;const root=new B.TransformNode('Tropics '+p.type,scene);try{const art=instantiateArt(B,scene,pack,p.type,root,p.height,p.height>.6?shadows:null);if(!art){root.dispose();continue;}if(['palm','palmShort','palmBend','broadleaf','groundleaf','bush'].includes(p.type)){for(const m of art.anchor.getChildMeshes(false)){const material=m.material;if(material&&material.albedoColor&&material.albedoTexture){material.albedoColor=new B.Color3(.76,1,.53);material.roughness=.85;}}}root.position.set(p.x,terrainHeight(p.x,p.z,lanes,mode),p.z);root.rotation.y=p.angle;count++;}catch(e){root.dispose();console.warn('Tropics prop failed',p.type,e);}}
  return count;
 }
