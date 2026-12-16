@@ -135,3 +135,6 @@ Run `npm run art:mango` (now builds BOTH master and Mango in sequence; old Broad
 
 ## 0.34 — Golden Blade regalia
 `npm run art:mango:build` rebuilds the separate Mango clone: connected waist belt with amber buckle and botanical faulds, chest V-trim and collar, layered shoulder rims, armored footwear and toe plates, contoured fabric with raised gold embroidery, refined ponytail and visible flower, earrings, broad curved saber with rolled blade plane and ornate amber hilt. Native garment vertex shading and brighter studio exposure. Original master, animations and other actors unchanged. Candidate; visual fit and licensing still required.
+
+## 0.35 — Mango elegance sculpt
+`npm run art:mango:build` sculpts the dressed clone with continuous face/jaw/neck/waist/limb adjustments, matching eye/brow coordinates, recalculated normals, softer skin PBR and a relaxed native idle blend. Native sword-arm channels and other combat clips unchanged. Smaller asymmetric shoulders, reduced floating trim and removal of overlapping shin shells. Full female source backup required for relaxed idle; if missing run `npm run art:mango`. Neutral master untouched. Candidate only.
