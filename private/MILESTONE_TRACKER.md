@@ -125,3 +125,6 @@
 
 # 0.31.2 — Map regression and missing source diagnostics
 - User native suite reports 161/162 passing; stale landscape labels from 0.30.1 corrected against current implementation. The replacement GLB example was a placeholder; added explicit missing-file diagnostics and read-only bounded candidate discovery. No character replacement generated or installed. Local model appearance, license and full native suite still need verification.
+
+# 0.31.3 — Shared female foundation
+- User selected exact neutral female donor as reusable female master. Added local compact native GLB pipeline preserving selected seven original animation channels, rig, skin and textures, independent Mango clone with initial fitted corset/shorts/boots, sculpted orange ponytail and split cloth, existing gold armor and saber. Source and master stay unchanged during clone. Local file not available here; mesh fit, skinning, clip playback and size need native verification. License confirmation pending; no production approval.
