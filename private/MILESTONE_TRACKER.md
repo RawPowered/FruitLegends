@@ -119,3 +119,6 @@
 
 # 0.31 — Mango Golden Blade equipment fit trial
 - User confirmed seven retargeted clips, 22 mapped bones, 13,203 source triangles. Concept 1 selected. Implemented original gold/ivory/emerald equipment mesh with rigid joint weights, layered shoulders, chest crest, belt, bracers, greaves, orange tassets, crown leaves and beveled nectar saber. Separate Mango-only local CLI; original GLB and other actors unchanged. Existing approval preserved. Source outfit/hair, true cloth simulation, final handcrafted textures and visual fit outstanding. Synthetic regression authored; actual local GLB/browser not accessible in this environment.
+
+# 0.31.1 — Mango source replacement gate
+- Screenshot confirms wrong Broadside streetwear body, helmet, logos and sneakers; do not continue fitting armor over that source. Added replacement intake accepting a new textured, skinned fantasy GLB, provenance, budget and old-source rejection, seven-clip retargeting, optional weapon-only geometry, refined saber curvature and material palette, and local diagnostic report. No automatic approval or other champion edits. New body asset and visual validation are still outstanding. No paid generation or provider upload was performed.

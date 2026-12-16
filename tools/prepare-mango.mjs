@@ -6,7 +6,7 @@ import {parseGLB,encodeGLB} from './prepare-dragon.mjs';
 import {canonical} from './prepare-champions.mjs';
 import {inspectGLB} from './production-glb.mjs';
 export const REVISION='golden-blade-01';
-export const PALETTE={gold:[[.79,.43,.075],.78,.28],edge:[[1,.76,.26],.66,.24],dark:[[.09,.035,.022],.12,.65],ivory:[[.87,.79,.60],.18,.46],leaf:[[.13,.34,.035],.22,.36],silk:[[.94,.23,.018],0,.55],nectar:[[1,.39,.015],.42,.24,[.45,.10,.005]],gem:[[.08,.57,.13],.32,.19,[.015,.11,.012]]};
+export const PALETTE={gold:[[.91,.52,.09],.43,.30],edge:[[1,.79,.32],.36,.23],dark:[[.09,.035,.022],.12,.65],ivory:[[.87,.79,.60],.18,.46],leaf:[[.13,.34,.035],.22,.36],silk:[[.94,.23,.018],0,.55],nectar:[[1,.46,.025],.28,.22,[.70,.18,.012]],gem:[[.08,.57,.13],.32,.19,[.015,.11,.012]]};
 const add=(a,b)=>a.map((x,i)=>x+b[i]),sub=(a,b)=>a.map((x,i)=>x-b[i]),mul=(a,s)=>a.map(x=>x*s),dot=(a,b)=>a.reduce((n,x,i)=>n+x*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],len=a=>Math.hypot(...a);
 const unit=a=>{const n=len(a);if(!Number.isFinite(n)||n<1e-9)throw Error('Degenerate rig axis');return mul(a,1/n);};
 const mix=(a,b,t)=>add(mul(a,1-t),mul(b,t));
@@ -31,7 +31,7 @@ export function rigFrame(j){
  if(height<.01||height>1000)throw Error('Unreasonable rig height');
  return {get,p,bones,up,left,front,height,meshNode,skin,parents,world};
 }
-export function buildEquipment(asset,{armorScale=1,swordAngle=0}={}){
+export function buildEquipment(asset,{armorScale=1,swordAngle=0,weaponOnly=false}={}){
  if(!Number.isFinite(armorScale)||armorScale<.8||armorScale>1.35||!Number.isFinite(swordAngle)||Math.abs(swordAngle)>180)throw Error('Invalid equipment calibration');
  const j=structuredClone(asset.j);if(j.extras?.fruitLegendsMango)throw Error('Start with original anime-trial GLB');
  if(j.buffers.length!==1)throw Error('Expected one self-contained buffer');
@@ -49,6 +49,7 @@ export function buildEquipment(asset,{armorScale=1,swordAngle=0}={}){
  for(let i=0;i<outline.length;i++){const v=outline[i],next=outline[(i+1)%outline.length],inner=mix(v,ridge,.14),innerNext=mix(next,ridge,.14);quad('edge',b,v,next,innerNext,inner);tri(material,b,inner,innerNext,ridge);}
  }
  function gem(b,o,a,c,n,w,l){const pts=[add(o,mul(c,l*sc)),add(o,mul(a,w*sc)),add(o,mul(c,-l*sc)),add(o,mul(a,-w*sc))],tip=add(o,mul(n,w*.65*sc));for(let i=0;i<4;i++)tri('gem',b,pts[i],pts[(i+1)%4],tip);}
+ if(!weaponOnly){
  const torso=f.bones.has('chest')?'chest':'spine',ch=p(torso),hip=p('hips'),neck=f.bones.has('neck')?p('neck'):p('head'),tl=len(sub(neck,hip))/sc;
  shell('dark',torso,ch,up,left,front,[[-tl*.20,.092,.060],[tl*.02,.111,.075],[tl*.20,.096,.065]],16,-.20,Math.PI+.40);
  leaf(torso,at(ch,0,-.005,.077),left,up,front,.10,.19,'ivory');leaf(torso,at(ch,0,.075,.082),left,mul(up,-1),front,.105,.075,'gold');gem(torso,at(ch,0,.035,.100),left,up,front,.018,.027);
@@ -75,6 +76,7 @@ export function buildEquipment(asset,{armorScale=1,swordAngle=0}={}){
  }
  const head=p('head');leaf('head',at(head,.055,.085,-.01),front,unit(add(up,mul(left,.65))),left,.10,.052,'leaf');
  leaf('head',at(head,.044,.082,.01),front,unit(add(up,mul(left,.24))),left,.075,.045,'gold');
+ }
  const b='rightHand',wrist=p(b),handDir=unit(sub(wrist,p('rightLowerArm'))),grip=add(wrist,mul(handDir,.022*sc));
  let axis=sub(front,mul(handDir,dot(front,handDir)));if(len(axis)<.01)axis=sub(up,mul(handDir,dot(up,handDir)));axis=unit(axis);let curve=unit(cross(handDir,axis));
  const theta=swordAngle*Math.PI/180,ax=add(mul(axis,Math.cos(theta)),mul(curve,Math.sin(theta)));curve=add(mul(curve,Math.cos(theta)),mul(axis,-Math.sin(theta)));axis=ax;const thick=unit(cross(axis,curve));
@@ -84,7 +86,7 @@ export function buildEquipment(asset,{armorScale=1,swordAngle=0}={}){
  shell('gold',b,grip,axis,curve,thick,[[.026,.034,.026],[.047,.060,.025],[.068,.038,.020]],12);
  leaf(b,add(grip,mul(axis,.043*sc)),axis,curve,thick,.095,.053,'leaf');leaf(b,add(grip,mul(axis,.043*sc)),axis,mul(curve,-1),thick,.074,.041,'gold');
  gem(b,add(add(grip,mul(axis,.05*sc)),mul(thick,.029*sc)),curve,axis,thick,.023,.026);
- const profile=[[.065,0,.022],[.105,.004,.038],[.19,.016,.045],[.28,.044,.049],[.37,.088,.043],[.45,.15,.030],[.51,.225,.001]];
+ const profile=[[.065,0,.019],[.09,.003,.036],[.135,.006,.047],[.19,.015,.052],[.25,.03,.055],[.31,.053,.056],[.37,.085,.052],[.43,.128,.043],[.48,.18,.031],[.52,.235,.018],[.56,.29,.001]];
  const sections=profile.map(([y,x,w])=>{const center=add(grip,add(mul(axis,y*sc),mul(curve,x*sc)));return [-1,-.68,0,.68,1].map((k,i)=>add(center,add(mul(curve,k*w*sc),mul(thick,(i===0||i===4?0:i===2?.013:.009)*sc))));});
  for(let i=0;i<sections.length-1;i++)for(let k=0;k<4;k++){const mat=k===0||k===3?'edge':'nectar',a=sections[i][k],c=sections[i][k+1],d=sections[i+1][k+1],e=sections[i+1][k];quad(mat,b,a,c,d,e);const mirror=v=>sub(v,mul(thick,2*dot(sub(v,grip),thick)));quad(mat,b,mirror(e),mirror(d),mirror(c),mirror(a));}
  const parts=[asset.bin];let offset=asset.bin.length;j.bufferViews||=[];j.accessors||=[];j.materials||=[];j.meshes||=[];
@@ -94,7 +96,7 @@ export function buildEquipment(asset,{armorScale=1,swordAngle=0}={}){
  const src=j.nodes[f.meshNode],node={name:'Mango Golden Blade Equipment',mesh:j.meshes.push({name:'Golden Blade armor and saber',primitives})-1,skin:f.skin};
  for(const k of ['matrix','translation','rotation','scale'])if(src[k])node[k]=src[k].slice();
  const ni=j.nodes.push(node)-1,par=f.parents.get(f.meshNode);if(par!=null)j.nodes[par].children.push(ni);else for(const s of j.scenes||[])if(s.nodes?.includes(f.meshNode))s.nodes.push(ni);
- const pad=(4-offset%4)%4;if(pad)parts.push(Buffer.alloc(pad));const bin=Buffer.concat(parts);j.buffers=[{byteLength:bin.length}];j.extras={...j.extras,fruitLegendsMango:{revision:REVISION,armorScale,swordAngle}};
+ const pad=(4-offset%4)%4;if(pad)parts.push(Buffer.alloc(pad));const bin=Buffer.concat(parts);j.buffers=[{byteLength:bin.length}];j.extras={...j.extras,fruitLegendsMango:{revision:REVISION,armorScale,swordAngle,weaponOnly}};
  return {j,bin,triangles:[...groups.values()].reduce((n,g)=>n+g.pos.length/9,0)};
 }
 async function main(){
