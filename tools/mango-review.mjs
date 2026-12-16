@@ -17,13 +17,13 @@ try{
  const evidence=[];
  for(const [view,pose,phase] of [['front','idle',.25],['threeQuarter','idle',.25],['rear','idle',.25],['side','idle',.25],['face','idle',.25],['faceThreeQuarter','idle',.25],['faceSide','idle',.25],['game','idle',.25],['threeQuarter','walk',.3],['threeQuarter','attack',.45],['threeQuarter','cast',.5],['rear','walk',.6]]){
  console.log('Capturing '+view+' / '+pose+' / '+phase);const info=await page.evaluate(async ([v,p,t])=>Promise.race([window.__mangoReview.capture(v,p,t),new Promise((_,reject)=>setTimeout(()=>reject(Error('Scene capture timed out')),45000))]),[view,pose,phase]);
- if(!/Golden Blade v13/.test(info.source))throw Error('Unexpected candidate: '+info.source);
+ if(!/Golden Blade v14/.test(info.source))throw Error('Unexpected candidate: '+info.source);
  const file=view+'-'+pose+'-'+phase+'.png';await page.screenshot({path:out+'/'+file,timeout:90000});evidence.push({...info,file});await writeFile(out+'/evidence.json',JSON.stringify({evidence,errors},null,2));
  }
  // Capture the actual game scene, not only the studio's isometric camera.
  await page.goto(base+'/?mode=duel&hero=Mango&art=preview&quality=ultra&review=1',{waitUntil:'domcontentloaded',timeout:90000});
- await page.waitForFunction(()=>!!window.__mangoMatchReview?.(),null,{timeout:120000});
- const game=await page.evaluate(()=>window.__mangoMatchReview());if(!/Golden Blade v13/.test(game.source)||game.hash!==evidence[0].hash)throw Error('Gameplay candidate does not match studio');
+ await page.waitForFunction(()=>{const r=window.__mangoMatchReview?.();return !!r&&Math.abs(r.camera[0]-r.position[0])<.6&&Math.abs(r.camera[2]+r.camera[1]-r.position[1])<.6;},null,{timeout:120000});
+ const game=await page.evaluate(()=>window.__mangoMatchReview());if(!/Golden Blade v14/.test(game.source)||game.hash!==evidence[0].hash)throw Error('Gameplay candidate does not match studio');
  await page.screenshot({path:out+'/actual-game.png',timeout:90000});
  await writeFile(out+'/evidence.json',JSON.stringify({evidence,game,errors},null,2));
  if(errors.length)throw Error('Browser errors: '+errors.join('; '));

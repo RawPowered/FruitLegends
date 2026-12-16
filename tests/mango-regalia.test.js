@@ -1,0 +1,3 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {cabochonProfile,pauldronProfile} from '../tools/mango-regalia.mjs';
+test('cabochon is a finite convex taper with a near closed apex',()=>{const a=cabochonProfile(.022,.030,.014);assert.ok(a.flat().every(Number.isFinite));assert.ok(a.at(-1)[1]<.0001);assert.ok(a.every((v,i)=>!i||v[0]>a[i-1][0]));assert.throws(()=>cabochonProfile(0,1,1));});
+test('pauldron has a rounded cap and a tapered lower rim',()=>{for(const size of [.66,1]){const a=pauldronProfile(size);assert.ok(a.flat().every(Number.isFinite));assert.ok(a[0][1]<a[4][1]/10);assert.ok(a.at(-1)[1]<a[4][1]);assert.ok(a.every((v,i)=>!i||v[0]>a[i-1][0]));}});

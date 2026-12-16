@@ -25,8 +25,8 @@ export function finishComplexion(result,decode=decodePNG,encode=encodePNG){
  image.bufferView=j.bufferViews.push({buffer:0,byteOffset:off,byteLength:png.length})-1;image.name='Mango complexion / UV retouch';
  // Eliminate baked superhero muscle normals and gray donor brow map from this clone.
  delete skin.normalTexture;delete skin.pbrMetallicRoughness.metallicRoughnessTexture;
- delete brows.normalTexture;delete brows.pbrMetallicRoughness.baseColorTexture;brows.pbrMetallicRoughness.baseColorFactor=[.115,.032,.011,1];brows.pbrMetallicRoughness.roughnessFactor=.69;
- eyes.pbrMetallicRoughness.roughnessFactor=.28;
+ delete brows.normalTexture;delete brows.pbrMetallicRoughness.baseColorTexture;brows.pbrMetallicRoughness.baseColorFactor=[.16,.051,.018,1];brows.pbrMetallicRoughness.roughnessFactor=.69;
+ eyes.pbrMetallicRoughness.roughnessFactor=.24;skin.pbrMetallicRoughness.roughnessFactor=.57;
  const bin=Buffer.concat([result.bin,pre,png,post]);j.buffers[0].byteLength=bin.length;
  j.extras.fruitLegendsMango.complexion='donor atlas UV retouch / warm orbital and cheek finish';
  return {...result,bin};

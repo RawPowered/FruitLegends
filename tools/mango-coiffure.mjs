@@ -14,7 +14,7 @@ export function scalpProfile(y){
 }
 export function hairline(angle){
  const f=Math.sin(angle),side=Math.abs(Math.cos(angle));
- return f>=0?.054+.042*f**1.5+.006*Math.cos(angle)*f+.003*Math.cos(angle*3):.018+.034*side**1.6;
+ return f>=0?.054+.049*f**1.5+.010*Math.cos(angle)*f+.006*Math.cos(angle*3)*f:.018+.034*side**1.6;
 }
 export function scalpPoint(angle,t,relief=0,sampler=null){
  t=clamp(t,0,1);const y=hairline(angle)+(.145-hairline(angle))*Math.sin(t*Math.PI/2),[w,back,fore]=scalpProfile(y),f=Math.sin(angle),x=Math.cos(angle);
