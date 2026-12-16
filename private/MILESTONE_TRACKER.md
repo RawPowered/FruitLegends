@@ -102,3 +102,6 @@
 
 # 0.28 — Catalog-guided dragon intake
 - User local catalog confirms 2,084 entries, 1,148 previews, 66 Broadside rigged anime entries and Mesh2Motion dragon sample plus 12 separate clips. Added strict node-name and rest-transform-compatible GLB animation assembly with per-clip rejection and automatic candidate-only staging; approved dragons are preserved. Added library URL search and category filters. Source files are local; actual dragon binary assembly and visuals remain unverified. Two native tests authored; pure matching smoke checks executed.
+
+# 0.28.1 — Dragon animation import repair
+- Visible base dragon, zero merged clips, animation-only 422 and missing Dragonfruit search confirmed by user. Upstream GLB inspection identified meshopt fallback buffers and normalized integer quaternion accessors. Vendored MIT meshoptimizer v1.0; decode and unpack clips to ordinary float buffers; fail without overwriting if core clips missing. Prepared actor manifest indexed under separate contained path, animation-only files marked, idle preview automatic, studio wind stable between cycles. Syntax checked; local binary and browser tests pending.

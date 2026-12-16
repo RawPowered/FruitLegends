@@ -102,3 +102,6 @@ Fixed the legacy rig test's signed-zero comparison exposed by native Node strict
 
 ## 0.28 — Catalog-guided assets
 `npm run art:dragon` reads the local Mesh2Motion dragon sample and its 12 animation GLBs, combines compatible clips without importing donor geometry, reports rejected clips and stages the result as a dragon candidate (does not overwrite an approved dragon). Inspect in `/studio.html`; fruit-themed remodeling and approval still required. No new downloads. The local library supports direct filtered links such as `http://127.0.0.1:8091/?q=free-3d-anime-characters-glb&category=Champions`. Broadside and Mesh2Motion art assets are CC0 according to their publishers.
+
+### 0.28.1 — Dragon import repair
+Run `npm run art:dragon` then restart `npm run art:library`. Mesh2Motion compressed clips are decoded locally with the vendored MIT meshoptimizer decoder. Core clips must be present before candidate staging. Search `dragonfruit` in the library for the prepared candidate; select its animation dropdown. Animation-only donor files contain no visible mesh. Existing approved actors are preserved.
