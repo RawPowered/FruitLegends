@@ -144,3 +144,5 @@
 
 # 0.35 — Mango elegance sculpt
 - User visual review identified angular jaw, bulky muscular silhouette, rigid crouch and rough skin. Implemented clone-only continuous bind-frame sculpt across body, eyes/brows and equipment, differential normal correction, donor skin normal reduction and softer specular/roughness; native relaxed idle blended into lower-body, spine and head channels while keeping sword arm and other clips untouched. Smaller shoulders, less floating chest trim, removed competing shin shells, refined hair silhouette. Neutral master and other champions unchanged. Native tests and rendered visual inspection pending.
+
+- Actual upstream GLB exercised through new equipment, sculpt and idle functions in JS byte-buffer harness: 37,344 triangles, 18,952 equipment triangles, estimated 21.41 MB; 28 idle channels blended. Zero non-finite positions, non-unit normals or invalid weight sums across all mesh primitives. Other six animation definitions unchanged; neutral master unchanged. Native full suite, foot contact, clipping, facial appearance and animation visual verification remain pending.
