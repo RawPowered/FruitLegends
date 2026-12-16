@@ -14,7 +14,7 @@ import {DAYLIGHT,installContactShadows,installOptionalAO} from './art-rendering.
 import {installRealm} from './enchanted-realm.js';
 import {installGarden} from './garden.js';
 import {buildFruitFortification} from './fruit-fortifications.js';
-import {loadOrchardHDR,loadBarkDetail} from './orchard-lighting.js';
+import {loadOrchardHDR,loadBarkDetail,loadTrialDaylight} from './orchard-lighting.js';
 import {paintLandscape,installJuiceShader} from './landscape.js';
 import {buildFruitArchitecture} from './fruit-architecture.js';
 import {QUALITY,qualityFor} from './world-quality.js';
@@ -58,10 +58,10 @@ const garden=installGarden(B,scene,{qualityName,mode,lanes,mat,shadows});
 const realm=installRealm(B,scene,{qualityName,mode,lanes,mat,shadows,skins:environment.fruitMats});
 const contact=installContactShadows(B,scene,lanes,mode);
 installOptionalAO(B,scene,camera,qualityName,new URLSearchParams(location.search).get('ao')==='1');
-let lightStatus='DAYLIGHT';void loadOrchardHDR(B,scene,qualityName,DAYLIGHT.hdr).then(s=>{lightStatus=s;});
+let lightStatus='DAYLIGHT',lightingReady=false;const originalLighting=loadOrchardHDR(B,scene,qualityName,DAYLIGHT.hdr);
 const juiceFX=createJuiceFX(B,scene,lanes,mode);const powerFX=createFruitCombatArt(B,scene,qualityName);
 const artPack=await loadArtPack(B,scene);const importedGarden=tropics.ready?dressTropics(B,scene,tropics,{forest,lanes,mode,qualityName,shadows}):dressImportedGarden(B,scene,artPack,{lanes,mode,qualityName,shadows,forest});
-const trial=mode!=='online'&&new URLSearchParams(location.search).get('art')==='preview';const production=await loadProduction(B,scene,{trialKeys:trial?['dragon','mango','pear','grape','cherry','strawberry']:[]});
+const trial=mode!=='online'&&new URLSearchParams(location.search).get('art')==='preview';void originalLighting.then(async s=>{lightStatus=s==='DAYLIGHT'&&trial?await loadTrialDaylight(B,scene,qualityName):s;}).finally(()=>{lightingReady=true;});const production=await loadProduction(B,scene,{trialKeys:trial?['dragon','mango','pear','grape','cherry','strawberry']:[]});
 const selection=championName(new URLSearchParams(location.search).get('hero'));
 let match;try{match=mode==='online'?await connectRoom(new URLSearchParams(location.search).get('room')||'orchard',selection):new Match(selection,mode);}catch(e){document.getElementById('notice').textContent='Cannot join: '+e.message;document.getElementById('assetStatus').textContent='Change room code or return to local training';document.getElementById('joinRoom').onclick=()=>{location.search='?mode=online&room='+encodeURIComponent(document.getElementById('roomCode').value);};document.getElementById('modeSelect').onchange=e=>{location.search='?mode='+e.target.value;};throw e;}const views=new Map(), effects=[], labels=document.querySelector('#labels'), p=match.player, SKILLS=kitFor(p);
 let aim={x:p.x,z:0}, attackMode=false, zoom=14, locked=true, focusPoint={x:p.x,z:p.z}, lastHUD=0, accum=0, shopOpen=false;const projectileViews=new Map(),hazardViews=new Map();
@@ -173,7 +173,7 @@ function hud(){if(match.winner!==null&&!inputEnded){inputEnded=true;input.suspen
 
  if(match.time>noticeUntil&&match.winner===null)$('notice').textContent='';
 }
-if(trial&&new URLSearchParams(location.search).get('review')==='1')window.__mangoMatchReview=()=>{const entry=production.entries.get('mango'),v=views.get(p.id);if(p.name!=='Mango'||!entry||!v?.customArt?.production)return null;return {source:entry.source,hash:entry.sha256,triangles:entry.stats.triangles,quality:qualityName,lighting:lightStatus,hdr:!!scene.environmentTexture?.isReady(),player:p.name,position:[p.x,p.z],camera:[camera.position.x,camera.position.y,camera.position.z]};};
+if(trial&&new URLSearchParams(location.search).get('review')==='1')window.__mangoMatchReview=()=>{const entry=production.entries.get('mango'),v=views.get(p.id);if(p.name!=='Mango'||!entry||!v?.customArt?.production)return null;return {source:entry.source,hash:entry.sha256,triangles:entry.stats.triangles,quality:qualityName,lighting:lightStatus,lightingReady,hdr:!!scene.environmentTexture?.isReady(),player:p.name,position:[p.x,p.z],camera:[camera.position.x,camera.position.y,camera.position.z]};};
 engine.runRenderLoop(()=>{const dt=Math.min(.1,engine.getDeltaTime()/1000);accum+=dt;while(accum>=1/RULES.hz){match.step();accum-=1/RULES.hz;}for(const e of match.drain())event(e);
  const ids=new Set(match.units.map(u=>u.id));for(const [id,v] of views)if(!ids.has(id)){v.customArt?.dispose?.();v.root.dispose();v.label.remove();views.delete(id);}
  for(const u of match.units){const v=views.get(u.id)||makeView(u);v.root.setEnabled(u.hp>0);v.label.hidden=u.hp<=0;if(u.hp<=0){v.x=u.x;v.z=u.z;continue;}const blend=1-Math.exp(-22*dt);if(Math.hypot(v.x-u.x,v.z-u.z)>5){v.x=u.x;v.z=u.z;}else{v.x+=(u.x-v.x)*blend;v.z+=(u.z-v.z)*blend;}v.root.position.set(v.x,surfaceHeight(v.x,v.z,lanes,mode),v.z);if(v.structureGem)v.structureGem.rotation.y=match.time*.35;v.root.rotation.y+=Math.atan2(Math.sin(u.facing-v.root.rotation.y),Math.cos(u.facing-v.root.rotation.y))*blend;if(v.customArt)v.customArt.tick(dt,Math.hypot(v.x-u.x,v.z-u.z)>.012||!!u.goal&&!u.wind,u,v);v.attack=Math.max(0,v.attack-dt);v.hit=Math.max(0,v.hit-dt);v.skillFX=Math.max(0,(v.skillFX||0)-dt);v.title.textContent=u.kind==='summon'?'':u.kind==='wild'?'':u.kind==='boss'?u.name:u.kind==='hero'?String(u.level):u.kind==='core'&&match.protected(u)?'PROTECTED':'';v.fill.style.width=(100*u.hp/u.maxHp)+'%';}

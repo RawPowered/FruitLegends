@@ -22,7 +22,7 @@ try{
  }
  // Capture the actual game scene, not only the studio's isometric camera.
  await page.goto(base+'/?mode=duel&hero=Mango&art=preview&quality=ultra&review=1',{waitUntil:'domcontentloaded',timeout:90000});
- await page.waitForFunction(()=>{const r=window.__mangoMatchReview?.();return !!r&&Math.abs(r.camera[0]-r.position[0])<.6&&Math.abs(r.camera[2]+r.camera[1]-r.position[1])<.6;},null,{timeout:120000});
+ await page.waitForFunction(()=>{const r=window.__mangoMatchReview?.();return !!r&&r.lightingReady&&Math.abs(r.camera[0]-r.position[0])<.6&&Math.abs(r.camera[2]+r.camera[1]-r.position[1])<.6;},null,{timeout:120000});
  const game=await page.evaluate(()=>window.__mangoMatchReview());if(!/Golden Blade v14/.test(game.source)||game.hash!==evidence[0].hash)throw Error('Gameplay candidate does not match studio');
  await page.screenshot({path:out+'/actual-game.png',timeout:90000});
  await writeFile(out+'/evidence.json',JSON.stringify({evidence,game,errors},null,2));

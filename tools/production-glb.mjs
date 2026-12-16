@@ -3,6 +3,8 @@ import {createHash} from 'node:crypto';
 import {resolve,dirname} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {ACTORS,REQUIRED_CLIPS} from '../public/production-art.js';
+// A public-repository test asset is not automatically licensed for redistribution.
+export function requireMangoProvenance(key,approved,license){if(key==='mango'&&approved&&/pending|unverified|unknown|verify source|not established/i.test(license))throw Error('Mango release blocked: confirm body and animation redistribution rights before approval.');}
 export function inspectGLB(b){
  if(b.length<20||b.readUInt32LE(0)!==0x46546c67||b.readUInt32LE(4)!==2||b.readUInt32LE(8)!==b.length)throw Error('Invalid GLB 2 header');
  const n=b.readUInt32LE(12);if(n%4||20+n>b.length||b.readUInt32LE(16)!==0x4e4f534a)throw Error('Invalid JSON chunk');
@@ -18,6 +20,7 @@ async function main(){
  const options=Object.fromEntries(flags.map(x=>{const i=x.indexOf('=');return i<0?[x.slice(2),true]:[x.slice(2,i),x.slice(i+1)];}));
  if(typeof options.source!=='string'||typeof options.license!=='string')throw Error('Source and license are required');
  const bytes=await readFile(source),stats=inspectGLB(bytes),yaw=Number(options.yaw??0),approved=options.approve===true;
+ requireMangoProvenance(key,approved,options.license);
  if(!Number.isFinite(yaw)||Math.abs(yaw)>Math.PI*2)throw Error('Invalid yaw');
  const clips=Object.fromEntries(REQUIRED_CLIPS.map(k=>[k,typeof options[k]==='string'?options[k]:stats.clips.find(n=>n.toLowerCase()===k)]));
  for(const k of ['hit','death'])if(typeof options[k]==='string')clips[k]=options[k];

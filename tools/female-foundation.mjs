@@ -61,7 +61,7 @@ async function main(){
  await writeFile(master+'.tmp',bytes);await rename(master+'.tmp',master);await copyFile(source,resolve(baseDir,'female-source-full.glb'));await writeFile(resolve(baseDir,'female-master.json'),JSON.stringify({schema:1,source,input,stats,bones:[...rig.bones.keys()],license:'Verify source pack rights before release',purpose:'Reusable neutral master; never a match actor'},null,2)+'\n');
  console.log('Female master: '+master);console.log(JSON.stringify(stats,null,2));if(action==='base')return;
  }
- await mkdir(dir,{recursive:true});await writeFile(resolve(dir,'studio.hdr'),makeStudioHDR());const report={schema:1,master,status:'failed'};
+ await mkdir(dir,{recursive:true});await writeFile(resolve(dir,'studio.hdr'),makeStudioHDR());await writeFile(resolve(dir,'orchard-preview.hdr'),makeStudioHDR(512,256,'orchard'));const report={schema:1,master,status:'failed'};
  try{
  let current;try{current=JSON.parse(await readFile(resolve(root,'public/art/production/manifest.json'),'utf8')).actors?.mango;}catch(e){if(e.code!=='ENOENT')throw e;}
  if(current?.status==='approved')throw Error('Approved Mango preserved; no automatic overwrite.');
