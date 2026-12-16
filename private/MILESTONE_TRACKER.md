@@ -116,3 +116,6 @@
 
 # 0.30.1 — Visual troubleshooting
 - User screenshot still shows legacy champions and cyan foliage. Fix actual untextured material and vertex color palette, reduce berry clutter, vary trail shoulders, soften fortification eyes and replace crystal shapes with nectar hearts, simplify region names. Champion import reports actual mapped donor/target joint names and errors per actor; additional aliases; match trial exposes loading and instantiation errors in settings. No change to approval or gameplay rules. Local champion result remains unknown, no visual verification yet.
+
+# 0.31 — Mango Golden Blade equipment fit trial
+- User confirmed seven retargeted clips, 22 mapped bones, 13,203 source triangles. Concept 1 selected. Implemented original gold/ivory/emerald equipment mesh with rigid joint weights, layered shoulders, chest crest, belt, bracers, greaves, orange tassets, crown leaves and beveled nectar saber. Separate Mango-only local CLI; original GLB and other actors unchanged. Existing approval preserved. Source outfit/hair, true cloth simulation, final handcrafted textures and visual fit outstanding. Synthetic regression authored; actual local GLB/browser not accessible in this environment.

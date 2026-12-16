@@ -114,3 +114,6 @@ Run `npm run art:champions` to attempt the five provisional Broadside candidates
 
 ### 0.30.1 — Visual troubleshooting
 `npm run art:champions` writes `FruitLegends-Champion-Report.json` into the asset library; check this report if human champions do not appear. Local `art=preview` matches show the number of loaded champions and settings asset status tooltip contains per-actor loading failures. Imported untextured foliage recolored at load; no scenery regeneration required. Existing approved models preserved.
+
+## 0.31 — Mango: Golden Blade equipment trial
+Run `npm run art:mango` after `npm run art:champions -- mango` (skip the latter if the original prepared GLB is present). The local GLB adds original bone-weighted gold armor, emerald crest, orange tassets and a curved nectar saber to the female rig; seven clips and original body/texture data are retained. No other actor changes. Open `/studio.html` or local `?art=preview`. Optional `npm run art:mango -- --fit=1.10 --angle=30` adjusts armor size and sword rotation. Approved Mango is never overwritten. First geometry fit trial, not final concept-quality mesh: original hair/outfit and rigid tassets remain, and clipping/hand alignment require local review.

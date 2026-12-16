@@ -1,6 +1,6 @@
 {
   "name": "fruitlegends",
-  "version": "0.30.1",
+  "version": "0.31.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -14,7 +14,8 @@
     "art:library": "node tools/asset-library.mjs",
     "art:dragon": "node tools/prepare-dragon.mjs",
     "art:tropics": "node tools/prepare-tropics.mjs",
-    "art:champions": "node tools/prepare-champions.mjs"
+    "art:champions": "node tools/prepare-champions.mjs",
+    "art:mango": "node tools/prepare-mango.mjs"
   },
   "dependencies": {
     "babylonjs": "^7.0.0",
