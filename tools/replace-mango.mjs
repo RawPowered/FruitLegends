@@ -27,7 +27,7 @@ async function main(){
  await mkdir(dir,{recursive:true});
  try{
  let previousHash;try{previousHash=inspectGLB(await readFile(resolve(root,'public/art/source-models/champions/mango-anime-trial.glb'))).sha256;}catch(e){if(e.code!=='ENOENT')throw e;}
- const {stats,asset}=validateSource(await readFile(resolve(source)),previousHash);report.input=stats;
+ const inputPath=resolve(source);let input;try{input=await readFile(inputPath);}catch(e){if(e.code==='ENOENT')throw Error('Replacement GLB not found: '+inputPath+'. This command imports an existing file; it does not generate one. Run npm run art:mango:find to locate local rigged model candidates.');throw e;}const {stats,asset}=validateSource(input,previousHash);report.input=stats;
  let current;try{current=JSON.parse(await readFile(resolve(root,'public/art/production/manifest.json'),'utf8')).actors?.mango;}catch(e){if(e.code!=='ENOENT')throw e;}
  if(current?.status==='approved')throw Error('Approved Mango preserved. Review replacement in a separate workspace; no automatic overwrite.');
  const donor=parseGLB(await readFile(resolve(homedir(),'FruitLegends-AssetLibrary','Animate-Rigged-Humanoid-No-Blender','test','human_female.glb')));await MeshoptDecoder.ready;

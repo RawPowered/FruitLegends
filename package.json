@@ -1,6 +1,6 @@
 {
   "name": "fruitlegends",
-  "version": "0.31.1",
+  "version": "0.31.2",
   "private": true,
   "type": "module",
   "engines": {
@@ -16,7 +16,8 @@
     "art:tropics": "node tools/prepare-tropics.mjs",
     "art:champions": "node tools/prepare-champions.mjs",
     "art:mango": "node tools/prepare-mango.mjs",
-    "art:mango:replace": "node tools/replace-mango.mjs"
+    "art:mango:replace": "node tools/replace-mango.mjs",
+    "art:mango:find": "node tools/find-mango.mjs"
   },
   "dependencies": {
     "babylonjs": "^7.0.0",

@@ -122,3 +122,6 @@
 
 # 0.31.1 — Mango source replacement gate
 - Screenshot confirms wrong Broadside streetwear body, helmet, logos and sneakers; do not continue fitting armor over that source. Added replacement intake accepting a new textured, skinned fantasy GLB, provenance, budget and old-source rejection, seven-clip retargeting, optional weapon-only geometry, refined saber curvature and material palette, and local diagnostic report. No automatic approval or other champion edits. New body asset and visual validation are still outstanding. No paid generation or provider upload was performed.
+
+# 0.31.2 — Map regression and missing source diagnostics
+- User native suite reports 161/162 passing; stale landscape labels from 0.30.1 corrected against current implementation. The replacement GLB example was a placeholder; added explicit missing-file diagnostics and read-only bounded candidate discovery. No character replacement generated or installed. Local model appearance, license and full native suite still need verification.
