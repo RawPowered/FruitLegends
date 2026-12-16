@@ -20,7 +20,12 @@ try{
  if(!/Golden Blade v13/.test(info.source))throw Error('Unexpected candidate: '+info.source);
  const file=view+'-'+pose+'-'+phase+'.png';await page.screenshot({path:out+'/'+file,timeout:90000});evidence.push({...info,file});await writeFile(out+'/evidence.json',JSON.stringify({evidence,errors},null,2));
  }
- await writeFile(out+'/evidence.json',JSON.stringify({evidence,errors},null,2));
+ // Capture the actual game scene, not only the studio's isometric camera.
+ await page.goto(base+'/?mode=duel&hero=Mango&art=preview&quality=ultra&review=1',{waitUntil:'domcontentloaded',timeout:90000});
+ await page.waitForFunction(()=>!!window.__mangoMatchReview?.(),null,{timeout:120000});
+ const game=await page.evaluate(()=>window.__mangoMatchReview());if(!/Golden Blade v13/.test(game.source)||game.hash!==evidence[0].hash)throw Error('Gameplay candidate does not match studio');
+ await page.screenshot({path:out+'/actual-game.png',timeout:90000});
+ await writeFile(out+'/evidence.json',JSON.stringify({evidence,game,errors},null,2));
  if(errors.length)throw Error('Browser errors: '+errors.join('; '));
  console.log('Captured '+evidence.length+' actual engine review frames; artistic approval still requires inspection.');
 }finally{await browser?.close();server.kill();}
