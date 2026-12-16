@@ -166,3 +166,5 @@
 
 # Mango master production — internal batch B
 - Inspected actual embedded donor complexion, eye and hair texture images. Face atlas shows baked harsh gray orbital shadows and gray eyebrow material; added measured UV-local retouch while retaining original skin tone, removed unused donor muscular normal and gray brow maps from clone. Added fitted garment UVs and dedicated leather, ceramic and blade maps, sculpted gemstone facets, more tapered arm guards, and a tangent-oriented curved blade with symmetric emissive cutting edges. Final reachable-buffer compaction removes dead donor textures and geometry. No main merge or user sync. Full rendering/native test pending; no visual parity claim.
+
+- Internal review instrumentation: isolated branch workflow attempts native Node build/test using pinned donor blob, then actual Babylon/Chromium evidence capture for front, side, rear, face, gameplay-like angle and motion poses. No donor GLB uploaded as an artifact; no automatic approval. Native workflow outcome and visual assessment must be recorded separately. Main remains unchanged.

@@ -39,6 +39,8 @@ export function instantiateProduction(B,scene,pack,u,root,shadows){
  function clip(name){return groups.find(g=>g.name===entry.clips?.[name])||groups.find(g=>g.name.toLowerCase()===name);}
  function tick(dt,moving,u,v={}){const state=desiredClip(u,moving,v.hit||0),next=clip(state)||clip(moving?'walk':'idle')||groups[0];if(!next)return;const oneShot=['attack','cast','hit','death'].includes(state)&&next===clip(state);const changed=next!==current||oneShot&&u.wind&&u.wind!==lastWind;if(changed){current?.stop();current=next;let speed=1;if((state==='attack'||state==='cast')&&u.wind?.left>0){const fps=next.targetedAnimations?.[0]?.animation?.framePerSecond||30;speed=Math.max(.25,Math.min(5,(next.to-next.from)/fps/u.wind.left));}next.start(!oneShot,speed);}lastWind=u.wind;}
  function dispose(){if(dead)return;dead=true;for(const a of groups)a.dispose();for(const sk of instance.skeletons)sk.dispose();for(const m of meshes)shadows?.removeShadowCaster?.(m);anchor.dispose();}
- return {height:key==='dragon'?span*scale:height,tick,dispose,production:true};
+ // Deterministic isolated review mode; ordinary game tick behavior is unchanged.
+ function reviewPose(name,phase=.25){const next=clip(name);if(!next||!Number.isFinite(phase)||phase<0||phase>1)throw Error('Invalid review pose');for(const group of groups)group.stop();current=next;next.start(false,1);next.goToFrame(next.from+(next.to-next.from)*phase);next.pause();return {name:next.name,frame:next.from+(next.to-next.from)*phase};}
+ return {height:key==='dragon'?span*scale:height,tick,dispose,reviewPose,production:true};
  }catch(err){pack.statuses?.set(key,'Instance rejected: '+err.message);console.warn('Actor instance rejected',key,err);for(const a of instance?.animationGroups||[])a.dispose();for(const sk of instance?.skeletons||[])sk.dispose();anchor?.dispose();return null;}
 }

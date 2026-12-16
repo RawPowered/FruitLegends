@@ -1,0 +1,45 @@
+name: Mango isolated production review
+on:
+  push:
+    branches: ['art/mango-master-production']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native-review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install runtime and review dependencies
+        run: |
+          npm install --no-audit --no-fund
+          npm install --no-save --no-package-lock playwright@1.57.0
+          npx playwright install --with-deps chromium
+      - name: Retrieve pinned donor for internal review only
+        shell: bash
+        run: |
+          set -euo pipefail
+          d="$HOME/FruitLegends-AssetLibrary/Animate-Rigged-Humanoid-No-Blender/test"
+          mkdir -p "$d"
+          curl --fail --location --retry 2 'https://raw.githubusercontent.com/NafisRayan/Animate-Rigged-Humanoid-No-Blender/5821923af517ac5fdc82505faa92a0d575fc1b1a/test/human_female.glb' -o "$d/human_female.glb"
+          test "$(git hash-object "$d/human_female.glb")" = d3ebcbbcd14bb742b2962687640e36ee95977e3f
+      - name: Build and run native regression suite
+        run: |
+          npm run art:mango
+          npm test
+      - name: Capture actual engine review frames
+        run: node tools/mango-review.mjs
+      - name: Retain review evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mango-review-evidence
+          path: |
+            .local/mango-review/
+            public/art/source-models/mango/female-foundation-report.json
+          if-no-files-found: warn
+          retention-days: 7
