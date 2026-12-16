@@ -134,3 +134,5 @@
 
 # 0.33 — Mango couture and inspection
 - User screenshot confirms correct native female clone, but jagged whole-triangle seams and face-blocking angular hair. Replaced garment categorization with polygon clipping and skin interpolation; smoothed curved armor/leaf panels and spline hair, raised front hairline, added layered botanical trim and weapon ornaments. Added synthetic local HDR softbox and focused Foundry controls. Master untouched, other champions unchanged. Actual binary exercise and visual checks tracked separately; no production approval.
+
+- Actual upstream source exercised in JS byte-buffer harness after commit: neutral master 15,060 triangles; Mango 32,304 triangles including 13,912 equipment triangles; estimated encoded GLB 20.60 MB, seven native clips. All inspected body and equipment normals finite/unit length and all joint weights normalized; original master unchanged. Seam region and local HDR byte generation smoke checks passed. Native Node suite and browser rendering remain pending.
