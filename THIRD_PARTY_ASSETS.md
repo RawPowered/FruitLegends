@@ -13,3 +13,5 @@ Original procedural art and user supplied hero models are separate. No proprieta
 
 - Quaternius Stylized Nature MegaKit (Standard): https://quaternius.com/packs/stylizednaturemegakit.html — CC0. CommonTree_1, Bush_Common_Flowers, Fern_1 and Flower_3_Group.
 - Quaternius Cute Animated Monsters: https://quaternius.com/packs/cutemonsters — CC0. YellowDragon, Mushroom, Bee (Foundry candidates only). Both sourced from https://github.com/agentkaerf/FreeModels at db3df04d1e4714298a09510b26fb6de6645138a2; installer verifies model Git blob hashes and resolves local dependencies. No binary redistributed in repo.
+
+- Caldera 0.37: nine additional curated Quaternius Stylized Nature MegaKit glTF assets sourced locally by install-caldera.ps1 from the existing pinned FreeModels commit. Model Git blob hashes checked at installation; dependencies fetched from the same pinned commit. No binary assets redistributed. Modular Ruins, Fantasy RTS and KayKit remain candidate sources, not installed in this revision.
