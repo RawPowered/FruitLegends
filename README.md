@@ -146,3 +146,5 @@ Launcher safety detail: an untracked npm-generated `package-lock.json` is permit
 
 ## 0.36 — Mango living regalia
 Use the Windows launcher **Sync + Review Mango**. Measured face-landmark sculpt, reduced skin normal strength, warmer copper brows, revised fitted breastplate with integrated gold seams, closer waist belt, narrower continuous shin trim, longer fabric rooted in the pelvis with blended thigh weights, revised ponytail and visible blossom. A single baked morph target adds subtle hair/fabric sway to all seven native clips. No live cloth physics or final handcrafted texture claim. Candidate only; review fit and animation in Foundry and gameplay.
+
+The regalia also includes front embroidered ivory tabard panels and glTF clearcoat/sheen material extensions for gemstone and fabric finish.

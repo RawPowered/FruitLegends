@@ -12,4 +12,4 @@ test('blade-only variant contains no torso, leg or shoulder weights',()=>{const 
 
 test('female foundation clone adds hair and clothing without changing base',()=>{const a=fixture(),out=buildEquipment(a,{femaleFoundation:true});assert.equal(a.j.nodes.length,17);assert.ok(out.j.materials.some(m=>m.name==='Mango / hair'));assert.ok(out.j.materials.some(m=>m.name==='Mango / cloth'));assert.equal(out.j.extras.fruitLegendsMango.femaleFoundation,true);});
 
-test('female regalia has amber, embroidery and ornament materials',()=>{const a=fixture(),out=buildEquipment(a,{femaleFoundation:true});for(const name of ['amber','filigree','petal','silkShade'])assert.ok(out.j.materials.some(m=>m.name==='Mango / '+name),name);assert.equal(out.j.extras.fruitLegendsMango.revision,'golden-blade-06');});
+test('female regalia has amber, embroidery and ornament materials',()=>{const a=fixture(),out=buildEquipment(a,{femaleFoundation:true});for(const name of ['amber','filigree','petal','silk'])assert.ok(out.j.materials.some(m=>m.name==='Mango / '+name),name);assert.equal(out.j.extras.fruitLegendsMango.revision,'golden-blade-06');});

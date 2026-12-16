@@ -94,6 +94,15 @@ export function buildEquipment(asset,{armorScale=1,swordAngle=0,weaponOnly=false
  const rows=Array.from({length:19},(_,i)=>Array.from({length:11},(_,k)=>fabric(i/18,k/5-1)));
  for(let i=0;i<18;i++)for(let k=0;k<10;k++){const mat=k===0||k===9||i===17?'edge':'silk';quad(mat,thigh,rows[i][k],rows[i][k+1],rows[i+1][k+1],rows[i+1][k]);}
  if(tailored){const stem=Array.from({length:11},(_,i)=>fabric(.39+i*.043,.04*Math.sin(i*.4),.004));cord('filigree',thigh,stem,.0018,5);for(let i=0;i<4;i++)for(const s of [-1,1]){const t=.44+i*.09;const pts=Array.from({length:9},(_,k)=>{const q=k/8;return fabric(t-.06*q,s*.46*Math.sin(q*Math.PI/2),.004);});cord('filigree',thigh,pts,.0020,5);}}
+ if(tailored){
+ // Front split tabard panels are rooted in the belt and curve along each thigh.
+ const frontOrigin=at(hip,sign*.060,.045,.069);
+ const panel=(t,u,raise=0)=>{const w=.035*(1-.78*t)+.006;return at(frontOrigin,sign*.021*t+u*w,-.225*t-.013*u*u*t,.015*Math.sin(Math.PI*t)+.009*Math.cos(u*Math.PI)*Math.sin(t*Math.PI)+raise);};
+ const grid=Array.from({length:15},(_,i)=>Array.from({length:9},(_,k)=>panel(i/14,k/4-1)));
+ for(let i=0;i<14;i++)for(let k=0;k<8;k++)quad(k===0||k===7||i===13?'edge':'ivory',thigh,grid[i][k],grid[i][k+1],grid[i+1][k+1],grid[i+1][k]);
+ const stem=Array.from({length:10},(_,i)=>panel(.26+i*.062,0,.003));cord('filigree',thigh,stem,.0015,5);
+ for(let i=0;i<3;i++)for(const side of [-1,1])cord('filigree',thigh,Array.from({length:7},(_,k)=>{const t=k/6;return panel(.36+i*.15-.075*t,side*.58*Math.sin(t*Math.PI/2),.003);}),.0015,5);
+ }
  motionPart=null;
  }
  // Sculpted dome with raised hairline: exposed eyes, brows and cheeks.
@@ -171,7 +180,12 @@ export function buildEquipment(asset,{armorScale=1,swordAngle=0,weaponOnly=false
  function accessor(values,type,componentType,target=34962){const stride={SCALAR:1,VEC2:2,VEC3:3,VEC4:4}[type],bytes=Buffer.alloc(values.length*(componentType===5123?2:4));values.forEach((v,i)=>componentType===5123?bytes.writeUInt16LE(v,i*2):componentType===5125?bytes.writeUInt32LE(v,i*4):bytes.writeFloatLE(v,i*4));const pad=(4-offset%4)%4;if(pad){parts.push(Buffer.alloc(pad));offset+=pad;}const view=j.bufferViews.length;j.bufferViews.push({buffer:0,byteOffset:offset,byteLength:bytes.length,target});parts.push(bytes);offset+=bytes.length;const a={bufferView:view,componentType,count:values.length/stride,type};if(type==='VEC3'){a.min=[Infinity,Infinity,Infinity];a.max=[-Infinity,-Infinity,-Infinity];for(let i=0;i<values.length;i++){const k=i%3;a.min[k]=Math.min(a.min[k],values[i]);a.max[k]=Math.max(a.max[k],values[i]);}}return j.accessors.push(a)-1;}
  if(tailored)tailorBody(asset,j,f,PALETTE,accessor);
  const primitives=[];for(const [key,g] of groups){const [color,metal,rough,emissive]=PALETTE[key],material=j.materials.push({name:'Mango / '+key,doubleSided:true,pbrMetallicRoughness:{baseColorFactor:[...color,1],metallicFactor:metal,roughnessFactor:rough},...(emissive?{emissiveFactor:emissive}:{})})-1;
+ if(femaleFoundation&&tailored){
+ const m=j.materials[material];if(['amber','gem','nectar'].includes(key))m.extensions={KHR_materials_clearcoat:{clearcoatFactor:.75,clearcoatRoughnessFactor:.16}};
+ if(['silk','ivory','cloth'].includes(key))m.extensions={...m.extensions,KHR_materials_sheen:{sheenColorFactor:key==='silk'?[.48,.15,.035]:[.25,.21,.16],sheenRoughnessFactor:.58}};
+ }
  const primitive={material,attributes:{POSITION:accessor(g.pos,'VEC3',5126),NORMAL:accessor(g.nor,'VEC3',5126),JOINTS_0:accessor(g.joints,'VEC4',5123),WEIGHTS_0:accessor(g.weights,'VEC4',5126)}};if(femaleFoundation&&tailored){primitive.attributes.COLOR_0=accessor(g.colors,'VEC4',5126);primitive.targets=[{POSITION:accessor(g.motion,'VEC3',5126)}];}primitives.push(primitive);}
+ if(femaleFoundation&&tailored)j.extensionsUsed=[...new Set([...(j.extensionsUsed||[]),'KHR_materials_clearcoat','KHR_materials_sheen'])];
  const src=j.nodes[f.meshNode],node={name:'Mango Golden Blade Equipment',mesh:j.meshes.push({name:'Golden Blade armor and saber',primitives,...(femaleFoundation&&tailored?{weights:[0],extras:{targetNames:['Mango breeze']}}:{})})-1,skin:f.skin};
  for(const k of ['matrix','translation','rotation','scale'])if(src[k])node[k]=src[k].slice();
  const ni=j.nodes.push(node)-1,par=f.parents.get(f.meshNode);if(par!=null)j.nodes[par].children.push(ni);else for(const s of j.scenes||[])if(s.nodes?.includes(f.meshNode))s.nodes.push(ni);

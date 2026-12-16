@@ -154,3 +154,5 @@
 
 # 0.36 — Mango living regalia
 - User comparison shows continued gap to concept, particularly facial features, simple costume construction and rigid hair/fabric. Measured actual donor face bounds to refine chin, nose, cheek and brow sculpt. Integrated bodice gold seams replace detached chest appliques; fitted belt, simplified shin trim, revised hair, blossom and silk panel shape. Cloth weighted from pelvis into thigh; local baked breeze morph animated for all seven native clips. Neutral master and other champions unchanged. Native rendering, skin appearance, clip fit and source license still require review.
+
+- Added front embroidered split tabard panels, clearcoat on amber/emerald/nectar materials and sheen on silk/ivory/cloth. Updated regalia regression to expect continuous silk rather than deliberately removed striped silkShade. Actual-source post-update validation recorded separately.
